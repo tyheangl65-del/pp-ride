@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -22,7 +23,6 @@
       overflow: hidden;
     }
 
-    /* Map container styling */
     #map {
       width: 100%;
       height: 100%;
@@ -31,7 +31,6 @@
       background-color: #e8eaed;
     }
 
-    /* Custom Leaflet markers */
     .custom-pin {
       display: flex;
       align-items: center;
@@ -53,34 +52,20 @@
       height: 24px;
     }
 
-    /* Subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 
-    /* Smooth bottom sheet & screen transitions */
     .sheet-transition {
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
     }
 
-    /* Animated pulse for live indicator */
     @keyframes softPulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.6; transform: scale(1.15); }
     }
-    .pulse-dot {
-      animation: softPulse 1.8s infinite ease-in-out;
-    }
+    .pulse-dot { animation: softPulse 1.8s infinite ease-in-out; }
 
-    /* Hide Leaflet attribution slightly cleaner */
     .leaflet-control-attribution {
       font-size: 9px !important;
       background: rgba(255,255,255,0.75) !important;
@@ -90,7 +75,6 @@
 </head>
 <body class="flex items-center justify-center bg-slate-950 text-slate-900">
 
-  <!-- App Shell: Mobile-first full-bleed on mobile, sleek phone frame on desktop -->
   <div id="app-shell" class="relative w-full h-full sm:w-[430px] sm:h-[90vh] sm:max-h-[880px] sm:rounded-[32px] overflow-hidden bg-white shadow-2xl sm:border-[6px] sm:border-slate-800 flex flex-col">
 
     <!-- Top Floating Header -->
@@ -119,7 +103,6 @@
 
     <!-- SCREEN 0: HOME / WELCOME & AUTH SCREEN -->
     <section id="screen-auth" class="sheet-transition absolute inset-0 z-[650] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-6 text-white overflow-y-auto">
-      <!-- Top Brand Hero -->
       <div class="pt-6 text-center space-y-3">
         <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
@@ -131,14 +114,13 @@
 
       <!-- Auth Card -->
       <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/60 my-6 space-y-4">
-        <!-- Login / Register Toggle -->
         <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
           <button id="tab-login" type="button" class="auth-tab py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">Login</button>
           <button id="tab-register" type="button" class="auth-tab py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition">Register</button>
         </div>
 
+        <!-- Login / Register Form -->
         <form id="auth-form" class="space-y-3" novalidate>
-          <!-- Full Name (Register only) -->
           <div id="auth-name-wrap" class="hidden">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Full Name</label>
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
@@ -147,31 +129,81 @@
             </div>
           </div>
 
-          <!-- Email or Phone -->
           <div>
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Email or Phone</label>
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
               <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
-              <input id="auth-identifier" type="text" placeholder="you@example.com or +855..." class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+              <input id="auth-identifier" type="text" placeholder="you@gmail.com or +855..." class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
             </div>
           </div>
 
-          <!-- Password -->
           <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Password</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Password</label>
+              <button id="forgot-pw-link" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Forgot password?</button>
+            </div>
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>
               <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
             </div>
           </div>
 
-          <!-- Validation Error -->
+          <!-- Gmail OTP (Register only) -->
+          <div id="auth-otp-wrap" class="hidden space-y-1.5">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Verification Code (6 digits)</label>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
+                <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <input id="auth-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-transparent text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none" />
+              </div>
+              <button id="send-otp-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                Send Code
+              </button>
+            </div>
+            <p id="otp-hint" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
+          </div>
+
           <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
 
-          <!-- Submit Button -->
           <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
             <span id="auth-submit-text">Login & Book a Ride</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Forgot Password Reset Form -->
+        <form id="forgot-form" class="hidden space-y-3" novalidate>
+          <div class="text-center">
+            <h3 class="text-sm font-extrabold text-slate-900">Reset Password</h3>
+            <p class="text-[11px] text-slate-500">Get a 6-digit reset code in your Gmail inbox</p>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Registered Gmail</label>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
+                <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <input id="forgot-identifier" type="text" placeholder="you@gmail.com" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+              </div>
+              <button id="forgot-send-code-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                Send Code
+              </button>
+            </div>
+            <p id="forgot-code-hint" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Reset Code</label>
+            <input id="forgot-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">New Password</label>
+            <input id="forgot-new-password" type="password" placeholder="At least 6 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p id="forgot-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition active:scale-[0.99]">
+            Update Password & Login
+          </button>
+          <button id="forgot-back-btn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Back to Login
           </button>
         </form>
 
@@ -186,16 +218,14 @@
         </button>
       </div>
 
-      <p class="text-center text-[11px] text-slate-500 pb-2">Powered by OpenStreetMap & OSRM Real-Time Routing</p>
+      <p class="text-center text-[11px] text-slate-500 pb-2">Powered by Google Maps & OSRM Real-Time Routing</p>
     </section>
 
-    <!-- SCREEN 0.5: MAIN MENU DASHBOARD (After Login) -->
+    <!-- SCREEN 0.5: MAIN MENU DASHBOARD -->
     <section id="screen-home" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[620] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col overflow-hidden">
-      <!-- Ambient Glow Accents -->
       <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
       <div class="pointer-events-none absolute top-48 -left-24 w-56 h-56 rounded-full bg-sky-500/10 blur-3xl"></div>
 
-      <!-- Top Greeting Banner -->
       <div class="relative px-5 pt-16 pb-5 shrink-0">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
@@ -219,7 +249,6 @@
           </button>
         </div>
 
-        <!-- Quick "Where to?" Trigger Bar -->
         <button id="menu-book-now-btn" class="w-full mb-4 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 flex items-center justify-between transition active:scale-[0.99] group">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/30">
@@ -235,7 +264,6 @@
           </span>
         </button>
 
-        <!-- Wallet / Promo Glass Card -->
         <div class="relative overflow-hidden bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-slate-900/60 border border-emerald-400/25 rounded-2xl p-3.5 flex items-center justify-between backdrop-blur-md">
           <div>
             <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">PP Ride Wallet</p>
@@ -254,9 +282,7 @@
         </div>
       </div>
 
-      <!-- Scrollable Menu Content -->
       <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4">
-        <!-- Quick Menu Grid -->
         <div>
           <div class="flex items-center justify-between mb-2 px-1">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Command Center</p>
@@ -305,7 +331,6 @@
           </div>
         </div>
 
-        <!-- Choose Your Ride Class (Shortcut into Map) -->
         <div>
           <div class="flex items-center justify-between mb-2 px-1">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Choose Vehicle Class</p>
@@ -360,7 +385,6 @@
         </div>
       </div>
 
-      <!-- Floating Bottom Navigation Dock -->
       <nav class="relative bg-slate-950/90 backdrop-blur-xl border-t border-white/10 px-3 py-2 flex items-center justify-around shrink-0">
         <button data-goto="home" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-xl">
           <i data-lucide="home" class="w-4 h-4"></i>
@@ -392,9 +416,7 @@
           <p class="text-[11px] text-slate-500">Your recent Phnom Penh bookings</p>
         </div>
       </div>
-      <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3">
-        <!-- Populated by JS -->
-      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </section>
 
     <!-- SCREEN: SAVED PLACES -->
@@ -457,7 +479,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <!-- Profile Card -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center gap-3">
             <div id="profile-avatar" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg">
@@ -479,7 +500,6 @@
           </div>
         </div>
 
-        <!-- Preferences -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Preferences</p>
 
@@ -505,7 +525,6 @@
           </button>
         </div>
 
-        <!-- Logout -->
         <button id="profile-logout-btn" class="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i>
           <span>Logout</span>
@@ -516,11 +535,7 @@
     <!-- Interactive Map Layer -->
     <div id="map-wrapper" class="flex-1 relative min-h-[360px] w-full overflow-hidden">
       <div id="map" class="w-full h-full"></div>
-      <!-- Self-contained Map View Overlay (avoids external iframe navigation errors in Canvas) -->
-      <div
-        id="google-maps-iframe"
-        class="hidden absolute inset-0 w-full h-full z-[2] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white p-5 flex flex-col justify-between"
-      >
+      <div id="google-maps-iframe" class="hidden absolute inset-0 w-full h-full z-[2] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white p-5 flex flex-col justify-between">
         <div class="pt-10 space-y-2">
           <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full">
             <i data-lucide="map" class="w-3 h-3"></i>
@@ -528,28 +543,16 @@
           </span>
           <h3 class="text-lg font-extrabold">Live Route Snapshot</h3>
           <p id="gmap-snapshot-coords" class="text-xs text-slate-300 font-mono">11.5011, 104.8124</p>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Canvas previews block external map iframes to keep everything self-contained. Your interactive Leaflet + Google road tile map is active underneath, or you can open the coordinates externally.
-          </p>
         </div>
         <div class="pb-10 flex items-center gap-2">
-          <button
-            id="gmap-copy-coords-btn"
-            type="button"
-            class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl transition active:scale-95"
-          >
+          <button id="gmap-copy-coords-btn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl transition active:scale-95">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
             <span id="gmap-copy-label">Copy Coordinates</span>
           </button>
         </div>
       </div>
 
-      <!-- Switch Map View Toggle Button -->
-      <button
-        id="toggle-map-view-btn"
-        type="button"
-        class="absolute bottom-4 right-3 z-[450] flex items-center gap-1.5 bg-white/95 hover:bg-white text-slate-800 px-3 py-1.5 rounded-full shadow-lg border border-slate-200 text-[11px] font-bold transition active:scale-95"
-      >
+      <button id="toggle-map-view-btn" type="button" class="absolute bottom-4 right-3 z-[450] flex items-center gap-1.5 bg-white/95 hover:bg-white text-slate-800 px-3 py-1.5 rounded-full shadow-lg border border-slate-200 text-[11px] font-bold transition active:scale-95">
         <i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-600"></i>
         <span id="toggle-map-view-label">Route Card</span>
       </button>
@@ -566,25 +569,15 @@
 
     <!-- SCREEN 1: HOME / BOOKING BOTTOM SHEET -->
     <section id="screen-booking" class="sheet-transition relative z-[400] bg-white rounded-t-3xl shadow-[0_-10px_30px_rgba(0,0,0,0.12)] px-4 pt-3 pb-5 max-h-[58%] flex flex-col">
-      <!-- Handle Bar -->
       <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3 shrink-0"></div>
 
       <div class="overflow-y-auto pr-0.5 space-y-3">
-        <!-- Location Inputs -->
         <div class="relative bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
-          <!-- Connector line -->
           <div class="absolute left-[22px] top-[30px] bottom-[30px] w-0.5 bg-slate-300"></div>
 
-          <!-- Pickup Input -->
           <div class="relative flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100 shrink-0 ml-1"></div>
-            <input
-              id="pickup-input"
-              type="text"
-              placeholder="Pickup location"
-              autocomplete="off"
-              class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate"
-            />
+            <input id="pickup-input" type="text" placeholder="Pickup location" autocomplete="off" class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate" />
             <button id="gps-btn" title="Use Current GPS" class="p-1.5 rounded-lg bg-white border border-slate-200 text-emerald-600 hover:bg-emerald-50 transition active:scale-95 shrink-0">
               <i data-lucide="locate-fixed" class="w-4 h-4"></i>
             </button>
@@ -595,26 +588,17 @@
 
           <div class="border-t border-slate-200/80 ml-7"></div>
 
-          <!-- Destination Input -->
           <div class="relative flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-sm bg-slate-900 ring-4 ring-slate-200 shrink-0 ml-1"></div>
-            <input
-              id="dest-input"
-              type="text"
-              placeholder="Where to? (Search Phnom Penh)"
-              autocomplete="off"
-              class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate"
-            />
+            <input id="dest-input" type="text" placeholder="Where to? (Search Phnom Penh)" autocomplete="off" class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate" />
             <button id="map-pick-dest-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition active:scale-95 shrink-0">
               <i data-lucide="crosshair" class="w-4 h-4"></i>
             </button>
           </div>
 
-          <!-- Autocomplete Dropdown -->
           <div id="autocomplete-list" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-[600] max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
         </div>
 
-        <!-- Quick Landmark Chips -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Popular:</span>
           <button data-landmark="KPS (Sihanoukville)" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">KPS</button>
@@ -627,7 +611,6 @@
           <button data-landmark="Sangkat Chaom Chau" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Chaom Chau</button>
         </div>
 
-        <!-- Vehicle Selection Toggle -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Choose Ride</span>
@@ -637,7 +620,6 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <!-- Normal Car -->
             <button id="select-normal" data-vehicle="normal" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 transition active:scale-[0.98] relative">
               <div class="flex items-start justify-between mb-1">
                 <div class="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-slate-800">
@@ -650,7 +632,6 @@
               <div class="text-[9.5px] text-slate-400 mt-0.5">$1.50 + $0.60/km</div>
             </button>
 
-            <!-- SUV -->
             <button id="select-suv" data-vehicle="suv" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition active:scale-[0.98] relative">
               <div class="flex items-start justify-between mb-1">
                 <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800">
@@ -663,7 +644,6 @@
               <div class="text-[9.5px] text-slate-400 mt-0.5">$2.50 + $0.90/km</div>
             </button>
 
-            <!-- EV Car -->
             <button id="select-ev" data-vehicle="ev" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition active:scale-[0.98] relative">
               <div class="flex items-start justify-between mb-1">
                 <div class="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600">
@@ -676,7 +656,6 @@
               <div class="text-[9.5px] text-slate-400 mt-0.5">$1.80 + $0.55/km</div>
             </button>
 
-            <!-- Alphard VIP -->
             <button id="select-alphard" data-vehicle="alphard" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition active:scale-[0.98] relative">
               <span class="absolute -top-2 right-2 bg-amber-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow-sm">VIP</span>
               <div class="flex items-start justify-between mb-1">
@@ -693,7 +672,6 @@
         </div>
       </div>
 
-      <!-- Primary CTA -->
       <button id="to-checkout-btn" class="mt-3 w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-slate-900/20 transition active:scale-[0.99] shrink-0">
         <span>Confirm & Pay</span>
         <span id="cta-price" class="bg-emerald-500 text-white px-2 py-0.5 rounded-lg text-xs font-bold">$0.00</span>
@@ -703,7 +681,6 @@
 
     <!-- SCREEN 2: CHECKOUT / PAYMENT OVERLAY -->
     <section id="screen-checkout" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[550] bg-slate-50 flex flex-col">
-      <!-- Header -->
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
         <button id="back-to-booking-btn" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
           <i data-lucide="arrow-left" class="w-5 h-5"></i>
@@ -715,7 +692,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <!-- Ride Summary Card -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Trip Summary</span>
@@ -752,7 +728,6 @@
           </div>
         </div>
 
-        <!-- Payment Method Tabs -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Payment Method</span>
 
@@ -771,13 +746,11 @@
             </button>
           </div>
 
-          <!-- Instant Mock Pay Content -->
           <div id="pay-panel-instant" class="pay-panel bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center space-y-1">
             <p class="text-xs font-semibold text-slate-700">Mock Instant Pay (Test Mode)</p>
             <p class="text-[11px] text-slate-500">Simulates an instant verified payment and immediately triggers the Telegram driver alert API.</p>
           </div>
 
-          <!-- KHQR / Bakong Visual Placeholder -->
           <div id="pay-panel-khqr" class="pay-panel hidden bg-white rounded-xl border-2 border-red-600 overflow-hidden shadow-sm">
             <div class="bg-red-600 text-white px-3 py-1.5 flex items-center justify-between">
               <span class="text-xs font-extrabold tracking-widest">ABA • KHQR</span>
@@ -789,21 +762,14 @@
                 <div class="text-[10.5px] font-mono text-slate-500">USD: 010 491 581 &nbsp;•&nbsp; KHR: 010 491 582</div>
                 <div id="khqr-amount" class="text-lg font-extrabold text-red-600 mt-0.5">$0.00</div>
               </div>
-              <!-- Auto-Generated KHQR Image (EMVCo payload) -->
               <div class="relative w-36 h-36 p-2 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-inner">
-                <img
-                  id="khqr-img"
-                  src=""
-                  alt="ABA KHQR Payment Code"
-                  class="w-full h-full object-contain rounded"
-                />
+                <img id="khqr-img" src="aba-khqr.jpg" onerror="this.style.display='none'" alt="ABA KHQR Payment Code" class="w-full h-full object-contain rounded" />
                 <div id="khqr-paid-overlay" class="hidden absolute inset-0 bg-amber-500/90 rounded-xl flex flex-col items-center justify-center text-white">
                   <i data-lucide="clock" class="w-9 h-9 mb-1"></i>
                   <span class="text-[11px] font-extrabold">PENDING</span>
                 </div>
               </div>
 
-              <!-- Receipt Screenshot Upload -->
               <div class="w-full space-y-2 pt-1">
                 <label class="block w-full cursor-pointer">
                   <input id="receipt-file-input" type="file" accept="image/*" class="hidden" />
@@ -829,7 +795,6 @@
             </div>
           </div>
 
-          <!-- Card / Stripe Placeholder -->
           <div id="pay-panel-card" class="pay-panel hidden space-y-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200">
             <div>
               <label class="text-[10px] font-semibold text-slate-500 uppercase">Card Number (Stripe Hook)</label>
@@ -849,7 +814,6 @@
         </div>
       </div>
 
-      <!-- Pay Button Footer -->
       <div class="bg-white border-t border-slate-200 p-4 shrink-0">
         <button id="pay-now-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition active:scale-[0.99]">
           <i data-lucide="lock" class="w-4 h-4"></i>
@@ -868,7 +832,6 @@
     <!-- SCREEN 3: CONFIRMATION & TELEGRAM ALERT PREVIEW -->
     <section id="screen-confirm" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[600] bg-slate-50 flex flex-col">
       <div class="flex-1 overflow-y-auto p-5 space-y-4">
-        <!-- Success Header -->
         <div class="text-center pt-4">
           <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
             <i data-lucide="check-circle-2" class="w-9 h-9"></i>
@@ -881,9 +844,7 @@
           <p class="text-xs text-slate-500 mt-1">Booking ID: <span id="confirm-booking-id" class="font-mono font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded">TX-000000</span></p>
         </div>
 
-        <!-- Live Telegram Message Preview -->
         <div class="rounded-2xl overflow-hidden shadow-md border border-sky-200 bg-[#e7eff7]">
-          <!-- Telegram-style header -->
           <div class="bg-[#2AABEE] text-white px-3.5 py-2.5 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
@@ -891,12 +852,11 @@
               </div>
               <div>
                 <p class="text-xs font-bold leading-none">PP Ride Dispatch Bot</p>
-                <p class="text-[10px] text-sky-100">POST /api/confirm-booking → 200 OK</p>
+                <p id="tg-delivery-subtitle" class="text-[10px] text-sky-100">POST /api/confirm-booking → 200 OK</p>
               </div>
             </div>
-            <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">LIVE PREVIEW</span>
+            <span id="tg-delivery-badge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">LIVE PREVIEW</span>
           </div>
-          <!-- Telegram bubble -->
           <div class="p-3.5">
             <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm text-xs text-slate-800 leading-relaxed font-sans space-y-1">
               <p class="font-bold text-sm text-slate-900">New Ride Paid ✅</p>
@@ -911,7 +871,6 @@
           </div>
         </div>
 
-        <!-- Mini Summary -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
           <div>
             <p class="text-[10px] text-slate-400 font-semibold uppercase">Payment Status</p>
@@ -924,7 +883,6 @@
         </div>
       </div>
 
-      <!-- Footer Actions -->
       <div class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0">
         <button id="open-dev-confirm-btn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
           <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
@@ -950,7 +908,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
-          <!-- Live Browser Test Config -->
           <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="font-bold text-emerald-300 flex items-center gap-1.5">
@@ -959,12 +916,9 @@
               </span>
               <span id="tg-config-badge" class="text-[10px] font-semibold bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">Not Connected</span>
             </div>
-            <p class="text-[11px] text-slate-300 leading-relaxed">
-              Paste your Bot Token &amp; Chat ID below to send a <strong class="text-white">real Telegram notification</strong> whenever you finish booking. (For production, move these to <code class="text-emerald-300">.env.local</code>.)
-            </p>
             <div class="space-y-2">
-              <input id="tg-token-input" type="password" placeholder="Bot Token (e.g. 123456:ABC-DEF...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-              <input id="tg-chatid-input" type="text" placeholder="Chat ID (e.g. -1001234567890 or 987654321)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <input id="tg-token-input" type="password" placeholder="Bot Token" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <input id="tg-chatid-input" type="text" placeholder="Chat ID" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
               <div class="flex gap-2">
                 <button id="save-tg-config-btn" type="button" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition">
                   Save &amp; Connect
@@ -976,115 +930,18 @@
               <p id="tg-test-status" class="hidden text-[11px] font-semibold pt-0.5"></p>
             </div>
           </div>
-
-          <!-- Step 1: .env.local -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-          <div class="bg-[#2AABEE] text-white px-3.5 py-2.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold leading-none">PP Ride Dispatch Bot</p>
-                <p id="tg-delivery-subtitle" class="text-[10px] text-sky-100">POST /api/confirm-booking → 200 OK</p>
-              </div>
-            </div>
-            <span id="tg-delivery-badge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">LIVE PREVIEW</span>
-          </div>
-            <pre id="code-env" class="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-x-auto font-mono text-[11px] text-slate-300">TELEGRAM_BOT_TOKEN=your_bot_token_from_botfather
-TELEGRAM_CHAT_ID=your_group_or_admin_chat_id</pre>
-            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-              Create a bot via <span class="text-white font-semibold">@BotFather</span>, add it to your driver/admin group, and fetch your <code class="text-emerald-300">chat.id</code> from <code class="text-slate-300">https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code>.
-            </p>
-          </div>
-
-          <!-- Step 2: Next.js Route -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="font-semibold text-emerald-400">2. /app/api/confirm-booking/route.ts</span>
-              <button class="copy-code-btn text-[10px] bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded text-slate-300" data-target="code-route">Copy</button>
-            </div>
-            <pre id="code-route" class="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-x-auto font-mono text-[10.5px] leading-relaxed text-emerald-100">import { NextResponse } from 'next/server';
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const {
-      bookingId,
-      pickup,
-      destination,
-      vehicleType,
-      totalAmount,
-      timestamp,
-      paymentVerified,
-    } = body;
-
-    if (!paymentVerified) {
-      return NextResponse.json(
-        { error: 'Payment not verified' },
-        { status: 400 }
-      );
-    }
-
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
-
-    if (!token || !chatId) {
-      return NextResponse.json(
-        { error: 'Missing Telegram env variables' },
-        { status: 500 }
-      );
-    }
-
-    const message = [
-      'New Ride Paid ✅',
-      `Booking ID: ${bookingId}`,
-      `Pickup: ${pickup}`,
-      `Destination: ${destination}`,
-      `Vehicle: ${vehicleType}`,
-      `Total Paid: $${Number(totalAmount).toFixed(2)}`,
-      `Timestamp: ${timestamp}`,
-    ].join('\n');
-
-    const tgRes = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message,
-        }),
-      }
-    );
-
-    if (!tgRes.ok) {
-      const errText = await tgRes.text();
-      return NextResponse.json(
-        { error: 'Telegram API error', details: errText },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ success: true, bookingId });
-  } catch (err) {
-    return NextResponse.json(
-      { error: 'Server error' },
-      { status: 500 }
-    );
-  }
-}</pre>
-          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================
-    // DATA: Phnom Penh & Cambodia Preset Landmarks
-    // =========================================================
+    // ===== EmailJS Config (Real Gmail OTP) =====
+    const EMAILJS_PUBLIC_KEY = "ov4y5y6kVV3z3x7_2";
+    const EMAILJS_SERVICE_ID = "service_10wl2cl";
+    const EMAILJS_TEMPLATE_ID = "template_83ii8ws";
+    if (window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
+
     const LANDMARKS = [
       { name: "KPS (Sihanoukville)", area: "Preah Sihanouk", lat: 10.6093, lng: 103.5296 },
       { name: "Techo International Airport", area: "Kandal Stueng", lat: 11.3247, lng: 104.8476 },
@@ -1108,7 +965,6 @@ export async function POST(req: Request) {
       { name: "Vattanac Capital Tower", area: "Daun Penh", lat: 11.5729, lng: 104.9195 }
     ];
 
-    // Pricing config
     const PRICING = {
       normal:  { label: "Normal Car",  base: 1.50, perKm: 0.60 },
       suv:     { label: "SUV",         base: 2.50, perKm: 0.90 },
@@ -1116,10 +972,13 @@ export async function POST(req: Request) {
       alphard: { label: "Alphard VIP", base: 6.00, perKm: 1.50 }
     };
 
-    // App State
     const state = {
       user: null,
-      authMode: "login", // 'login' | 'register'
+      authMode: "login",
+      registerOtp: null,
+      registerOtpTarget: null,
+      forgotOtp: null,
+      forgotOtpTarget: null,
       pickup: { name: "Prey Speu Pagoda", lat: 11.5036, lng: 104.8180 },
       dest: { name: "Santepheap 2 Market", lat: 11.5010776, lng: 104.8123529 },
       vehicle: "normal",
@@ -1133,7 +992,6 @@ export async function POST(req: Request) {
       history: []
     };
 
-    // Pre-connected Telegram Bot (so customers don't need to configure anything)
     const DEFAULT_TG_TOKEN = "9004897370:AAHdY42oEHPelcuFhc7tXRc7a30L4II8PQY";
     const DEFAULT_TG_CHAT_ID = "1219409366";
 
@@ -1141,18 +999,38 @@ export async function POST(req: Request) {
     let pickupMarker = null;
     let destMarker = null;
     let routeLine = null;
-    let mapPickMode = null; // 'pickup' | 'dest' | null
+    let mapPickMode = null;
+
+    function getStoredUsers() {
+      try { return JSON.parse(localStorage.getItem("pp_ride_users") || "[]"); }
+      catch { return []; }
+    }
+    function saveStoredUsers(users) {
+      localStorage.setItem("pp_ride_users", JSON.stringify(users));
+    }
+    function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function isValidPhone(v) { return /^[+\d][\d\s\-()]{6,}$/.test(v); }
+
+    async function sendRealEmailOtp(toEmail, code, purpose) {
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: toEmail,
+          code: code,
+          purpose: purpose
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: "Failed to send email. Check your Gmail address or EmailJS quota." };
+      }
+    }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = ((lat2 - lat1) * Math.PI) / 180;
       const dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((lat1 * Math.PI) / 180) *
-          Math.cos((lat2 * Math.PI) / 180) *
-          Math.sin(dLon / 2) *
-          Math.sin(dLon / 2);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
@@ -1173,9 +1051,7 @@ export async function POST(req: Request) {
           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18`);
           if (res.ok) {
             const data = await res.json();
-            if (data && data.display_name) {
-              label = data.display_name.split(",").slice(0, 2).join(", ");
-            }
+            if (data && data.display_name) label = data.display_name.split(",").slice(0, 2).join(", ");
           }
         } catch (err) {}
         if (mapPickMode === "pickup") state.pickup = { name: label, lat, lng };
@@ -1199,81 +1075,51 @@ export async function POST(req: Request) {
         }
         return;
       }
-
       if (gpsBtn) gpsBtn.classList.add("animate-pulse");
-
-      let bestCoords = null;
-      let watchId = null;
-      let settled = false;
-
+      let bestCoords = null, watchId = null, settled = false;
       const finish = async (coords) => {
         if (settled) return;
         settled = true;
         if (watchId !== null) navigator.geolocation.clearWatch(watchId);
         if (gpsBtn) gpsBtn.classList.remove("animate-pulse");
-
         if (!coords) {
           if (!silent) {
-            document.getElementById("map-hint-text").textContent = "GPS blocked in preview — tap map to set pickup";
+            document.getElementById("map-hint-text").textContent = "GPS blocked — tap map to set pickup";
             document.getElementById("map-hint").classList.remove("hidden");
             mapPickMode = "pickup";
           }
           return;
         }
-
         const { latitude, longitude } = coords;
-        const inCambodia =
-          latitude >= 9.9 && latitude <= 14.8 &&
-          longitude >= 102.2 && longitude <= 107.7;
-
+        const inCambodia = latitude >= 9.9 && latitude <= 14.8 && longitude >= 102.2 && longitude <= 107.7;
         if (!inCambodia) {
-          if (!silent) {
-            alert("Detected location is outside Cambodia. Falling back to Phnom Penh.");
-          }
           state.pickup = { name: "Phnom Penh (Default)", lat: 11.5564, lng: 104.9282 };
         } else {
           let label = `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
           try {
-            const res = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18`
-            );
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18`);
             if (res.ok) {
               const data = await res.json();
-              if (data && data.display_name) {
-                label = data.display_name.split(",").slice(0, 2).join(", ");
-              }
+              if (data && data.display_name) label = data.display_name.split(",").slice(0, 2).join(", ");
             }
-          } catch (e) {
-            // Keep GPS coordinate label if reverse geocode fails
-          }
+          } catch (e) {}
           state.pickup = { name: label, lat: latitude, lng: longitude };
         }
-
         syncInputs();
         recalculateAndRender();
       };
-
-      // Force fresh high-accuracy GPS (no cached cell-tower location)
       watchId = navigator.geolocation.watchPosition(
         (pos) => {
-          if (!bestCoords || pos.coords.accuracy < bestCoords.accuracy) {
-            bestCoords = pos.coords;
-          }
-          // Lock in immediately once GPS accuracy is within 80 meters
-          if (pos.coords.accuracy <= 80) {
-            finish(pos.coords);
-          }
+          if (!bestCoords || pos.coords.accuracy < bestCoords.accuracy) bestCoords = pos.coords;
+          if (pos.coords.accuracy <= 80) finish(pos.coords);
         },
         () => finish(bestCoords),
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
-
-      // After 6 seconds, use the sharpest reading we got
       setTimeout(() => finish(bestCoords), 6000);
     }
 
     async function recalculateAndRender() {
-      // Draw initial markers immediately
       if (map) {
         if (pickupMarker) map.removeLayer(pickupMarker);
         if (destMarker) map.removeLayer(destMarker);
@@ -1284,12 +1130,8 @@ export async function POST(req: Request) {
 
       let d = Math.max(0.5, haversineKm(state.pickup.lat, state.pickup.lng, state.dest.lat, state.dest.lng));
       let durationMin = Math.max(3, Math.round(d * 2.5));
-      let roadCoords = [
-        [state.pickup.lat, state.pickup.lng],
-        [state.dest.lat, state.dest.lng]
-      ];
+      let roadCoords = [[state.pickup.lat, state.pickup.lng], [state.dest.lat, state.dest.lng]];
 
-      // Fetch actual driving road route from OSRM
       try {
         const url = `https://router.project-osrm.org/route/v1/driving/${state.pickup.lng},${state.pickup.lat};${state.dest.lng},${state.dest.lat}?overview=full&geometries=geojson`;
         const res = await fetch(url);
@@ -1299,13 +1141,10 @@ export async function POST(req: Request) {
             const route = data.routes[0];
             d = Math.max(0.5, route.distance / 1000);
             durationMin = Math.max(1, Math.round(route.duration / 60));
-            // GeoJSON is [lng, lat] -> convert to Leaflet [lat, lng]
             roadCoords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
           }
         }
-      } catch (err) {
-        // Fallback to straight line if OSRM is temporarily unreachable
-      }
+      } catch (err) {}
 
       state.distanceKm = d;
       state.durationMin = durationMin;
@@ -1323,13 +1162,7 @@ export async function POST(req: Request) {
 
       if (map) {
         if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(roadCoords, {
-          color: "#10b981",
-          weight: 5,
-          opacity: 0.9,
-          lineJoin: "round",
-          lineCap: "round"
-        }).addTo(map);
+        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.9, lineJoin: "round", lineCap: "round" }).addTo(map);
         map.invalidateSize();
         map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
       }
@@ -1362,9 +1195,12 @@ export async function POST(req: Request) {
     function updateUserUI(user) {
       const name = user ? user.name : "Guest";
       document.getElementById("header-user-badge").textContent = name;
+      document.getElementById("header-user-badge").classList.remove("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
       document.getElementById("menu-user-name").textContent = name;
       document.getElementById("menu-avatar").textContent = name[0].toUpperCase();
       document.getElementById("profile-display-name").textContent = name;
+      document.getElementById("profile-display-id").textContent = user && user.identifier ? user.identifier : "guest";
       document.getElementById("profile-avatar").textContent = name[0].toUpperCase();
       document.getElementById("setting-name-input").value = name;
     }
@@ -1380,13 +1216,176 @@ export async function POST(req: Request) {
 
     function doLogout() {
       state.user = null;
+      localStorage.removeItem("pp_ride_user");
       sessionStorage.removeItem("pp_ride_user");
+      document.getElementById("header-user-badge").classList.add("hidden");
+      document.getElementById("logout-btn").classList.add("hidden");
       hideScreen("screen-home");
+      hideScreen("screen-history");
+      hideScreen("screen-places");
+      hideScreen("screen-profile");
       showScreen("screen-auth");
     }
 
     function bindEvents() {
-      // Guest / Login
+      // ===== Auth Tabs (Login / Register) =====
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const authNameWrap = document.getElementById("auth-name-wrap");
+      const authOtpWrap = document.getElementById("auth-otp-wrap");
+      const forgotPwLink = document.getElementById("forgot-pw-link");
+      const authSubmitText = document.getElementById("auth-submit-text");
+      const authError = document.getElementById("auth-error");
+      const authForm = document.getElementById("auth-form");
+      const forgotForm = document.getElementById("forgot-form");
+
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        authError.classList.add("hidden");
+        forgotForm.classList.add("hidden");
+        authForm.classList.remove("hidden");
+        if (mode === "register") {
+          tabRegister.classList.add("bg-white", "text-slate-900", "shadow-sm");
+          tabRegister.classList.remove("text-slate-500");
+          tabLogin.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+          tabLogin.classList.add("text-slate-500");
+          authNameWrap.classList.remove("hidden");
+          authOtpWrap.classList.remove("hidden");
+          forgotPwLink.classList.add("hidden");
+          authSubmitText.textContent = "Verify & Create Account";
+        } else {
+          tabLogin.classList.add("bg-white", "text-slate-900", "shadow-sm");
+          tabLogin.classList.remove("text-slate-500");
+          tabRegister.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+          tabRegister.classList.add("text-slate-500");
+          authNameWrap.classList.add("hidden");
+          authOtpWrap.classList.add("hidden");
+          forgotPwLink.classList.remove("hidden");
+          authSubmitText.textContent = "Login & Book a Ride";
+        }
+      }
+
+      tabLogin.addEventListener("click", () => setAuthMode("login"));
+      tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+      // Send Register OTP via real Gmail (EmailJS)
+      document.getElementById("send-otp-btn").addEventListener("click", async () => {
+        authError.classList.add("hidden");
+        const hint = document.getElementById("otp-hint");
+        const btn = document.getElementById("send-otp-btn");
+        const identifier = document.getElementById("auth-identifier").value.trim();
+        if (!isValidEmail(identifier)) {
+          authError.textContent = "Enter a valid Gmail address to receive your code.";
+          authError.classList.remove("hidden");
+          return;
+        }
+        const normalizedId = identifier.toLowerCase();
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.registerOtp = code;
+        state.registerOtpTarget = normalizedId;
+        btn.disabled = true; btn.textContent = "Sending...";
+        hint.classList.add("hidden");
+        const res = await sendRealEmailOtp(normalizedId, code, "Registration");
+        btn.disabled = false; btn.textContent = "Resend";
+        if (!res.ok) {
+          authError.textContent = res.error;
+          authError.classList.remove("hidden");
+          return;
+        }
+        hint.textContent = `Code sent to ${normalizedId}. Check your Gmail inbox (and Spam).`;
+        hint.classList.remove("hidden");
+      });
+
+      // Auth Submit (Login = NO OTP, Register = requires Gmail OTP, remembered in localStorage)
+      authForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        authError.classList.add("hidden");
+        const name = document.getElementById("auth-name").value.trim();
+        const identifier = document.getElementById("auth-identifier").value.trim();
+        const password = document.getElementById("auth-password").value;
+        const otpInput = document.getElementById("auth-otp-input").value.trim();
+        const showErr = (msg) => { authError.textContent = msg; authError.classList.remove("hidden"); };
+
+        if (!isValidEmail(identifier) && !isValidPhone(identifier)) return showErr("Enter a valid email or phone number.");
+        if (password.length < 6) return showErr("Password must be at least 6 characters.");
+        const normalizedId = isValidEmail(identifier) ? identifier.toLowerCase() : identifier.replace(/[\s\-()]/g, "");
+        const users = getStoredUsers();
+
+        if (state.authMode === "register") {
+          if (name.length < 2) return showErr("Please enter your full name.");
+          if (users.some((u) => u.identifier === normalizedId)) return showErr("Account already exists. Please Login.");
+          if (!state.registerOtp || state.registerOtpTarget !== normalizedId || otpInput !== state.registerOtp) {
+            return showErr("Invalid or missing 6-digit verification code.");
+          }
+          const newUser = { name, identifier: normalizedId, password };
+          users.push(newUser);
+          saveStoredUsers(users);
+          state.user = { name: newUser.name, identifier: newUser.identifier };
+        } else {
+          const found = users.find((u) => u.identifier === normalizedId);
+          if (!found) return showErr("Account not found. Tap 'Register' first.");
+          if (found.password !== password) return showErr("Incorrect password.");
+          state.user = { name: found.name, identifier: found.identifier };
+        }
+
+        localStorage.setItem("pp_ride_user", JSON.stringify(state.user));
+        updateUserUI(state.user);
+        hideScreen("screen-auth");
+        showScreen("screen-home");
+      });
+
+      // Forgot Password Flow
+      forgotPwLink.addEventListener("click", () => {
+        authError.classList.add("hidden");
+        document.getElementById("forgot-error").classList.add("hidden");
+        authForm.classList.add("hidden");
+        forgotForm.classList.remove("hidden");
+      });
+      document.getElementById("forgot-back-btn").addEventListener("click", () => {
+        forgotForm.classList.add("hidden");
+        authForm.classList.remove("hidden");
+      });
+      document.getElementById("forgot-send-code-btn").addEventListener("click", async () => {
+        const fErr = document.getElementById("forgot-error");
+        const hint = document.getElementById("forgot-code-hint");
+        const btn = document.getElementById("forgot-send-code-btn");
+        fErr.classList.add("hidden"); hint.classList.add("hidden");
+        const identifier = document.getElementById("forgot-identifier").value.trim();
+        if (!isValidEmail(identifier)) { fErr.textContent = "Enter your registered Gmail address."; fErr.classList.remove("hidden"); return; }
+        const normalizedId = identifier.toLowerCase();
+        if (!getStoredUsers().some((u) => u.identifier === normalizedId)) { fErr.textContent = "No account found for this email."; fErr.classList.remove("hidden"); return; }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.forgotOtp = code; state.forgotOtpTarget = normalizedId;
+        btn.disabled = true; btn.textContent = "Sending...";
+        const res = await sendRealEmailOtp(normalizedId, code, "Password Reset");
+        btn.disabled = false; btn.textContent = "Resend";
+        if (!res.ok) { fErr.textContent = res.error; fErr.classList.remove("hidden"); return; }
+        hint.textContent = `Reset code sent to ${normalizedId}. Check your Gmail inbox (and Spam).`;
+        hint.classList.remove("hidden");
+      });
+      forgotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fErr = document.getElementById("forgot-error");
+        fErr.classList.add("hidden");
+        const normalizedId = document.getElementById("forgot-identifier").value.trim().toLowerCase();
+        const otpInput = document.getElementById("forgot-otp-input").value.trim();
+        const newPw = document.getElementById("forgot-new-password").value;
+        if (!state.forgotOtp || state.forgotOtpTarget !== normalizedId || otpInput !== state.forgotOtp) {
+          fErr.textContent = "Invalid or missing 6-digit reset code."; fErr.classList.remove("hidden"); return;
+        }
+        if (newPw.length < 6) { fErr.textContent = "New password must be at least 6 characters."; fErr.classList.remove("hidden"); return; }
+        const users = getStoredUsers();
+        const idx = users.findIndex((u) => u.identifier === normalizedId);
+        if (idx === -1) { fErr.textContent = "Account not found."; fErr.classList.remove("hidden"); return; }
+        users[idx].password = newPw; saveStoredUsers(users);
+        state.user = { name: users[idx].name, identifier: users[idx].identifier };
+        localStorage.setItem("pp_ride_user", JSON.stringify(state.user));
+        updateUserUI(state.user);
+        forgotForm.classList.add("hidden"); authForm.classList.remove("hidden");
+        hideScreen("screen-auth"); showScreen("screen-home");
+      });
+
+      // Guest button
       document.getElementById("guest-btn").addEventListener("click", () => {
         state.user = { name: "Guest" };
         updateUserUI(state.user);
@@ -1394,13 +1393,12 @@ export async function POST(req: Request) {
         showScreen("screen-home");
       });
 
-      // GPS button: detect current user/customer location
-      const gpsBtn = document.getElementById("gps-btn");
-      if (gpsBtn) {
-        gpsBtn.addEventListener("click", () => detectCurrentLocation(false));
-      }
+      // Header logout button
+      document.getElementById("logout-btn").addEventListener("click", doLogout);
 
-      // Pick on Map buttons (Pickup & Destination)
+      const gpsBtn = document.getElementById("gps-btn");
+      if (gpsBtn) gpsBtn.addEventListener("click", () => detectCurrentLocation(false));
+
       const pickPickupBtn = document.getElementById("map-pick-pickup-btn");
       if (pickPickupBtn) {
         pickPickupBtn.addEventListener("click", () => {
@@ -1425,7 +1423,6 @@ export async function POST(req: Request) {
         });
       }
 
-      // Quick destination landmark chips
       document.querySelectorAll(".quick-dest").forEach((btn) => {
         btn.addEventListener("click", () => {
           const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
@@ -1437,7 +1434,6 @@ export async function POST(req: Request) {
         });
       });
 
-      // Vehicle selection cards
       document.querySelectorAll(".vehicle-card").forEach((card) => {
         card.addEventListener("click", () => {
           state.vehicle = card.dataset.vehicle;
@@ -1452,7 +1448,6 @@ export async function POST(req: Request) {
         });
       });
 
-      // Go to Checkout screen
       const toCheckoutBtn = document.getElementById("to-checkout-btn");
       if (toCheckoutBtn) {
         toCheckoutBtn.addEventListener("click", () => {
@@ -1472,13 +1467,9 @@ export async function POST(req: Request) {
         });
       }
 
-      // Back to Booking screen
       const backToBookingBtn = document.getElementById("back-to-booking-btn");
-      if (backToBookingBtn) {
-        backToBookingBtn.addEventListener("click", () => hideScreen("screen-checkout"));
-      }
+      if (backToBookingBtn) backToBookingBtn.addEventListener("click", () => hideScreen("screen-checkout"));
 
-      // Payment method tabs (Instant / KHQR / Card)
       document.querySelectorAll(".pay-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           state.paymentMethod = tab.dataset.pay;
@@ -1495,7 +1486,6 @@ export async function POST(req: Request) {
         });
       });
 
-      // Receipt screenshot upload handler
       const receiptInput = document.getElementById("receipt-file-input");
       if (receiptInput) {
         receiptInput.addEventListener("change", (e) => {
@@ -1530,7 +1520,7 @@ export async function POST(req: Request) {
           payBtn.classList.add("hover:bg-emerald-700");
         }
       }
-      // Done — Send Receipt (Pending) -> Trigger Pay Now
+
       const khqrSimBtn = document.getElementById("khqr-simulate-btn");
       if (khqrSimBtn) {
         khqrSimBtn.addEventListener("click", () => {
@@ -1546,13 +1536,10 @@ export async function POST(req: Request) {
           statusText.textContent = "Sending receipt to admin Telegram...";
           document.getElementById("khqr-paid-overlay").classList.remove("hidden");
           lucide.createIcons();
-          setTimeout(() => {
-            document.getElementById("pay-now-btn").click();
-          }, 400);
+          setTimeout(() => document.getElementById("pay-now-btn").click(), 400);
         });
       }
 
-      // Pay Now -> Strictly block KHQR if no receipt uploaded, else send Telegram notification
       document.getElementById("pay-now-btn").addEventListener("click", async () => {
         if (state.paymentMethod === "khqr" && !state.receiptFile) {
           const statusText = document.getElementById("khqr-status-text");
@@ -1565,18 +1552,9 @@ export async function POST(req: Request) {
         statusText.textContent = state.paymentMethod === "khqr" ? "Uploading receipt to admin..." : "Verifying payment confirmation...";
 
         const bookingId = "TX-" + Math.floor(100000 + Math.random() * 900000);
-        const timestamp = new Date().toLocaleString("en-GB", {
-          timeZone: "Asia/Phnom_Penh",
-          dateStyle: "medium",
-          timeStyle: "short"
-        }) + " (ICT)";
+        const timestamp = new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh", dateStyle: "medium", timeStyle: "short" }) + " (ICT)";
         const total = `$${state.fares[state.vehicle].toFixed(2)}`;
-        const payNames = {
-          instant: "Instant Pay",
-          khqr: "ABA KHQR (Pending Verify)",
-          card: "Card (Stripe)"
-        };
-
+        const payNames = { instant: "Instant Pay", khqr: "ABA KHQR (Pending Verify)", card: "Card (Stripe)" };
         const isPendingKhqr = state.paymentMethod === "khqr";
         const message = [
           isPendingKhqr ? "⏳ NEW RECEIPT — PENDING VERIFICATION" : "New Ride Paid ✅",
@@ -1595,13 +1573,9 @@ export async function POST(req: Request) {
         const tgChatId = (localStorage.getItem("pp_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
         const subtitle = document.getElementById("tg-delivery-subtitle");
         const badge = document.getElementById("tg-delivery-badge");
-
         let sentLive = false;
 
         if (tgToken && tgChatId) {
-          statusText.textContent = isPendingKhqr
-            ? "Sending receipt photo + Paid/Deny buttons to Telegram..."
-            : "Sending live notification to Telegram...";
           try {
             let res;
             if (isPendingKhqr && state.receiptFile) {
@@ -1615,24 +1589,17 @@ export async function POST(req: Request) {
                   { text: "❌ Deny", callback_data: `DENY:${bookingId}` }
                 ]]
               }));
-              res = await fetch(`https://api.telegram.org/bot${tgToken}/sendPhoto`, {
-                method: "POST",
-                body: formData
-              });
+              res = await fetch(`https://api.telegram.org/bot${tgToken}/sendPhoto`, { method: "POST", body: formData });
             } else {
               res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  chat_id: tgChatId,
-                  text: message
-                })
+                body: JSON.stringify({ chat_id: tgChatId, text: message })
               });
             }
             const data = await res.json();
             if (res.ok && data.ok) {
               sentLive = true;
-              // Send the customer's exact pickup location pin to Telegram right after the receipt
               try {
                 await fetch(`https://api.telegram.org/bot${tgToken}/sendLocation`, {
                   method: "POST",
@@ -1644,9 +1611,7 @@ export async function POST(req: Request) {
                     reply_to_message_id: data.result && data.result.message_id ? data.result.message_id : undefined
                   })
                 });
-              } catch (locErr) {
-                console.warn("Could not send Telegram location pin:", locErr);
-              }
+              } catch (locErr) {}
               if (subtitle) subtitle.textContent = isPendingKhqr ? "Receipt + location sent! Waiting for Paid/Deny." : "Receipt & location delivered!";
               if (badge) badge.textContent = isPendingKhqr ? "PENDING ⏳" : "SENT LIVE ✅";
             } else {
@@ -1657,24 +1622,11 @@ export async function POST(req: Request) {
             if (subtitle) subtitle.textContent = "Network error sending to Telegram";
             if (badge) badge.textContent = "FAILED";
           }
-        } else {
-          await new Promise((r) => setTimeout(r, 900));
-          if (subtitle) subtitle.textContent = "Preview mode — add Token in API & Setup";
-          if (badge) badge.textContent = "PREVIEW";
         }
 
-        // Save to local ride history
-        state.history.unshift({
-          id: bookingId,
-          pickup: state.pickup.name,
-          dest: state.dest.name,
-          vehicle: PRICING[state.vehicle].label,
-          total,
-          time: timestamp
-        });
+        state.history.unshift({ id: bookingId, pickup: state.pickup.name, dest: state.dest.name, vehicle: PRICING[state.vehicle].label, total, time: timestamp });
         renderHistory();
 
-        // Populate confirmation & Telegram preview
         document.getElementById("confirm-booking-id").textContent = bookingId;
         document.getElementById("tg-id").textContent = bookingId;
         document.getElementById("tg-pickup").textContent = state.pickup.name;
@@ -1688,16 +1640,12 @@ export async function POST(req: Request) {
         showScreen("screen-confirm");
       });
 
-      // Book Another Ride
       document.getElementById("book-another-btn").addEventListener("click", () => {
         hideScreen("screen-confirm");
         hideScreen("screen-checkout");
       });
 
-      // Main Menu Navigation Controls
-      document.getElementById("back-to-menu-btn").addEventListener("click", () => {
-        showScreen("screen-home");
-      });
+      document.getElementById("back-to-menu-btn").addEventListener("click", () => showScreen("screen-home"));
       document.getElementById("menu-book-now-btn").addEventListener("click", openMapBooking);
       document.getElementById("menu-open-settings-top").addEventListener("click", () => showScreen("screen-profile"));
       document.getElementById("profile-open-api-btn").addEventListener("click", () => devModal.classList.remove("hidden"));
@@ -1707,7 +1655,7 @@ export async function POST(req: Request) {
         const newName = document.getElementById("setting-name-input").value.trim();
         if (newName && state.user) {
           state.user.name = newName;
-          sessionStorage.setItem("pp_ride_user", JSON.stringify(state.user));
+          localStorage.setItem("pp_ride_user", JSON.stringify(state.user));
           updateUserUI(state.user);
           const btn = document.getElementById("save-profile-btn");
           const orig = btn.textContent;
@@ -1758,103 +1706,16 @@ export async function POST(req: Request) {
         });
       });
 
-      // Developer Modal Controls
       const devModal = document.getElementById("dev-modal");
       document.getElementById("open-dev-btn").addEventListener("click", () => devModal.classList.remove("hidden"));
       document.getElementById("open-dev-confirm-btn").addEventListener("click", () => devModal.classList.remove("hidden"));
       document.getElementById("close-dev-btn").addEventListener("click", () => devModal.classList.add("hidden"));
-
-      // Live Telegram Test Config Logic
-      const tgTokenInput = document.getElementById("tg-token-input");
-      const tgChatIdInput = document.getElementById("tg-chatid-input");
-      const tgConfigBadge = document.getElementById("tg-config-badge");
-      const tgTestStatus = document.getElementById("tg-test-status");
-
-      function refreshTgBadge() {
-        const hasConfig = Boolean(
-          (localStorage.getItem("pp_tg_token") || DEFAULT_TG_TOKEN) &&
-          (localStorage.getItem("pp_tg_chat_id") || DEFAULT_TG_CHAT_ID)
-        );
-        if (hasConfig) {
-          tgConfigBadge.textContent = "Connected ✅";
-          tgConfigBadge.className = "text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full";
-        } else {
-          tgConfigBadge.textContent = "Not Connected";
-          tgConfigBadge.className = "text-[10px] font-semibold bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full";
-        }
-      }
-
-      if (tgTokenInput && tgChatIdInput) {
-        tgTokenInput.value = localStorage.getItem("pp_tg_token") || DEFAULT_TG_TOKEN;
-        tgChatIdInput.value = localStorage.getItem("pp_tg_chat_id") || DEFAULT_TG_CHAT_ID;
-        refreshTgBadge();
-
-        document.getElementById("save-tg-config-btn").addEventListener("click", () => {
-          localStorage.setItem("pp_tg_token", tgTokenInput.value.trim());
-          localStorage.setItem("pp_tg_chat_id", tgChatIdInput.value.trim());
-          refreshTgBadge();
-          tgTestStatus.classList.remove("hidden", "text-red-400");
-          tgTestStatus.classList.add("text-emerald-400");
-          tgTestStatus.textContent = "Saved! Your next booking will notify Telegram.";
-        });
-
-        document.getElementById("test-tg-btn").addEventListener("click", async () => {
-          const token = tgTokenInput.value.trim();
-          const chatId = tgChatIdInput.value.trim();
-          if (!token || !chatId) {
-            tgTestStatus.classList.remove("hidden", "text-emerald-400");
-            tgTestStatus.classList.add("text-red-400");
-            tgTestStatus.textContent = "Please enter both Bot Token and Chat ID first.";
-            return;
-          }
-          tgTestStatus.classList.remove("hidden", "text-red-400", "text-emerald-400");
-          tgTestStatus.classList.add("text-sky-300");
-          tgTestStatus.textContent = "Sending test ping to Telegram...";
-          try {
-            const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                chat_id: chatId,
-                text: "PP Ride Test Ping ✅\nYour taxi booking app is connected to Telegram!"
-              })
-            });
-            const data = await res.json();
-            if (res.ok && data.ok) {
-              localStorage.setItem("pp_tg_token", token);
-              localStorage.setItem("pp_tg_chat_id", chatId);
-              refreshTgBadge();
-              tgTestStatus.className = "text-[11px] font-semibold pt-0.5 text-emerald-400";
-              tgTestStatus.textContent = "Success! Check your Telegram chat ✅";
-            } else {
-              tgTestStatus.className = "text-[11px] font-semibold pt-0.5 text-red-400";
-              tgTestStatus.textContent = `Error: ${data.description || "Invalid token or chat ID"}`;
-            }
-          } catch (err) {
-            tgTestStatus.className = "text-[11px] font-semibold pt-0.5 text-red-400";
-            tgTestStatus.textContent = "Network error while calling Telegram API.";
-          }
-        });
-      }
-
-      // Copy code buttons
-      document.querySelectorAll(".copy-code-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const text = document.getElementById(btn.dataset.target).textContent;
-          navigator.clipboard.writeText(text).then(() => {
-            const orig = btn.textContent;
-            btn.textContent = "Copied!";
-            setTimeout(() => (btn.textContent = orig), 1500);
-          });
-        });
-      });
     }
 
     function showScreen(id) {
       const el = document.getElementById(id);
       el.classList.remove("translate-y-full", "opacity-0", "pointer-events-none");
     }
-
     function hideScreen(id) {
       const el = document.getElementById(id);
       el.classList.add("translate-y-full", "opacity-0", "pointer-events-none");
@@ -1865,6 +1726,15 @@ export async function POST(req: Request) {
       syncInputs();
       initMap();
       bindEvents();
+      try {
+        const saved = localStorage.getItem("pp_ride_user");
+        if (saved) {
+          state.user = JSON.parse(saved);
+          updateUserUI(state.user);
+          hideScreen("screen-auth");
+          showScreen("screen-home");
+        }
+      } catch {}
     });
   </script>
 </body>
