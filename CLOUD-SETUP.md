@@ -36,3 +36,10 @@ Telegram booking alerts now call the Supabase Edge Function at `supabase/functio
 4. Sign in to PP Ride with the Supabase account, open **API & Setup**, then tap **Send Test**.
 
 Bookings send a Telegram message, optional KHQR receipt photo, and pickup coordinates. The message includes Paid / Deny inline buttons; button callbacks still need a Telegram webhook handler before those buttons can update booking status in the website.
+
+
+## Admin-assigned drivers (no applications)
+
+After the original setup SQL has been run, run `supabase-driver-management.sql` in the Supabase SQL Editor. Admins can then open **Driver / Admin** and assign existing customer accounts as drivers or remove driver access. Drivers can edit their vehicle details, short bio, and availability. Customers can browse driver profiles and submit one rating per driver; driver profiles display the average and reviews.
+
+Telegram dispatch continues through the deployed `telegram-dispatch` Edge Function. Keep the bot token in Supabase Function Secrets, never in website JavaScript or GitHub.
