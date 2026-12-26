@@ -992,7 +992,7 @@
       history: []
     };
 
-    const DEFAULT_TG_TOKEN = "9004897370:AAHdY42oEHPelcuFhc7tXRc7a30L4II8PQY";
+    const DEFAULT_TG_TOKEN = ""; // Never store Telegram bot tokens in public frontend code.
     const DEFAULT_TG_CHAT_ID = "1219409366";
 
     let map = null;
@@ -1576,7 +1576,7 @@
           `Timestamp: ${timestamp}`
         ].join("\n");
 
-        const tgToken = (localStorage.getItem("pp_tg_token") || DEFAULT_TG_TOKEN).trim();
+        const tgToken = (localStorage.getItem("pp_tg_token") || "").trim();
         const tgChatId = (localStorage.getItem("pp_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
         const subtitle = document.getElementById("tg-delivery-subtitle");
         const badge = document.getElementById("tg-delivery-badge");
