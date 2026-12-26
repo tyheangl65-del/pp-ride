@@ -131,7 +131,25 @@
   async function init() {
     if(!ready()) { console.warn('PP Ride cloud not configured. Add Supabase URL and anon key to supabase-config.js.'); return; }
     client=window.supabase.createClient(cfg.url,cfg.anonKey);
+    window.ppRideSupabaseClient=client;
     ensurePanel(); addStyles();
+    const tgTest=$('test-tg-btn');
+    if(tgTest) tgTest.addEventListener('click',async()=>{
+      const status=$('tg-test-status'), badge=$('tg-config-badge');
+      if(currentProfile?.role!=='admin') { notice('Only the admin can test Telegram dispatch.',true); return; }
+      tgTest.disabled=true; tgTest.textContent='Sending…';
+      if(status) { status.textContent='Sending secure test…'; status.className='text-[11px] font-semibold pt-0.5 text-sky-300'; status.classList.remove('hidden'); }
+      try {
+        const {data,error}=await client.functions.invoke('telegram-dispatch',{body:{action:'test'}});
+        if(error) throw error;
+        if(!data?.ok) throw new Error(data?.error||'Telegram test failed.');
+        if(status) { status.textContent='Connected — test message sent.'; status.className='text-[11px] font-semibold pt-0.5 text-emerald-300'; }
+        if(badge) { badge.textContent='Connected'; badge.className='text-[10px] font-semibold bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded-full'; }
+      } catch(e) {
+        if(status) { status.textContent=e.message||'Telegram test failed.'; status.className='text-[11px] font-semibold pt-0.5 text-red-300'; }
+        notice(e.message||'Telegram test failed.',true);
+      } finally { tgTest.disabled=false; tgTest.textContent='Send Test'; }
+    });
     const form=$('auth-form');
     if(form) form.addEventListener('submit',async(e)=>{
       e.preventDefault(); e.stopImmediatePropagation();
