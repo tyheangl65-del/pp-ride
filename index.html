@@ -1611,7 +1611,7 @@
         document.getElementById("tg-vehicle").textContent = PRICING[state.vehicle].label;
         document.getElementById("tg-total").textContent = total;
         document.getElementById("tg-time").textContent = timestamp;
-        document.getElementById("confirm-pay-method").textContent = `${payNames[state.paymentMethod]} • ${sentLive ? "Telegram Sent ✅" : "Paid"}`;
+        document.getElementById("confirm-pay-method").textContent = `${payNames[state.paymentMethod]} • ${sentLive ? "Telegram Sent ✅" : "Telegram Failed ⚠️"}`;
 
         overlay.classList.add("hidden");
         showScreen("screen-confirm");
