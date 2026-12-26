@@ -83,6 +83,39 @@
     };
   }
 
+  async function showCustomerDrivers() {
+    const content=$('pp-cloud-content');
+    content.innerHTML='<h3 style="font-weight:800;font-size:18px">Our drivers</h3><div id="pp-driver-directory">Loading…</div>';
+    const {data:drivers,error}=await client.from('driver_profiles').select('*');
+    if(error) { $('pp-driver-directory').textContent=error.message; return; }
+    const ids=(drivers||[]).map(x=>x.user_id);
+    const [{data:profiles},{data:ratings}] = await Promise.all([
+      ids.length?client.from('profiles').select('id,display_name,email').in('id',ids):Promise.resolve({data:[]}),
+      ids.length?client.from('driver_ratings').select('driver_id,rating,comment').in('driver_id',ids):Promise.resolve({data:[]})
+    ]);
+    const people=profiles||[], reviews=ratings||[];
+    $('pp-driver-directory').innerHTML=drivers?.length?drivers.map(d=>{
+      const person=people.find(p=>p.id===d.user_id)||{}, rr=reviews.filter(r=>r.driver_id===d.user_id);
+      const avg=rr.length?(rr.reduce((n,r)=>n+r.rating,0)/rr.length).toFixed(1):'New';
+      return `<article style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:13px;margin:10px 0">
+        <b>${escapeHtml(person.display_name||person.email||'Driver')}</b> · ⭐ ${avg} (${rr.length})
+        <p style="color:#475569;margin:5px 0">${escapeHtml([d.vehicle_make,d.vehicle_model,d.vehicle_year,d.vehicle_color].filter(Boolean).join(' '))} · ${escapeHtml(d.vehicle_type||'')}</p>
+        <p style="color:#475569;margin:5px 0">${escapeHtml(d.bio||'')}</p>
+        <form data-rate-form="${d.user_id}" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+          <select name="rating" class="pp-field" style="width:90px"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+          <input name="comment" class="pp-field" style="flex:1;min-width:130px" placeholder="Review (optional)">
+          <button style="background:#059669;color:white;padding:8px 12px;border-radius:9px">Rate driver</button>
+        </form>
+      </article>`;
+    }).join(''):'No drivers have been added yet.';
+    content.querySelectorAll('[data-rate-form]').forEach(form=>form.onsubmit=async e=>{
+      e.preventDefault(); const d=new FormData(form);
+      const {error}=await client.from('driver_ratings').insert({driver_id:form.dataset.rateForm,rater_id:currentProfile.id,rating:Number(d.get('rating')),comment:d.get('comment')||''});
+      if(error) notice(error.code==='23505'?'You have already rated this driver.':error.message,true);
+      else {notice('Thanks for rating this driver!');showCustomerDrivers();}
+    });
+  }
+
   async function showAdmin() {
     const content=$('pp-cloud-content');
     content.innerHTML='<h3 style="font-weight:800;font-size:18px">Admin · Driver management</h3><p style="color:#64748b;margin:5px 0 12px">Assign existing customer accounts as drivers. No driver applications.</p><div id="pp-admin-users">Loading users…</div>';
@@ -197,7 +230,7 @@
       const b=document.createElement('button'); b.id='pp-cloud-open'; b.type='button'; b.textContent='Driver / Admin';
       b.style.cssText='pointer-events:auto;position:relative;z-index:1000;background:#059669;color:white;padding:9px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap;box-shadow:0 4px 12px #0003';
       actions.appendChild(b);
-      b.onclick=async()=>{ $('pp-cloud-panel').style.display='block'; if(currentProfile?.role==='admin') await showAdmin(); else if(currentProfile?.role==='driver') await showDriverProfile(); else { $('pp-cloud-content').textContent='Customer account. Your admin can assign driver access.'; } };
+      b.onclick=async()=>{ $('pp-cloud-panel').style.display='block'; if(currentProfile?.role==='admin') await showAdmin(); else if(currentProfile?.role==='driver') await showDriverProfile(); else await showCustomerDrivers(); };
     }
     const {data:{session}}=await client.auth.getSession();
     if(session) { try { await acceptSession(session); } catch(e) { notice(e.message,true); } }
