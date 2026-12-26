@@ -4,40 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PP Ride — Phnom Penh Taxi Booking</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            }
-          }
-        }
-      }
-    };
-  </script>
 
   <style>
     html, body {
@@ -1449,6 +1422,99 @@ export async function POST(req: Request) {
         cancelPickBtn.addEventListener("click", () => {
           mapPickMode = null;
           document.getElementById("map-hint").classList.add("hidden");
+        });
+      }
+
+      // Quick destination landmark chips
+      document.querySelectorAll(".quick-dest").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
+          if (found) {
+            state.dest = { name: found.name, lat: found.lat, lng: found.lng };
+            syncInputs();
+            recalculateAndRender();
+          }
+        });
+      });
+
+      // Vehicle selection cards
+      document.querySelectorAll(".vehicle-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.vehicle = card.dataset.vehicle;
+          document.querySelectorAll(".vehicle-card").forEach((c) => {
+            c.classList.remove("border-emerald-500", "bg-emerald-50/60");
+            c.classList.add("border-slate-200", "bg-white");
+          });
+          card.classList.remove("border-slate-200", "bg-white");
+          card.classList.add("border-emerald-500", "bg-emerald-50/60");
+          const ctaPrice = document.getElementById("cta-price");
+          if (ctaPrice) ctaPrice.textContent = `$${state.fares[state.vehicle].toFixed(2)}`;
+        });
+      });
+
+      // Go to Checkout screen
+      const toCheckoutBtn = document.getElementById("to-checkout-btn");
+      if (toCheckoutBtn) {
+        toCheckoutBtn.addEventListener("click", () => {
+          const totalStr = `$${state.fares[state.vehicle].toFixed(2)}`;
+          document.getElementById("checkout-vehicle-badge").textContent = PRICING[state.vehicle].label;
+          document.getElementById("checkout-pickup").textContent = state.pickup.name;
+          document.getElementById("checkout-dest").textContent = state.dest.name;
+          document.getElementById("checkout-distance").textContent = `${state.distanceKm.toFixed(1)} km`;
+          document.getElementById("checkout-time").textContent = `~${state.durationMin} min`;
+          document.getElementById("checkout-total").textContent = totalStr;
+          document.getElementById("pay-btn-amount").textContent = totalStr;
+          document.getElementById("khqr-amount").textContent = totalStr;
+          state.khqrRef = "REF-" + Math.floor(1000 + Math.random() * 9000);
+          document.getElementById("khqr-ref").textContent = state.khqrRef;
+          updatePayButtonLock();
+          showScreen("screen-checkout");
+        });
+      }
+
+      // Back to Booking screen
+      const backToBookingBtn = document.getElementById("back-to-booking-btn");
+      if (backToBookingBtn) {
+        backToBookingBtn.addEventListener("click", () => hideScreen("screen-checkout"));
+      }
+
+      // Payment method tabs (Instant / KHQR / Card)
+      document.querySelectorAll(".pay-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.paymentMethod = tab.dataset.pay;
+          document.querySelectorAll(".pay-tab").forEach((t) => {
+            t.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+            t.classList.add("border-slate-200", "bg-white", "text-slate-600");
+          });
+          tab.classList.remove("border-slate-200", "bg-white", "text-slate-600");
+          tab.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+          document.querySelectorAll(".pay-panel").forEach((p) => p.classList.add("hidden"));
+          const activePanel = document.getElementById(`pay-panel-${state.paymentMethod}`);
+          if (activePanel) activePanel.classList.remove("hidden");
+          updatePayButtonLock();
+        });
+      });
+
+      // Receipt screenshot upload handler
+      const receiptInput = document.getElementById("receipt-file-input");
+      if (receiptInput) {
+        receiptInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          state.receiptFile = file;
+          const preview = document.getElementById("receipt-preview-img");
+          const prompt = document.getElementById("receipt-upload-prompt");
+          preview.src = URL.createObjectURL(file);
+          preview.classList.remove("hidden");
+          prompt.classList.add("hidden");
+          const simBtn = document.getElementById("khqr-simulate-btn");
+          if (simBtn) {
+            simBtn.disabled = false;
+            simBtn.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+          const statusText = document.getElementById("khqr-status-text");
+          if (statusText) statusText.textContent = "Receipt attached — tap Done below";
+          updatePayButtonLock();
         });
       }
 
