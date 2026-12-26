@@ -40,6 +40,6 @@ Bookings send a Telegram message, optional KHQR receipt photo, and pickup coordi
 
 ## Admin-assigned drivers (no applications)
 
-After the original setup SQL has been run, run `supabase-driver-management.sql` in the Supabase SQL Editor. Admins can then open **Driver / Admin** and assign existing customer accounts as drivers or remove driver access. Drivers can edit their vehicle details, short bio, and availability. Customers can browse driver profiles and submit one rating per driver; driver profiles display the average and reviews.
+After the original setup SQL has been run, run `supabase-driver-management.sql` in the Supabase SQL Editor. Admins can then open **Driver / Admin** and assign existing customer accounts as drivers or remove driver access. Drivers can edit their vehicle details, short bio, and availability. Customers can browse driver profiles and submit one rating per driver; driver profiles display the average and reviews. The migration also creates a safe `get_driver_directory()` RPC so customer views can show driver names without exposing account email addresses.
 
 Telegram dispatch continues through the deployed `telegram-dispatch` Edge Function. Keep the bot token in Supabase Function Secrets, never in website JavaScript or GitHub.
