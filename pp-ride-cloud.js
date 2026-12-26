@@ -173,10 +173,12 @@
       currentProfile=profile;
       window.ppRideCloudUser=profile;
       window.dispatchEvent(new CustomEvent('pp-ride-cloud-user',{detail:profile}));
-      if(window.state) window.state.user={name:profile.display_name||profile.email,identifier:profile.email,id:profile.id,role:profile.role};
-      if(typeof window.updateUserUI==='function') window.updateUserUI(window.state.user);
-      $('screen-auth')?.classList.add('hidden');
-      $('screen-home')?.classList.remove('hidden');
+      if(typeof state!=='undefined') {
+        state.user={name:profile.display_name||profile.email,identifier:profile.email,id:profile.id,role:profile.role};
+        if(typeof updateUserUI==='function') updateUserUI(state.user);
+      }
+      if(typeof hideScreen==='function') hideScreen('screen-auth');
+      if(typeof showScreen==='function') showScreen('screen-home');
       $('header-user-badge') && ($('header-user-badge').textContent=profile.display_name||profile.email);
       if(profile.role==='admin') notice('Admin cloud access active.');
       else notice('Signed in securely. Your account syncs across devices.');
