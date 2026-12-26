@@ -22,3 +22,17 @@ Merge branch `feature/driver-admin-cloud` into `main` only after configuring Sup
 - Admin permissions are checked against the database profile role, not browser-side email checks.
 - Do not commit secrets, service_role keys, Telegram bot tokens, or SMTP credentials.
 - The previous frontend contained a Telegram bot token. Revoke it with BotFather and move dispatch messaging to a server-side Edge Function before enabling Telegram dispatch.
+
+
+## Secure Telegram dispatch
+
+Telegram booking alerts now call the Supabase Edge Function at `supabase/functions/telegram-dispatch/index.ts`. The browser never receives the bot token.
+
+1. **Revoke the old bot token in Telegram BotFather and generate a new one.** The old token was previously committed in public frontend code, so do not reuse it.
+2. In Supabase Dashboard → Edge Functions → Secrets, add:
+   - `TELEGRAM_BOT_TOKEN` = the newly generated bot token
+   - `TELEGRAM_CHAT_ID` = your admin Telegram chat ID
+3. Deploy the `telegram-dispatch` function from `supabase/functions/telegram-dispatch/index.ts` with JWT verification enabled. The project config in `supabase/config.toml` sets `verify_jwt = true`.
+4. Sign in to PP Ride with the Supabase account, open **API & Setup**, then tap **Send Test**.
+
+Bookings send a Telegram message, optional KHQR receipt photo, and pickup coordinates. The message includes Paid / Deny inline buttons; button callbacks still need a Telegram webhook handler before those buttons can update booking status in the website.
