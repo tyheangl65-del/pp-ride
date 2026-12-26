@@ -1196,7 +1196,7 @@
       const fallback = (user && user.user_metadata && user.user_metadata.full_name) || email.split("@")[0];
       if (!sb || !user || !user.id) return fallback;
       try {
-        const res = await sb.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+        const res = await sb.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
         if (res.data && res.data.full_name && res.data.full_name.trim()) {
           return res.data.full_name.trim();
         }
@@ -1760,7 +1760,7 @@
             await sb.from("profiles").upsert({
               id: state.user.id,
               email: state.user.identifier,
-              full_name: newName
+              display_name: newName
             });
           }
           updateUserUI(state.user);
