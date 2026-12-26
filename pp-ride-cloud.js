@@ -187,9 +187,12 @@
     function showCloudButtons() {
       const header=document.querySelector('header');
       if(!header || $('pp-cloud-open')) return;
-      const b=document.createElement('button'); b.id='pp-cloud-open'; b.textContent='Driver / Admin';
-      b.style.cssText='pointer-events:auto;background:#059669;color:white;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-left:6px';
-      header.appendChild(b);
+      // The header itself uses pointer-events:none; put the action inside its
+      // right-hand pointer-events:auto container so it is visible and tappable.
+      const actions=header.querySelector('.pointer-events-auto:last-child') || header;
+      const b=document.createElement('button'); b.id='pp-cloud-open'; b.type='button'; b.textContent='Driver / Admin';
+      b.style.cssText='pointer-events:auto;position:relative;z-index:1000;background:#059669;color:white;padding:9px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap;box-shadow:0 4px 12px #0003';
+      actions.appendChild(b);
       b.onclick=async()=>{ $('pp-cloud-panel').style.display='block'; if(currentProfile?.role==='admin') await showAdmin(); else await showDriverForm(); };
     }
     const {data:{session}}=await client.auth.getSession();
