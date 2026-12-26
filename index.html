@@ -732,9 +732,9 @@
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Payment Method</span>
 
           <div class="grid grid-cols-3 gap-2">
-            <button data-pay="instant" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex flex-col items-center gap-1 transition">
-              <i data-lucide="zap" class="w-4 h-4"></i>
-              <span>Instant</span>
+            <button data-pay="cash" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="banknote" class="w-4 h-4"></i>
+              <span>Cash</span>
             </button>
             <button data-pay="khqr" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex flex-col items-center gap-1 transition">
               <i data-lucide="qr-code" class="w-4 h-4"></i>
@@ -746,9 +746,9 @@
             </button>
           </div>
 
-          <div id="pay-panel-instant" class="pay-panel bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center space-y-1">
-            <p class="text-xs font-semibold text-slate-700">Mock Instant Pay (Test Mode)</p>
-            <p class="text-[11px] text-slate-500">Simulates an instant verified payment and immediately triggers the Telegram driver alert API.</p>
+          <div id="pay-panel-cash" class="pay-panel bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center space-y-1">
+            <p class="text-xs font-semibold text-slate-700">Pay Cash to Driver</p>
+            <p class="text-[11px] text-slate-500">Sends your booking & exact GPS location to admin Telegram with Paid / Deny buttons.</p>
           </div>
 
           <div id="pay-panel-khqr" class="pay-panel hidden bg-white rounded-xl border-2 border-red-600 overflow-hidden shadow-sm">
@@ -982,7 +982,7 @@
       pickup: { name: "Prey Speu Pagoda", lat: 11.5036, lng: 104.8180 },
       dest: { name: "Santepheap 2 Market", lat: 11.5010776, lng: 104.8123529 },
       vehicle: "normal",
-      paymentMethod: "instant",
+      paymentMethod: "cash",
       distanceKm: 1.0,
       durationMin: 4,
       fares: { normal: 2.10, suv: 3.40, ev: 2.35, alphard: 7.50 },
@@ -1554,10 +1554,17 @@
         const bookingId = "TX-" + Math.floor(100000 + Math.random() * 900000);
         const timestamp = new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh", dateStyle: "medium", timeStyle: "short" }) + " (ICT)";
         const total = `$${state.fares[state.vehicle].toFixed(2)}`;
-        const payNames = { instant: "Instant Pay", khqr: "ABA KHQR (Pending Verify)", card: "Card (Stripe)" };
+        const payNames = {
+          cash: "Cash (Pending Verify)",
+          khqr: "ABA KHQR (Pending Verify)",
+          card: "Card (Pending Verify)"
+        };
         const isPendingKhqr = state.paymentMethod === "khqr";
+        const headerLine = isPendingKhqr
+          ? "⏳ NEW RECEIPT — PENDING VERIFICATION"
+          : `⏳ NEW ${state.paymentMethod.toUpperCase()} BOOKING — PENDING VERIFICATION`;
         const message = [
-          isPendingKhqr ? "⏳ NEW RECEIPT — PENDING VERIFICATION" : "New Ride Paid ✅",
+          headerLine,
           `Booking ID: ${bookingId}`,
           `Ref: ${state.khqrRef || "N/A"}`,
           `Passenger: ${state.user ? state.user.name : "Guest"}`,
@@ -1577,24 +1584,29 @@
 
         if (tgToken && tgChatId) {
           try {
+            const replyMarkup = {
+              inline_keyboard: [[
+                { text: "✅ Paid", callback_data: `PAID:${bookingId}` },
+                { text: "❌ Deny", callback_data: `DENY:${bookingId}` }
+              ]]
+            };
             let res;
             if (isPendingKhqr && state.receiptFile) {
               const formData = new FormData();
               formData.append("chat_id", tgChatId);
               formData.append("photo", state.receiptFile);
               formData.append("caption", message);
-              formData.append("reply_markup", JSON.stringify({
-                inline_keyboard: [[
-                  { text: "✅ Paid", callback_data: `PAID:${bookingId}` },
-                  { text: "❌ Deny", callback_data: `DENY:${bookingId}` }
-                ]]
-              }));
+              formData.append("reply_markup", JSON.stringify(replyMarkup));
               res = await fetch(`https://api.telegram.org/bot${tgToken}/sendPhoto`, { method: "POST", body: formData });
             } else {
               res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: tgChatId, text: message })
+                body: JSON.stringify({
+                  chat_id: tgChatId,
+                  text: message,
+                  reply_markup: replyMarkup
+                })
               });
             }
             const data = await res.json();
@@ -1612,8 +1624,8 @@
                   })
                 });
               } catch (locErr) {}
-              if (subtitle) subtitle.textContent = isPendingKhqr ? "Receipt + location sent! Waiting for Paid/Deny." : "Receipt & location delivered!";
-              if (badge) badge.textContent = isPendingKhqr ? "PENDING ⏳" : "SENT LIVE ✅";
+              if (subtitle) subtitle.textContent = "Booking + location sent! Waiting for Paid/Deny.";
+              if (badge) badge.textContent = "PENDING ⏳";
             } else {
               if (subtitle) subtitle.textContent = `Telegram error: ${data.description || "Check token/chat ID"}`;
               if (badge) badge.textContent = "ERROR";
