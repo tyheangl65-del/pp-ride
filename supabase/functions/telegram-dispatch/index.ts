@@ -1,7 +1,7 @@
 // PP Ride Telegram dispatch. Deploy with JWT verification enabled.
 // Required Supabase secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://tyheangl65-del.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -12,12 +12,24 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  // This endpoint must accept guest bookings too. Restrict browser calls to the
+  // published PP Ride origin; the Telegram token remains server-side only.
+  const origin = req.headers.get("origin");
+  if (origin !== "https://tyheangl65-del.github.io") {
+    return json({ error: "Origin not allowed." }, 403);
+  }
+  const contentType = req.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return json({ error: "JSON request required." }, 415);
+  }
+
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
   const chatId = Deno.env.get("TELEGRAM_CHAT_ID");
   if (!token || !chatId) return json({ error: "Telegram server secrets are not configured." }, 503);
 
   try {
     const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request." }, 400);
     const callTelegram = async (method: string, payload: Record<string, unknown>) => {
       const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
         method: "POST",
@@ -34,7 +46,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, message: "Test message sent." });
     }
 
-    if (typeof body.message !== "string" || body.message.length > 3500) {
+    if (typeof body.message !== "string" || body.message.trim().length < 5 || body.message.length > 3500) {
       return json({ error: "Invalid booking message." }, 400);
     }
     const bookingId = String(body.bookingId || "").slice(0, 40);
