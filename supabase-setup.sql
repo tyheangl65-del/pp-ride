@@ -127,3 +127,27 @@ from auth.users
 on conflict (id) do update set
   email = excluded.email,
   role = case when excluded.email = 'tyheangl65@gmail.com' then 'admin' else public.profiles.role end;
+
+
+-- Admin-only review RPC keeps role changes out of browser-side profile updates.
+create or replace function public.admin_review_driver(application_id uuid, new_status text, note text default null)
+returns void language plpgsql security definer set search_path = public
+as $$
+declare target_user uuid;
+begin
+  if not public.is_pp_admin() then raise exception 'Admin access required'; end if;
+  if new_status not in ('approved','rejected','suspended') then raise exception 'Invalid review status'; end if;
+  select user_id into target_user from public.driver_applications where id = application_id;
+  if target_user is null then raise exception 'Application not found'; end if;
+  update public.driver_applications
+     set status = new_status, admin_note = note, updated_at = now()
+   where id = application_id;
+  if new_status = 'approved' then
+    update public.profiles set role = 'driver' where id = target_user;
+  elsif new_status = 'rejected' then
+    update public.profiles set role = 'customer' where id = target_user;
+  end if;
+end;
+$$;
+revoke all on function public.admin_review_driver(uuid,text,text) from public;
+grant execute on function public.admin_review_driver(uuid,text,text) to authenticated;
