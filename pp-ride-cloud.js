@@ -86,26 +86,26 @@
   async function showCustomerDrivers() {
     const content=$('pp-cloud-content');
     content.innerHTML='<h3 style="font-weight:800;font-size:18px">Our drivers</h3><div id="pp-driver-directory">Loading…</div>';
-    const {data:drivers,error}=await client.from('driver_profiles').select('*');
-    if(error) { $('pp-driver-directory').textContent=error.message; return; }
-    const ids=(drivers||[]).map(x=>x.user_id);
-    const [{data:profiles},{data:ratings}] = await Promise.all([
-      ids.length?client.from('profiles').select('id,display_name,email').in('id',ids):Promise.resolve({data:[]}),
-      ids.length?client.from('driver_ratings').select('driver_id,rating,comment').in('driver_id',ids):Promise.resolve({data:[]})
+    const [{data:drivers,error},{data:ratings}] = await Promise.all([
+      client.rpc('get_driver_directory'),
+      client.from('driver_ratings').select('driver_id,rating,comment')
     ]);
-    const people=profiles||[], reviews=ratings||[];
+    if(error) { $('pp-driver-directory').textContent=error.message; return; }
+    const reviews=ratings||[];
     $('pp-driver-directory').innerHTML=drivers?.length?drivers.map(d=>{
-      const person=people.find(p=>p.id===d.user_id)||{}, rr=reviews.filter(r=>r.driver_id===d.user_id);
-      const avg=rr.length?(rr.reduce((n,r)=>n+r.rating,0)/rr.length).toFixed(1):'New';
+      const rr=reviews.filter(r=>r.driver_id===d.user_id);
+      const avg=d.rating_count?Number(d.average_rating).toFixed(1):'New';
       return `<article style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:13px;margin:10px 0">
-        <b>${escapeHtml(person.display_name||person.email||'Driver')}</b> · ⭐ ${avg} (${rr.length})
+        <b>${escapeHtml(d.display_name||'Driver')}</b> · ⭐ ${avg} (${d.rating_count||0})
         <p style="color:#475569;margin:5px 0">${escapeHtml([d.vehicle_make,d.vehicle_model,d.vehicle_year,d.vehicle_color].filter(Boolean).join(' '))} · ${escapeHtml(d.vehicle_type||'')}</p>
         <p style="color:#475569;margin:5px 0">${escapeHtml(d.bio||'')}</p>
+        <p style="font-size:11px;color:${d.is_available?'#059669':'#64748b'};font-weight:700">${d.is_available?'Available for rides':'Currently unavailable'}</p>
         <form data-rate-form="${d.user_id}" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
           <select name="rating" class="pp-field" style="width:90px"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
           <input name="comment" class="pp-field" style="flex:1;min-width:130px" placeholder="Review (optional)">
           <button style="background:#059669;color:white;padding:8px 12px;border-radius:9px">Rate driver</button>
         </form>
+        <div style="margin-top:8px">${rr.slice(0,3).map(r=>`<p style="font-size:12px;color:#64748b">⭐ ${r.rating}/5 — ${escapeHtml(r.comment||'No comment')}</p>`).join('')}</div>
       </article>`;
     }).join(''):'No drivers have been added yet.';
     content.querySelectorAll('[data-rate-form]').forEach(form=>form.onsubmit=async e=>{
