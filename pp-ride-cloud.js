@@ -44,79 +44,65 @@
     return path;
   }
 
-  async function showDriverForm() {
-    const content = $('pp-cloud-content');
-    content.innerHTML = `
-      <h3 style="font-weight:800;font-size:17px;margin-bottom:10px">Driver application</h3>
-      <form id="pp-driver-form" style="display:grid;gap:9px">
-        <input required name="legal_name" placeholder="Legal full name" class="pp-field">
-        <label>Date of birth <input required type="date" name="date_of_birth" class="pp-field"></label>
-        <input required name="id_card_number" placeholder="National ID card number" class="pp-field">
-        <label>ID card photo/PDF <input required type="file" name="id_doc" accept="image/png,image/jpeg,application/pdf"></label>
-        <input required name="license_number" placeholder="Driving licence number" class="pp-field">
-        <label>Driving licence photo/PDF <input required type="file" name="license_doc" accept="image/png,image/jpeg,application/pdf"></label>
-        <div style="font-weight:800;margin-top:8px">Vehicle information</div>
-        <input required name="vehicle_make" placeholder="Make (e.g. Toyota)" class="pp-field">
-        <input required name="vehicle_model" placeholder="Model (e.g. Prius)" class="pp-field">
-        <input required type="number" min="1980" max="2100" name="vehicle_year" placeholder="Year" class="pp-field">
-        <input required name="vehicle_color" placeholder="Colour" class="pp-field">
-        <input required name="plate_number" placeholder="Plate number" class="pp-field">
-        <select required name="vehicle_type" class="pp-field"><option value="normal">Normal car</option><option value="suv">SUV</option><option value="ev">EV</option><option value="alphard">Alphard VIP</option></select>
-        <button style="padding:12px;background:#059669;color:white;border-radius:12px;font-weight:800">Submit application</button>
-      </form><div id="pp-driver-status" style="margin-top:12px"></div>`;
-    $('pp-driver-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const f=e.currentTarget, d=new FormData(f), btn=f.querySelector('button');
-      btn.disabled=true; btn.textContent='Uploading securely…';
-      try {
-        const idPath=await uploadDoc(d.get('id_doc'),currentProfile.id,'id');
-        const licensePath=await uploadDoc(d.get('license_doc'),currentProfile.id,'license');
-        const row={
-          user_id:currentProfile.id, legal_name:d.get('legal_name'), date_of_birth:d.get('date_of_birth'),
-          id_card_number:d.get('id_card_number'), id_document_path:idPath,
-          license_number:d.get('license_number'), license_document_path:licensePath,
-          vehicle_make:d.get('vehicle_make'), vehicle_model:d.get('vehicle_model'),
-          vehicle_year:Number(d.get('vehicle_year')), vehicle_color:d.get('vehicle_color'),
-          plate_number:d.get('plate_number'), vehicle_type:d.get('vehicle_type')
-        };
-        const {error}=await client.from('driver_applications').insert(row);
-        if(error) throw error;
-        $('pp-driver-status').textContent='Application submitted. Status: pending review.';
-        notice('Driver application submitted.');
-      } catch(err) { $('pp-driver-status').textContent=err.message || 'Submission failed'; notice(err.message || 'Submission failed',true); }
-      finally { btn.disabled=false; btn.textContent='Submit application'; }
+  async function showDriverProfile() {
+    const content=$('pp-cloud-content');
+    const [{data:profile,error:pErr},{data:ratings,error:rErr}] = await Promise.all([
+      client.from('driver_profiles').select('*').eq('user_id',currentProfile.id).maybeSingle(),
+      client.from('driver_ratings').select('rating,comment,created_at').eq('driver_id',currentProfile.id).order('created_at',{ascending:false})
+    ]);
+    if(pErr) { content.textContent=pErr.message; return; }
+    const p=profile||{};
+    const avg=ratings?.length ? (ratings.reduce((n,x)=>n+x.rating,0)/ratings.length).toFixed(1) : 'New';
+    content.innerHTML=`
+      <h3 style="font-weight:800;font-size:18px">Driver profile</h3>
+      <p style="margin:6px 0 14px;color:#475569">Your public driver card · ⭐ ${avg} (${ratings?.length||0} ratings)</p>
+      <form id="pp-driver-profile-form" style="display:grid;gap:9px">
+        <input name="vehicle_make" placeholder="Vehicle make" value="${escapeHtml(p.vehicle_make||'')}" class="pp-field">
+        <input name="vehicle_model" placeholder="Vehicle model" value="${escapeHtml(p.vehicle_model||'')}" class="pp-field">
+        <input name="vehicle_year" type="number" min="1980" max="2100" placeholder="Vehicle year" value="${escapeHtml(p.vehicle_year||'')}" class="pp-field">
+        <input name="vehicle_color" placeholder="Vehicle colour" value="${escapeHtml(p.vehicle_color||'')}" class="pp-field">
+        <input name="plate_number" placeholder="Plate number" value="${escapeHtml(p.plate_number||'')}" class="pp-field">
+        <select name="vehicle_type" class="pp-field">
+          <option value="normal" ${p.vehicle_type==='normal'?'selected':''}>Normal car</option>
+          <option value="suv" ${p.vehicle_type==='suv'?'selected':''}>SUV</option>
+          <option value="ev" ${p.vehicle_type==='ev'?'selected':''}>EV</option>
+          <option value="alphard" ${p.vehicle_type==='alphard'?'selected':''}>Alphard VIP</option>
+        </select>
+        <textarea name="bio" placeholder="Short driver introduction" class="pp-field" rows="3">${escapeHtml(p.bio||'')}</textarea>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="is_available" ${p.is_available?'checked':''}> Available for rides</label>
+        <button style="padding:12px;background:#059669;color:white;border-radius:12px;font-weight:800">Save driver profile</button>
+      </form>
+      <h4 style="font-weight:800;margin-top:18px">Customer ratings</h4>
+      <div>${ratings?.length?ratings.map(x=>`<p style="padding:9px;border-bottom:1px solid #e2e8f0">⭐ ${x.rating}/5 — ${escapeHtml(x.comment||'No comment')}</p>`).join(''):'No ratings yet.'}</div>`;
+    $('pp-driver-profile-form').onsubmit=async e=>{
+      e.preventDefault(); const d=new FormData(e.currentTarget), btn=e.currentTarget.querySelector('button');
+      const row={user_id:currentProfile.id,vehicle_make:d.get('vehicle_make')||'',vehicle_model:d.get('vehicle_model')||'',vehicle_year:d.get('vehicle_year')?Number(d.get('vehicle_year')):null,vehicle_color:d.get('vehicle_color')||'',plate_number:d.get('plate_number')||'',vehicle_type:d.get('vehicle_type'),bio:d.get('bio')||'',is_available:d.get('is_available')==='on',updated_at:new Date().toISOString()};
+      btn.disabled=true;
+      const {error}=await client.from('driver_profiles').upsert(row,{onConflict:'user_id'});
+      btn.disabled=false; if(error) notice(error.message,true); else notice('Driver profile saved.');
     };
-    const {data,error}=await client.from('driver_applications').select('status,admin_note,created_at').eq('user_id',currentProfile.id).maybeSingle();
-    if (!error && data) $('pp-driver-status').textContent='Current status: '+data.status+(data.admin_note?' — '+data.admin_note:'');
   }
 
   async function showAdmin() {
     const content=$('pp-cloud-content');
-    content.innerHTML='<h3 style="font-weight:800;font-size:17px;margin-bottom:12px">Driver applications</h3><div id="pp-admin-list">Loading…</div>';
-    const {data,error}=await client.from('driver_applications').select('*').order('created_at',{ascending:false});
-    if(error) { $('pp-admin-list').textContent=error.message; return; }
-    if(!data.length) { $('pp-admin-list').textContent='No driver applications yet.'; return; }
-    $('pp-admin-list').innerHTML=data.map(x=>`
-      <article style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:13px;margin:10px 0">
-        <b>${escapeHtml(x.legal_name)}</b> · ${escapeHtml(x.status)}<br>
-        <small>${escapeHtml(x.vehicle_make)} ${escapeHtml(x.vehicle_model)} (${x.vehicle_year}) · ${escapeHtml(x.plate_number)}</small>
-        <p style="margin:7px 0"><button data-doc="${escapeHtml(x.id_document_path)}" style="color:#047857;text-decoration:underline">View ID</button> · <button data-doc="${escapeHtml(x.license_document_path)}" style="color:#047857;text-decoration:underline">View licence</button></p>
-        <input data-note="${x.id}" placeholder="Admin note" value="${escapeHtml(x.admin_note||'')}" class="pp-field">
-        <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">
-          <button data-status="approved" data-id="${x.id}" style="background:#059669;color:white;padding:8px 12px;border-radius:9px">Approve</button>
-          <button data-status="rejected" data-id="${x.id}" style="background:#b91c1c;color:white;padding:8px 12px;border-radius:9px">Reject</button>
-          <button data-status="suspended" data-id="${x.id}" style="background:#475569;color:white;padding:8px 12px;border-radius:9px">Suspend</button>
+    content.innerHTML='<h3 style="font-weight:800;font-size:18px">Admin · Driver management</h3><p style="color:#64748b;margin:5px 0 12px">Assign existing customer accounts as drivers. No driver applications.</p><div id="pp-admin-users">Loading users…</div>';
+    const {data,error}=await client.from('profiles').select('id,email,display_name,role,created_at').order('created_at',{ascending:false});
+    if(error) { $('pp-admin-users').textContent=error.message; return; }
+    $('pp-admin-users').innerHTML=data.map(u=>`
+      <article style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:13px;margin:9px 0">
+        <b>${escapeHtml(u.display_name||u.email)}</b><br><small>${escapeHtml(u.email)} · ${escapeHtml(u.role)}</small>
+        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+          ${u.role==='customer'?'<button data-assign="'+u.id+'" style="background:#059669;color:white;padding:8px 12px;border-radius:9px">Make driver</button>':''}
+          ${u.role==='driver'?'<button data-remove="'+u.id+'" style="background:#b91c1c;color:white;padding:8px 12px;border-radius:9px">Remove driver role</button>':''}
         </div>
-      </article>`).join('');
-    content.querySelectorAll('[data-doc]').forEach(b=>b.onclick=async()=>{
-      const {data,error}=await client.storage.from('driver-private-docs').createSignedUrl(b.dataset.doc,60);
-      if(error) return notice(error.message,true);
-      window.open(data.signedUrl,'_blank','noopener');
+      </article>`).join('')||'No accounts found.';
+    content.querySelectorAll('[data-assign]').forEach(b=>b.onclick=async()=>{
+      b.disabled=true; const {error}=await client.rpc('admin_set_driver_role',{target_user_id:b.dataset.assign,make_driver:true});
+      if(error) notice(error.message,true); else {notice('User assigned as driver.');showAdmin();}
     });
-    content.querySelectorAll('[data-status]').forEach(b=>b.onclick=async()=>{
-      const note=content.querySelector('[data-note="'+b.dataset.id+'"]').value;
-      const {error}=await client.rpc('admin_review_driver',{application_id:b.dataset.id,new_status:b.dataset.status,note});
-      if(error) notice(error.message,true); else { notice('Application '+b.dataset.status+'.'); showAdmin(); }
+    content.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{
+      b.disabled=true; const {error}=await client.rpc('admin_set_driver_role',{target_user_id:b.dataset.remove,make_driver:false});
+      if(error) notice(error.message,true); else {notice('Driver role removed.');showAdmin();}
     });
   }
 
@@ -211,7 +197,7 @@
       const b=document.createElement('button'); b.id='pp-cloud-open'; b.type='button'; b.textContent='Driver / Admin';
       b.style.cssText='pointer-events:auto;position:relative;z-index:1000;background:#059669;color:white;padding:9px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap;box-shadow:0 4px 12px #0003';
       actions.appendChild(b);
-      b.onclick=async()=>{ $('pp-cloud-panel').style.display='block'; if(currentProfile?.role==='admin') await showAdmin(); else await showDriverForm(); };
+      b.onclick=async()=>{ $('pp-cloud-panel').style.display='block'; if(currentProfile?.role==='admin') await showAdmin(); else if(currentProfile?.role==='driver') await showDriverProfile(); else { $('pp-cloud-content').textContent='Customer account. Your admin can assign driver access.'; } };
     }
     const {data:{session}}=await client.auth.getSession();
     if(session) { try { await acceptSession(session); } catch(e) { notice(e.message,true); } }
