@@ -9,6 +9,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -992,7 +993,6 @@
       history: []
     };
 
-    const DEFAULT_TG_TOKEN = "9004897370:AAHdY42oEHPelcuFhc7tXRc7a30L4II8PQY";
     const DEFAULT_TG_CHAT_ID = "1219409366";
 
     let map = null;
@@ -1576,7 +1576,7 @@
           `Timestamp: ${timestamp}`
         ].join("\n");
 
-        const tgToken = (localStorage.getItem("pp_tg_token") || DEFAULT_TG_TOKEN).trim();
+        const tgToken = ""; // Telegram dispatch must move to a server-side function; never expose bot tokens in the browser.
         const tgChatId = (localStorage.getItem("pp_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
         const subtitle = document.getElementById("tg-delivery-subtitle");
         const badge = document.getElementById("tg-delivery-badge");
@@ -1749,5 +1749,7 @@
       } catch {}
     });
   </script>
+  <script src="./supabase-config.js"></script>
+  <script src="./pp-ride-cloud.js"></script>
 </body>
 </html>
