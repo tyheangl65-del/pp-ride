@@ -1632,7 +1632,22 @@ export async function POST(req: Request) {
             const data = await res.json();
             if (res.ok && data.ok) {
               sentLive = true;
-              if (subtitle) subtitle.textContent = isPendingKhqr ? "Receipt sent! Waiting for admin Paid/Deny." : "Real Telegram message delivered!";
+              // Send the customer's exact pickup location pin to Telegram right after the receipt
+              try {
+                await fetch(`https://api.telegram.org/bot${tgToken}/sendLocation`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chat_id: tgChatId,
+                    latitude: state.pickup.lat,
+                    longitude: state.pickup.lng,
+                    reply_to_message_id: data.result && data.result.message_id ? data.result.message_id : undefined
+                  })
+                });
+              } catch (locErr) {
+                console.warn("Could not send Telegram location pin:", locErr);
+              }
+              if (subtitle) subtitle.textContent = isPendingKhqr ? "Receipt + location sent! Waiting for Paid/Deny." : "Receipt & location delivered!";
               if (badge) badge.textContent = isPendingKhqr ? "PENDING ⏳" : "SENT LIVE ✅";
             } else {
               if (subtitle) subtitle.textContent = `Telegram error: ${data.description || "Check token/chat ID"}`;
