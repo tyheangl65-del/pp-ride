@@ -79,7 +79,7 @@
           vehicle_year:Number(d.get('vehicle_year')), vehicle_color:d.get('vehicle_color'),
           plate_number:d.get('plate_number'), vehicle_type:d.get('vehicle_type')
         };
-        const {error}=await client.from('driver_applications').upsert(row,{onConflict:'user_id'});
+        const {error}=await client.from('driver_applications').insert(row);
         if(error) throw error;
         $('pp-driver-status').textContent='Application submitted. Status: pending review.';
         notice('Driver application submitted.');
@@ -115,7 +115,7 @@
     });
     content.querySelectorAll('[data-status]').forEach(b=>b.onclick=async()=>{
       const note=content.querySelector('[data-note="'+b.dataset.id+'"]').value;
-      const {error}=await client.from('driver_applications').update({status:b.dataset.status,admin_note:note,updated_at:new Date().toISOString()}).eq('id',b.dataset.id);
+      const {error}=await client.rpc('admin_review_driver',{application_id:b.dataset.id,new_status:b.dataset.status,note});
       if(error) notice(error.message,true); else { notice('Application '+b.dataset.status+'.'); showAdmin(); }
     });
   }
@@ -148,6 +148,7 @@
         if(window.ppRideAuthMode==='register' || document.getElementById('tab-register')?.classList.contains('bg-white')) {
           const fullName=$('auth-name').value.trim();
           if(fullName.length<2) throw new Error('Enter your full name.');
+          if(typeof state!=='undefined' && (!state.registerOtp || state.registerOtpTarget!==email || $('auth-otp-input').value.trim()!==state.registerOtp)) throw new Error('Enter the valid email verification code first.');
           result=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});
           if(result.error) throw result.error;
           if(!result.data.session) { notice('Check your email to confirm your account, then log in.'); return; }
