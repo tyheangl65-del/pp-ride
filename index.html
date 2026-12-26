@@ -915,19 +915,11 @@
                 <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                 Live Telegram Test Mode
               </span>
-              <span id="tg-config-badge" class="text-[10px] font-semibold bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">Not Connected</span>
+              <span id="tg-config-badge" class="text-[10px] font-semibold bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">Server setup required</span>
             </div>
             <div class="space-y-2">
-              <input id="tg-token-input" type="password" placeholder="Bot Token" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-              <input id="tg-chatid-input" type="text" placeholder="Chat ID" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-              <div class="flex gap-2">
-                <button id="save-tg-config-btn" type="button" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition">
-                  Save &amp; Connect
-                </button>
-                <button id="test-tg-btn" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] transition">
-                  Send Test
-                </button>
-              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">Bot credentials are stored securely in Supabase, never in this browser. An administrator can send a connection test after the server function and secrets are configured.</p>
+              <button id="test-tg-btn" type="button" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] transition">Send Test</button>
               <p id="tg-test-status" class="hidden text-[11px] font-semibold pt-0.5"></p>
             </div>
           </div>
@@ -1576,64 +1568,37 @@
           `Timestamp: ${timestamp}`
         ].join("\n");
 
-        const tgToken = ""; // Telegram dispatch must move to a server-side function; never expose bot tokens in the browser.
-        const tgChatId = (localStorage.getItem("pp_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
         const subtitle = document.getElementById("tg-delivery-subtitle");
         const badge = document.getElementById("tg-delivery-badge");
         let sentLive = false;
-
-        if (tgToken && tgChatId) {
-          try {
-            const replyMarkup = {
-              inline_keyboard: [[
-                { text: "✅ Paid", callback_data: `PAID:${bookingId}` },
-                { text: "❌ Deny", callback_data: `DENY:${bookingId}` }
-              ]]
-            };
-            let res;
-            if (isPendingKhqr && state.receiptFile) {
-              const formData = new FormData();
-              formData.append("chat_id", tgChatId);
-              formData.append("photo", state.receiptFile);
-              formData.append("caption", message);
-              formData.append("reply_markup", JSON.stringify(replyMarkup));
-              res = await fetch(`https://api.telegram.org/bot${tgToken}/sendPhoto`, { method: "POST", body: formData });
-            } else {
-              res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  chat_id: tgChatId,
-                  text: message,
-                  reply_markup: replyMarkup
-                })
-              });
-            }
-            const data = await res.json();
-            if (res.ok && data.ok) {
-              sentLive = true;
-              try {
-                await fetch(`https://api.telegram.org/bot${tgToken}/sendLocation`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    chat_id: tgChatId,
-                    latitude: state.pickup.lat,
-                    longitude: state.pickup.lng,
-                    reply_to_message_id: data.result && data.result.message_id ? data.result.message_id : undefined
-                  })
-                });
-              } catch (locErr) {}
-              if (subtitle) subtitle.textContent = "Booking + location sent! Waiting for Paid/Deny.";
-              if (badge) badge.textContent = "PENDING ⏳";
-            } else {
-              if (subtitle) subtitle.textContent = `Telegram error: ${data.description || "Check token/chat ID"}`;
-              if (badge) badge.textContent = "ERROR";
-            }
-          } catch (err) {
-            if (subtitle) subtitle.textContent = "Network error sending to Telegram";
-            if (badge) badge.textContent = "FAILED";
+        try {
+          const client = window.ppRideSupabaseClient;
+          if (!client) throw new Error("Sign in with your cloud account to send dispatch alerts.");
+          let receiptBase64 = null;
+          if (isPendingKhqr && state.receiptFile) {
+            const bytes = new Uint8Array(await state.receiptFile.arrayBuffer());
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+            receiptBase64 = btoa(binary);
           }
+          const { data, error } = await client.functions.invoke("telegram-dispatch", {
+            body: {
+              bookingId,
+              message,
+              latitude: state.pickup.lat,
+              longitude: state.pickup.lng,
+              receiptBase64,
+              receiptType: state.receiptFile?.type || "image/jpeg"
+            }
+          });
+          if (error) throw error;
+          if (!data?.ok) throw new Error(data?.error || "Telegram dispatch failed.");
+          sentLive = true;
+          if (subtitle) subtitle.textContent = "Booking + pickup location sent to Telegram!";
+          if (badge) badge.textContent = "SENT ✓";
+        } catch (err) {
+          if (subtitle) subtitle.textContent = "Telegram dispatch error: " + (err.message || "Check server setup");
+          if (badge) badge.textContent = "FAILED";
         }
 
         state.history.unshift({ id: bookingId, pickup: state.pickup.name, dest: state.dest.name, vehicle: PRICING[state.vehicle].label, total, time: timestamp });
