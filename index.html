@@ -1738,15 +1738,7 @@
       syncInputs();
       initMap();
       bindEvents();
-      try {
-        const saved = localStorage.getItem("pp_ride_user");
-        if (saved) {
-          state.user = JSON.parse(saved);
-          updateUserUI(state.user);
-          hideScreen("screen-auth");
-          showScreen("screen-home");
-        }
-      } catch {}
+      // Cloud authentication is authoritative; never restore a login from localStorage.
     });
   </script>
   <script src="./supabase-config.js"></script>
