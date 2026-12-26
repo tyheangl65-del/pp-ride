@@ -55,3 +55,47 @@ begin
 end;
 $$;
 grant execute on function public.admin_set_driver_role(uuid,boolean) to authenticated;
+
+
+-- Safe public driver directory: expose display names and vehicle details only,
+-- not customer emails or private account fields.
+create or replace function public.get_driver_directory()
+returns table (
+  user_id uuid,
+  display_name text,
+  vehicle_make text,
+  vehicle_model text,
+  vehicle_year integer,
+  vehicle_color text,
+  vehicle_type text,
+  bio text,
+  is_available boolean,
+  average_rating numeric,
+  rating_count bigint
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    dp.user_id,
+    coalesce(nullif(p.display_name, ''), 'Driver') as display_name,
+    dp.vehicle_make,
+    dp.vehicle_model,
+    dp.vehicle_year,
+    dp.vehicle_color,
+    dp.vehicle_type,
+    dp.bio,
+    dp.is_available,
+    coalesce(round(avg(dr.rating)::numeric, 1), 0) as average_rating,
+    count(dr.id) as rating_count
+  from public.driver_profiles dp
+  join public.profiles p on p.id = dp.user_id and p.role = 'driver'
+  left join public.driver_ratings dr on dr.driver_id = dp.user_id
+  group by dp.user_id, p.display_name, dp.vehicle_make, dp.vehicle_model,
+           dp.vehicle_year, dp.vehicle_color, dp.vehicle_type, dp.bio, dp.is_available
+  order by p.display_name;
+$$;
+revoke all on function public.get_driver_directory() from public;
+grant execute on function public.get_driver_directory() to authenticated;
