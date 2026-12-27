@@ -459,6 +459,27 @@
       </div>
     </section>
 
+    <!-- DRIVER MODE BANNER (Only visible to registered drivers in public.drivers) -->
+    <div id="driver-mode-bar" class="hidden absolute top-14 left-3 right-3 z-[520] bg-slate-900/95 text-white rounded-2xl p-3 shadow-xl border border-emerald-500/40 backdrop-blur-md space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span class="text-xs font-extrabold text-emerald-300">DRIVER MODE</span>
+          <span id="driver-plate-badge" class="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">--</span>
+        </div>
+        <button id="driver-online-toggle" type="button" class="text-[10px] font-bold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-full transition">ONLINE</button>
+      </div>
+      <div id="driver-incoming-card" class="hidden bg-white text-slate-900 rounded-xl p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-emerald-700">NEW RIDE REQUEST</span>
+          <span id="incoming-fare" class="text-xs font-extrabold text-slate-900">$0.00</span>
+        </div>
+        <p id="incoming-route" class="text-[11px] text-slate-700 font-medium">--</p>
+        <p id="incoming-meta" class="text-[10px] text-slate-500">--</p>
+        <button id="driver-accept-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Accept Ride</button>
+      </div>
+    </div>
+
     <!-- Interactive Map Layer -->
     <div id="map-wrapper" class="h-[60%] flex-none min-h-0 relative w-full overflow-hidden">
       <div id="map" class="w-full h-full"></div>
@@ -1454,6 +1475,144 @@
     let routeLine = null;
     let mapPickMode = null;
 
+    let driverProfile = null;
+    let driverLiveMarker = null;
+    let driverWatchId = null;
+    let activeBookingChannel = null;
+    let driverIncomingChannel = null;
+    let pendingDriverBooking = null;
+    let driverIsOnline = true;
+
+    function makeCarIcon(headingDeg = 0) {
+      return L.divIcon({
+        className: "",
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+        html: `<div style="transform:rotate(${headingDeg}deg);transition:transform 0.35s linear;width:36px;height:36px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(16,185,129,0.75));">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L17 7V20C17 21.1 16.1 22 15 22H9C7.9 22 7 21.1 7 20V7L12 2Z" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+            <rect x="8.5" y="8" width="7" height="4" rx="1" fill="#34d399" opacity="0.85"/>
+            <circle cx="9.2" cy="4.8" r="1" fill="#fef08a"/>
+            <circle cx="14.8" cy="4.8" r="1" fill="#fef08a"/>
+          </svg>
+        </div>`
+      });
+    }
+
+    async function checkDriverRoleAndStart() {
+      if (!sb || !state.user || !state.user.id) return;
+      try {
+        const { data } = await sb.from("drivers").select("*").eq("id", state.user.id).maybeSingle();
+        if (!data) return;
+        driverProfile = data;
+        document.getElementById("driver-mode-bar")?.classList.remove("hidden");
+        const badge = document.getElementById("driver-plate-badge");
+        if (badge) badge.textContent = data.plate_number || "DRIVER";
+
+        const toggleBtn = document.getElementById("driver-online-toggle");
+        if (toggleBtn && !toggleBtn.dataset.bound) {
+          toggleBtn.dataset.bound = "1";
+          toggleBtn.addEventListener("click", async () => {
+            driverIsOnline = !driverIsOnline;
+            toggleBtn.textContent = driverIsOnline ? "ONLINE" : "OFFLINE";
+            toggleBtn.className = driverIsOnline
+              ? "text-[10px] font-bold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-full transition"
+              : "text-[10px] font-bold bg-slate-600 text-white px-2.5 py-1 rounded-full transition";
+            try {
+              await sb.from("drivers").update({ is_available: driverIsOnline }).eq("id", driverProfile.id);
+            } catch (e) {}
+          });
+        }
+
+        if (driverIncomingChannel) sb.removeChannel(driverIncomingChannel);
+        driverIncomingChannel = sb.channel("driver-pending-bookings")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "bookings", filter: "status=eq.pending" }, (payload) => {
+            if (!driverIsOnline) return;
+            const b = payload.new;
+            pendingDriverBooking = b;
+            document.getElementById("incoming-fare").textContent = "$" + Number(b.fare || 0).toFixed(2);
+            document.getElementById("incoming-route").textContent = (b.pickup_name || "Pickup") + " → " + (b.dest_name || "Destination");
+            document.getElementById("incoming-meta").textContent = (b.vehicle_class || "Ride") + " • " + (b.customer_phone || "Customer");
+            document.getElementById("driver-incoming-card")?.classList.remove("hidden");
+            showToast("New ride request!");
+          })
+          .subscribe();
+
+        const acceptBtn = document.getElementById("driver-accept-btn");
+        if (acceptBtn && !acceptBtn.dataset.bound) {
+          acceptBtn.dataset.bound = "1";
+          acceptBtn.addEventListener("click", async () => {
+            if (!sb || !pendingDriverBooking || !driverProfile) return;
+            const b = pendingDriverBooking;
+            try {
+              await sb.from("bookings").update({ status: "accepted", driver_id: driverProfile.id }).eq("id", b.id);
+            } catch (e) {}
+            document.getElementById("driver-incoming-card")?.classList.add("hidden");
+
+            state.pickup = { name: b.pickup_name, lat: Number(b.pickup_lat), lng: Number(b.pickup_lng) };
+            state.dest = { name: b.dest_name, lat: Number(b.dest_lat), lng: Number(b.dest_lng) };
+            syncInputs();
+            recalculateAndRender();
+            openMapBooking();
+            showToast("Accepted! Navigating to customer pickup.");
+
+            if (driverWatchId !== null) navigator.geolocation.clearWatch(driverWatchId);
+            if (navigator.geolocation) {
+              driverWatchId = navigator.geolocation.watchPosition(async (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                const heading = pos.coords.heading || 0;
+                try {
+                  await sb.from("driver_locations").upsert({
+                    driver_id: driverProfile.id,
+                    lat: lat,
+                    lng: lng,
+                    heading: heading,
+                    updated_at: new Date().toISOString()
+                  }, { onConflict: "driver_id" });
+                } catch (e) {}
+              }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+            }
+          });
+        }
+      } catch (e) {
+        console.warn("Driver role check skipped:", e);
+      }
+    }
+
+    function watchBookingAndDriver(bookingId) {
+      if (!sb || !bookingId) return;
+      if (activeBookingChannel) sb.removeChannel(activeBookingChannel);
+      activeBookingChannel = sb.channel("booking-" + bookingId)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "bookings", filter: "id=eq." + bookingId }, (payload) => {
+          const b = payload.new;
+          if (b && b.status === "accepted" && b.driver_id) {
+            const stEl = document.getElementById("confirm-live-status");
+            if (stEl) stEl.textContent = "Driver accepted! On the way...";
+            showToast("Driver accepted your ride!");
+            subscribeToDriverLocation(b.driver_id);
+          }
+        })
+        .subscribe();
+    }
+
+    function subscribeToDriverLocation(driverId) {
+      if (!sb || !driverId) return;
+      sb.channel("driver-loc-" + driverId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "driver_locations", filter: "driver_id=eq." + driverId }, (payload) => {
+          const loc = payload.new;
+          if (!map || !loc) return;
+          if (!driverLiveMarker) {
+            driverLiveMarker = L.marker([loc.lat, loc.lng], { icon: makeCarIcon(loc.heading || 0) }).addTo(map);
+          } else {
+            driverLiveMarker.setLatLng([loc.lat, loc.lng]);
+            driverLiveMarker.setIcon(makeCarIcon(loc.heading || 0));
+          }
+        })
+        .subscribe();
+    }
+
+
     function getStoredUsers() {
       try { return JSON.parse(localStorage.getItem("eavhy_users") || "[]"); }
       catch { return []; }
@@ -1892,6 +2051,7 @@
           localStorage.setItem("eavhy_user", JSON.stringify(state.user));
           updateUserUI(state.user);
           await loadCloudHistory();
+          await checkDriverRoleAndStart();
           hideScreen("screen-auth");
           showScreen("screen-home");
         } catch (err) {
@@ -2432,6 +2592,26 @@
         });
         renderHistory();
 
+
+        if (sb && state.user && state.user.id) {
+          sb.from("bookings").insert({
+            id: bookingId,
+            customer_id: state.user.id,
+            pickup_name: state.pickup.name,
+            pickup_lat: state.pickup.lat,
+            pickup_lng: state.pickup.lng,
+            dest_name: state.dest.name,
+            dest_lat: state.dest.lat,
+            dest_lng: state.dest.lng,
+            vehicle_class: PRICING[state.vehicle].label,
+            fare: finalFare,
+            customer_phone: phone,
+            status: "pending"
+          }).select().maybeSingle().then(({ data: bk }) => {
+            if (bk && bk.id) watchBookingAndDriver(bk.id);
+          }).catch(() => {});
+        }
+
         if (sb && state.user && state.user.id) {
           sb.from("rides").insert({
             id: bookingId,
@@ -2615,6 +2795,8 @@
             localStorage.setItem("eavhy_user", JSON.stringify(state.user));
             updateUserUI(state.user);
             await loadCloudHistory();
+            await checkDriverRoleAndStart();
+          await checkDriverRoleAndStart();
             hideScreen("screen-auth");
             showScreen("screen-home");
             return;
