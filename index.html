@@ -68,6 +68,26 @@
     <!-- Floating In-App Toast -->
     <div id="app-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-[900] bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-white/10 whitespace-nowrap pointer-events-none"></div>
 
+    <!-- LIVE DRIVER INCOMING RIDE NOTIFICATION BANNER -->
+    <div id="driver-notify-banner" class="hidden absolute top-14 left-3 right-3 z-[850] bg-slate-900 text-white rounded-2xl p-3.5 shadow-2xl border-2 border-emerald-400 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">New Ride Request!</span>
+        </div>
+        <span id="dn-fare" class="text-sm font-extrabold text-white bg-emerald-600 px-2 py-0.5 rounded-lg">$0.00</span>
+      </div>
+      <div class="text-xs space-y-1 bg-white/10 rounded-xl p-2.5">
+        <p><span class="text-slate-400">Pickup:</span> <strong id="dn-pickup">--</strong></p>
+        <p><span class="text-slate-400">Dropoff:</span> <strong id="dn-dest">--</strong></p>
+        <p><span class="text-slate-400">Vehicle:</span> <strong id="dn-vehicle">--</strong> • <span id="dn-id" class="font-mono text-emerald-300">TX-000000</span></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="dn-decline-btn" type="button" class="py-2 rounded-xl bg-white/10 hover:bg-red-500/80 text-white text-xs font-bold transition">Decline</button>
+        <button id="dn-accept-btn" type="button" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold transition">Accept &amp; Navigate</button>
+      </div>
+    </div>
+
     <!-- Top Floating Header -->
     <header class="absolute top-0 left-0 right-0 z-[500] px-4 pt-3 pb-2 flex items-center justify-between pointer-events-none">
       <div class="pointer-events-auto flex items-center gap-2 bg-slate-900/90 backdrop-blur-md text-white px-3.5 py-2 rounded-full shadow-lg border border-white/10">
@@ -83,11 +103,6 @@
       <div class="pointer-events-auto flex items-center gap-1.5">
         <button id="lang-btn" type="button" onclick="cycleLang()" class="bg-white/95 hover:bg-white text-slate-800 px-2.5 py-2 rounded-full shadow-lg border border-slate-200 text-[11px] font-extrabold transition active:scale-95">
           EN
-        </button>
-        <button id="open-dev-btn" style="display:none;" class="flex items-center gap-1.5 bg-white/95 hover:bg-white text-slate-800 px-3 py-2 rounded-full shadow-lg border border-slate-200 text-xs font-semibold transition active:scale-95">
-          <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span class="hidden sm:inline">API &amp; Setup</span>
-          <span class="sm:hidden">API</span>
         </button>
         <button id="logout-btn" title="Logout" class="hidden p-2 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 shadow-lg border border-slate-200 transition active:scale-95">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -137,28 +152,11 @@
           </div>
 
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Password</label>
-              <button id="forgot-pw-link" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Forgot password?</button>
-            </div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Password</label>
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>
               <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
             </div>
-          </div>
-
-          <div id="auth-otp-wrap" class="hidden space-y-1.5">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Verification Code (6 digits)</label>
-            <div class="flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
-                <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <input id="auth-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-transparent text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none" />
-              </div>
-              <button id="send-otp-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
-                Send Code
-              </button>
-            </div>
-            <p id="otp-hint" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
           </div>
 
           <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
@@ -169,42 +167,6 @@
           </button>
         </form>
 
-        <form id="forgot-form" class="hidden space-y-3" novalidate>
-          <div class="text-center">
-            <h3 class="text-sm font-extrabold text-slate-900">Reset Password</h3>
-            <p class="text-[11px] text-slate-500">Get a 6-digit reset code in your Gmail inbox</p>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Registered Gmail</label>
-            <div class="flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
-                <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <input id="forgot-identifier" type="email" placeholder="you@gmail.com" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
-              </div>
-              <button id="forgot-send-code-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
-                Send Code
-              </button>
-            </div>
-            <p id="forgot-code-hint" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Reset Code</label>
-            <input id="forgot-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">New Password</label>
-            <input id="forgot-new-password" type="password" placeholder="At least 6 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <p id="forgot-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
-          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition active:scale-[0.99]">
-            Update Password &amp; Login
-          </button>
-          <button id="forgot-back-btn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-            Back to Login
-          </button>
-        </form>
-
-        <div class="relative flex items-center py-1"></div>
         <button id="guest-btn" type="button" data-i18n="continueGuest" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition active:scale-[0.99]">
           Continue as Guest
         </button>
@@ -235,10 +197,8 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
+            <button id="open-driver-mode-btn" type="button" class="px-2.5 py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition active:scale-95">Driver Mode</button>
             <button id="home-lang-btn" type="button" onclick="cycleLang()" class="px-2.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-emerald-300 text-xs font-extrabold transition active:scale-95">EN</button>
-            <button id="menu-open-settings-top" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95">
-              <i data-lucide="settings" class="w-5 h-5"></i>
-            </button>
           </div>
         </div>
 
@@ -260,7 +220,7 @@
             <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold" data-i18n="walletLabel">Eavhy-Taxi Group Wallet</p>
             <div class="flex items-baseline gap-2">
               <p class="text-2xl font-extrabold text-white">$0.00</p>
-              <span class="text-[10px] text-emerald-200/80 bg-emerald-500/20 px-1.5 py-0.5 rounded-md font-semibold">Cloud Ready</span>
+              <span class="text-[10px] text-emerald-200/80 bg-emerald-500/20 px-1.5 py-0.5 rounded-md font-semibold">Live GPS</span>
             </div>
           </div>
           <div class="text-right">
@@ -274,85 +234,42 @@
       </div>
 
       <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4">
-        <div>
-          <div class="flex items-center justify-between mb-2 px-1">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Command Center</p>
-            <span class="text-[10px] text-emerald-400 font-semibold">Instant Access</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button data-goto="map" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-emerald-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/20 flex items-center justify-center shrink-0">
-                <i data-lucide="map-pin" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold text-white" data-i18n="bookTaxi">Book Taxi</p>
-                <p class="text-[10px] text-slate-400">Live OSRM map</p>
-              </div>
-            </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-goto="map" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-emerald-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/20 flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+            <div><p class="text-xs font-bold text-white" data-i18n="bookTaxi">Book Taxi</p><p class="text-[10px] text-slate-400">Live OSRM map</p></div>
+          </button>
 
-            <button data-goto="history" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-sky-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/20 flex items-center justify-center shrink-0">
-                <i data-lucide="clock" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold text-white" data-i18n="rideHistory">Ride History</p>
-                <p class="text-[10px] text-slate-400">Past receipts</p>
-              </div>
-            </button>
+          <button data-goto="history" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-sky-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/20 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-5 h-5"></i></div>
+            <div><p class="text-xs font-bold text-white" data-i18n="rideHistory">Ride History</p><p class="text-[10px] text-slate-400">Past receipts</p></div>
+          </button>
 
-            <button data-goto="places" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-amber-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/20 flex items-center justify-center shrink-0">
-                <i data-lucide="bookmark" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold text-white" data-i18n="savedPlaces">Saved Places</p>
-                <p class="text-[10px] text-slate-400">Home &amp; work</p>
-              </div>
-            </button>
+          <button data-goto="places" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-amber-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/20 flex items-center justify-center shrink-0"><i data-lucide="bookmark" class="w-5 h-5"></i></div>
+            <div><p class="text-xs font-bold text-white" data-i18n="savedPlaces">Saved Places</p><p class="text-[10px] text-slate-400">Home &amp; work</p></div>
+          </button>
 
-            <button data-goto="profile" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-purple-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-400/20 flex items-center justify-center shrink-0">
-                <i data-lucide="user-cog" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold text-white" data-i18n="profile">Profile</p>
-                <p class="text-[10px] text-slate-400">Account &amp; Settings</p>
-              </div>
-            </button>
-          </div>
+          <button data-goto="profile" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-purple-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-400/20 flex items-center justify-center shrink-0"><i data-lucide="user-cog" class="w-5 h-5"></i></div>
+            <div><p class="text-xs font-bold text-white" data-i18n="profile">Profile</p><p class="text-[10px] text-slate-400">Account &amp; Settings</p></div>
+          </button>
         </div>
       </div>
 
       <nav class="relative bg-slate-950/90 backdrop-blur-xl border-t border-white/10 px-3 py-2 flex items-center justify-around shrink-0">
-        <button data-goto="home" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-xl">
-          <i data-lucide="home" class="w-4 h-4"></i>
-          <span class="text-[10px] font-bold" data-i18n="navHome">Home</span>
-        </button>
-        <button data-goto="map" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition">
-          <i data-lucide="map" class="w-4 h-4"></i>
-          <span class="text-[10px] font-semibold" data-i18n="navMap">Map</span>
-        </button>
-        <button data-goto="history" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition">
-          <i data-lucide="history" class="w-4 h-4"></i>
-          <span class="text-[10px] font-semibold" data-i18n="navHistory">History</span>
-        </button>
-        <button data-goto="profile" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition">
-          <i data-lucide="user" class="w-4 h-4"></i>
-          <span class="text-[10px] font-semibold" data-i18n="navProfile">Profile</span>
-        </button>
+        <button data-goto="home" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-xl"><i data-lucide="home" class="w-4 h-4"></i><span class="text-[10px] font-bold" data-i18n="navHome">Home</span></button>
+        <button data-goto="map" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition"><i data-lucide="map" class="w-4 h-4"></i><span class="text-[10px] font-semibold" data-i18n="navMap">Map</span></button>
+        <button data-goto="history" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition"><i data-lucide="history" class="w-4 h-4"></i><span class="text-[10px] font-semibold" data-i18n="navHistory">History</span></button>
+        <button data-goto="profile" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition"><i data-lucide="user" class="w-4 h-4"></i><span class="text-[10px] font-semibold" data-i18n="navProfile">Profile</span></button>
       </nav>
     </section>
 
     <!-- SCREEN: RIDE HISTORY -->
     <section id="screen-history" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
-          <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </button>
-        <div>
-          <h2 class="font-bold text-base text-slate-900 leading-tight">Ride History</h2>
-          <p class="text-[11px] text-slate-500">Your recent Phnom Penh bookings</p>
-        </div>
+        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+        <div><h2 class="font-bold text-base text-slate-900 leading-tight">Ride History</h2><p class="text-[11px] text-slate-500">Your recent Phnom Penh bookings</p></div>
       </div>
       <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </section>
@@ -360,81 +277,28 @@
     <!-- SCREEN: SAVED PLACES -->
     <section id="screen-places" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
-          <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </button>
-        <div>
-          <h2 class="font-bold text-base text-slate-900 leading-tight" data-i18n="savedPlaces">Saved Places</h2>
-          <p class="text-[11px] text-slate-500">Tap any place to set as destination</p>
-        </div>
+        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+        <div><h2 class="font-bold text-base text-slate-900 leading-tight" data-i18n="savedPlaces">Saved Places</h2><p class="text-[11px] text-slate-500">Tap any place to set as destination</p></div>
       </div>
-      <div class="flex-1 overflow-y-auto p-4 space-y-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Add Custom Place</p>
-          <input id="new-place-label" type="text" placeholder="Label (e.g. Gym, Mom's House)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
-          <input id="new-place-name" type="text" placeholder="Landmark or address in Phnom Penh" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
-          <button id="add-place-btn" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-[0.99]">+ Save Place</button>
-        </div>
-        <div id="saved-places-list" class="space-y-2.5"></div>
-      </div>
+      <div id="saved-places-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
     </section>
 
     <!-- SCREEN: PROFILE & SETTINGS -->
     <section id="screen-profile" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
-          <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </button>
-        <div>
-          <h2 class="font-bold text-base text-slate-900 leading-tight">Profile &amp; Settings</h2>
-          <p class="text-[11px] text-slate-500">Manage account &amp; app preferences</p>
-        </div>
+        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+        <div><h2 class="font-bold text-base text-slate-900 leading-tight">Profile &amp; Settings</h2><p class="text-[11px] text-slate-500">Manage account &amp; app preferences</p></div>
       </div>
-
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center gap-3">
             <div id="profile-avatar" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg">G</div>
-            <div>
-              <p id="profile-display-name" class="font-bold text-sm text-slate-900">Guest</p>
-              <p id="profile-display-id" class="text-xs text-slate-500">guest</p>
-            </div>
+            <div><p id="profile-display-name" class="font-bold text-sm text-slate-900">Guest</p><p id="profile-display-id" class="text-xs text-slate-500">guest</p></div>
           </div>
-          <div class="space-y-2 pt-2 border-t border-slate-100">
-            <div>
-              <label class="text-[10px] font-semibold text-slate-500 uppercase">Display Name</label>
-              <input id="setting-name-input" type="text" class="mt-0.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <button id="save-profile-btn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Save Profile</button>
-          </div>
+          <input id="setting-name-input" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+          <button id="save-profile-btn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Save Profile</button>
         </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Preferences</p>
-          <label class="flex items-center justify-between cursor-pointer">
-            <div>
-              <p class="text-xs font-semibold text-slate-800">Telegram Dispatch Alerts</p>
-              <p class="text-[10px] text-slate-500">Notify driver group when paid</p>
-            </div>
-            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <label class="flex items-center justify-between cursor-pointer pt-2 border-t border-slate-100">
-            <div>
-              <p class="text-xs font-semibold text-slate-800">Auto-Detect GPS Pickup</p>
-              <p class="text-[10px] text-slate-500">Center map on current location</p>
-            </div>
-            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <button id="profile-open-api-btn" class="w-full mt-2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>Telegram Bot &amp; .env Setup</span>
-          </button>
-        </div>
-
-        <button id="profile-logout-btn" class="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span>Logout</span>
-        </button>
+        <button id="profile-logout-btn" class="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
       </div>
     </section>
 
@@ -460,29 +324,25 @@
           <div class="relative flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100 shrink-0 ml-1"></div>
             <input id="pickup-input" type="text" placeholder="Pickup location" autocomplete="off" class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate" />
-            <button id="gps-btn" title="Use Current GPS" class="p-1.5 rounded-lg bg-white border border-slate-200 text-emerald-600 hover:bg-emerald-50 transition active:scale-95 shrink-0"><i data-lucide="locate-fixed" class="w-4 h-4"></i></button>
-            <button id="map-pick-pickup-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition active:scale-95 shrink-0"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
+            <button id="gps-btn" title="Use Current GPS" class="p-1.5 rounded-lg bg-white border border-slate-200 text-emerald-600 hover:bg-emerald-50 transition shrink-0"><i data-lucide="locate-fixed" class="w-4 h-4"></i></button>
+            <button id="map-pick-pickup-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shrink-0"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
           </div>
           <div class="border-t border-slate-200/80 ml-7"></div>
           <div class="relative flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-sm bg-slate-900 ring-4 ring-slate-200 shrink-0 ml-1"></div>
             <input id="dest-input" type="text" placeholder="Where to? (Search Phnom Penh)" autocomplete="off" class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate" />
-            <button id="swap-route-btn" type="button" title="Swap Pickup & Destination" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 transition active:scale-95 shrink-0"><i data-lucide="arrow-up-down" class="w-4 h-4"></i></button>
-            <button id="map-pick-dest-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition active:scale-95 shrink-0"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
+            <button id="swap-route-btn" type="button" title="Swap" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-emerald-50 transition shrink-0"><i data-lucide="arrow-up-down" class="w-4 h-4"></i></button>
+            <button id="map-pick-dest-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shrink-0"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
           </div>
-          <div id="autocomplete-list" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-[600] max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
         </div>
 
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Popular:</span>
-          <button data-landmark="KPS (Sihanoukville)" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">KPS</button>
-          <button data-landmark="Techo International Airport" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Techo Airport</button>
-          <button data-landmark="Phnom Penh" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Phnom Penh</button>
-          <button data-landmark="Bavet" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Bavet</button>
-          <button data-landmark="Poipet" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Poipet</button>
-          <button data-landmark="Santepheap 2 Market" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Santepheap 2</button>
-          <button data-landmark="Prey Speu Pagoda" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Prey Speu</button>
-          <button data-landmark="Sangkat Chaom Chau" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Chaom Chau</button>
+          <button data-landmark="KPS (Sihanoukville)" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">KPS</button>
+          <button data-landmark="Techo International Airport" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Techo Airport</button>
+          <button data-landmark="Phnom Penh" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Phnom Penh</button>
+          <button data-landmark="Santepheap 2 Market" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Santepheap 2</button>
+          <button data-landmark="Prey Speu Pagoda" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Prey Speu</button>
         </div>
 
         <div>
@@ -508,22 +368,6 @@
             </div>
           </button>
         </div>
-
-        <div id="schedule-inputs-wrap" class="hidden grid grid-cols-2 gap-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2">
-          <div>
-            <label class="text-[9.5px] font-bold text-emerald-800 uppercase block mb-0.5" data-i18n="dateLabel">Pickup Date</label>
-            <input id="schedule-date" type="date" class="w-full bg-white border border-emerald-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="text-[9.5px] font-bold text-emerald-800 uppercase block mb-0.5" data-i18n="timeLabel">Pickup Time</label>
-            <input id="schedule-time" type="time" class="w-full bg-white border border-emerald-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div id="flight-number-wrap" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-2">
-          <label class="text-[9.5px] font-bold text-sky-800 uppercase block mb-0.5">Flight Number (Optional)</label>
-          <input id="flight-number-input" type="text" placeholder="e.g. K6 102, SQ 158" class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-sky-500" />
-        </div>
       </div>
 
       <button id="to-checkout-btn" class="mt-3 w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-slate-900/20 transition active:scale-[0.99] shrink-0">
@@ -533,14 +377,32 @@
       </button>
     </section>
 
+    <!-- DRIVER MODE BOTTOM SHEET (Shows incoming rides & pickup route) -->
+    <section id="screen-driver" class="sheet-transition translate-y-full opacity-0 pointer-events-none relative z-[450] bg-slate-950 text-white rounded-t-3xl shadow-[0_-10px_30px_rgba(0,0,0,0.3)] px-4 pt-3 pb-4 flex-1 min-h-0 max-h-[42%] overflow-hidden flex flex-col">
+      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-2.5 shrink-0"></div>
+      <div class="flex items-center justify-between mb-2.5 shrink-0">
+        <div>
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span>Driver Dispatch</span>
+          </h3>
+          <p id="driver-status-subtitle" class="text-[11px] text-slate-400">Listening for booked rides...</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="driver-refresh-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">Refresh</button>
+          <button id="exit-driver-mode-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-300">Passenger</button>
+        </div>
+      </div>
+      <div id="driver-rides-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+        <p class="text-xs text-slate-400 text-center py-6">No pending ride requests yet.</p>
+      </div>
+    </section>
+
     <!-- SCREEN 2: CHECKOUT / PAYMENT OVERLAY -->
     <section id="screen-checkout" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[550] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
         <button id="back-to-booking-btn" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-        <div>
-          <h2 class="font-bold text-base text-slate-900 leading-tight">Payment &amp; Summary</h2>
-          <p class="text-[11px] text-slate-500">Confirm payment to notify driver via Telegram</p>
-        </div>
+        <div><h2 class="font-bold text-base text-slate-900 leading-tight">Payment &amp; Summary</h2><p class="text-[11px] text-slate-500">Confirm payment to notify driver via Telegram</p></div>
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
@@ -549,115 +411,36 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Trip Summary</span>
             <span id="checkout-vehicle-badge" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">Normal Car</span>
           </div>
-          <div class="relative pl-6 space-y-3">
-            <div class="absolute left-[7px] top-2 bottom-2 w-0.5 bg-slate-200"></div>
-            <div class="relative">
-              <div class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100 absolute -left-[22px] top-1"></div>
-              <p class="text-[10px] font-semibold text-slate-400 uppercase">Pickup</p>
-              <p id="checkout-pickup" class="text-sm font-semibold text-slate-800">--</p>
-            </div>
-            <div class="relative">
-              <div class="w-3 h-3 rounded-sm bg-slate-900 ring-4 ring-slate-200 absolute -left-[22px] top-1"></div>
-              <p class="text-[10px] font-semibold text-slate-400 uppercase">Destination</p>
-              <p id="checkout-dest" class="text-sm font-semibold text-slate-800">--</p>
-            </div>
+          <div class="text-xs space-y-1">
+            <p><span class="text-slate-400 font-semibold">Pickup:</span> <span id="checkout-pickup" class="font-semibold text-slate-800">--</span></p>
+            <p><span class="text-slate-400 font-semibold">Dropoff:</span> <span id="checkout-dest" class="font-semibold text-slate-800">--</span></p>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
-            <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400 font-medium">Distance</p><p id="checkout-distance" class="text-sm font-bold text-slate-800">--</p></div>
-            <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400 font-medium">Est. Time</p><p id="checkout-time" class="text-sm font-bold text-slate-800">--</p></div>
-            <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700 font-medium">Total Fare</p><p id="checkout-total" class="text-sm font-extrabold text-emerald-700">--</p><p id="checkout-total-khr" class="text-[9.5px] font-bold text-emerald-600">0 ៛</p></div>
-          </div>
-          <div id="fare-breakdown-box" class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] space-y-1 text-slate-600">
-            <div class="flex justify-between"><span>Base Fare</span><span id="fb-base" class="font-semibold text-slate-800">$0.00</span></div>
-            <div class="flex justify-between"><span>Distance Fare</span><span id="fb-dist" class="font-semibold text-slate-800">$0.00</span></div>
-            <div id="fb-round-row" class="hidden flex justify-between text-emerald-700"><span>Round-Trip (-10%)</span><span id="fb-round" class="font-bold">-$0.00</span></div>
-            <div id="fb-promo-row" class="hidden flex justify-between text-emerald-700"><span>Promo Discount</span><span id="fb-promo" class="font-bold">-$0.00</span></div>
+            <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Distance</p><p id="checkout-distance" class="text-sm font-bold">--</p></div>
+            <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Time</p><p id="checkout-time" class="text-sm font-bold">--</p></div>
+            <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Total</p><p id="checkout-total" class="text-sm font-extrabold text-emerald-700">--</p><p id="checkout-total-khr" class="text-[9.5px] font-bold text-emerald-600">0 ៛</p></div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-          <div>
-            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Phone / Telegram Number</label>
-            <input id="passenger-phone-input" type="tel" placeholder="e.g. 012 345 678" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Promo Code (FIRST10 / VIP5)</label>
-            <div class="flex gap-2">
-              <input id="promo-code-input" type="text" placeholder="Enter promo code" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold uppercase text-slate-800 focus:outline-none focus:border-emerald-500" />
-              <button id="apply-promo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">Apply</button>
-            </div>
-            <p id="promo-feedback" class="hidden text-[10.5px] font-semibold mt-1"></p>
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Luggage / Driver Note (Optional)</label>
-            <input id="passenger-note-input" type="text" placeholder="e.g. 2 suitcases, wait at Gate 2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
-          </div>
+          <input id="passenger-phone-input" type="tel" placeholder="Phone / Telegram Number (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-500" />
+          <input id="passenger-note-input" type="text" placeholder="Driver note (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Payment Method</span>
           <div class="grid grid-cols-3 gap-2">
-            <button data-pay="cash" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex flex-col items-center gap-1 transition"><i data-lucide="banknote" class="w-4 h-4"></i><span>Cash</span></button>
-            <button data-pay="khqr" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex flex-col items-center gap-1 transition"><i data-lucide="qr-code" class="w-4 h-4"></i><span>KHQR</span></button>
-            <button data-pay="card" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex flex-col items-center gap-1 transition"><i data-lucide="credit-card" class="w-4 h-4"></i><span>Card</span></button>
+            <button data-pay="cash" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold">Cash</button>
+            <button data-pay="khqr" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold">KHQR</button>
+            <button data-pay="card" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold">Card</button>
           </div>
-          <div id="pay-panel-cash" class="pay-panel bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center space-y-1">
-            <p class="text-xs font-semibold text-slate-700">Pay Cash to Driver</p>
-            <p class="text-[11px] text-slate-500">Sends your booking &amp; exact GPS location to admin Telegram with Paid / Deny buttons.</p>
-          </div>
-          <div id="pay-panel-khqr" class="pay-panel hidden bg-white rounded-xl border-2 border-red-600 overflow-hidden shadow-sm">
-            <div class="bg-red-600 text-white px-3 py-1.5 flex items-center justify-between">
-              <span class="text-xs font-extrabold tracking-widest">ABA • KHQR</span>
-              <span id="khqr-ref" class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded">REF-0000</span>
-            </div>
-            <div class="p-3.5 flex flex-col items-center gap-2.5">
-              <div class="text-center">
-                <div class="text-xs font-bold text-slate-900">TYHEANG LIM</div>
-                <div class="text-[10.5px] font-mono text-slate-500">USD: 010 491 581 &nbsp;•&nbsp; KHR: 010 491 582</div>
-                <div id="khqr-amount" class="text-lg font-extrabold text-red-600 mt-0.5">$0.00</div>
-                <div id="khqr-amount-khr" class="text-[11px] font-bold text-slate-500">≈ 0 ៛</div>
-              </div>
-              <div class="relative w-36 h-36 p-2 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-inner">
-                <img id="khqr-img" src="aba-khqr.jpg" onerror="this.style.display='none'" alt="ABA KHQR Payment Code" class="w-full h-full object-contain rounded" />
-                <div id="khqr-paid-overlay" class="hidden absolute inset-0 bg-amber-500/90 rounded-xl flex flex-col items-center justify-center text-white">
-                  <i data-lucide="clock" class="w-9 h-9 mb-1"></i>
-                  <span class="text-[11px] font-extrabold">PENDING</span>
-                </div>
-              </div>
-              <div class="w-full space-y-2 pt-1">
-                <label class="block w-full cursor-pointer">
-                  <input id="receipt-file-input" type="file" accept="image/*" class="hidden" />
-                  <div class="w-full border-2 border-dashed border-slate-300 hover:border-red-500 bg-slate-50 rounded-xl p-2.5 text-center transition">
-                    <div id="receipt-upload-prompt" class="flex flex-col items-center gap-1">
-                      <i data-lucide="upload-cloud" class="w-5 h-5 text-red-600"></i>
-                      <span class="text-[11px] font-bold text-slate-700">Upload Payment Receipt Screenshot</span>
-                      <span class="text-[9.5px] text-slate-400">Required • Sent to admin Telegram to verify</span>
-                    </div>
-                    <img id="receipt-preview-img" src="" alt="Receipt Preview" class="hidden max-h-28 mx-auto rounded-lg border border-slate-200 object-contain" />
-                  </div>
-                </label>
-              </div>
-              <div id="khqr-status-row" class="flex items-center gap-2 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                <span id="khqr-status-text">Upload receipt screenshot to continue</span>
-              </div>
-              <button id="khqr-simulate-btn" type="button" disabled class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition active:scale-[0.98] opacity-50 cursor-not-allowed">
-                Done — Send Receipt (Pending)
-              </button>
-            </div>
-          </div>
-          <div id="pay-panel-card" class="pay-panel hidden space-y-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200">
-            <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Card Number (Stripe Hook)</label><input type="text" value="4242 •••• •••• 4242" readonly class="mt-0.5 w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" /></div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="text-[10px] font-semibold text-slate-500 uppercase">Expiry</label><input type="text" value="12 / 28" readonly class="mt-0.5 w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" /></div>
-              <div><label class="text-[10px] font-semibold text-slate-500 uppercase">CVC</label><input type="text" value="842" readonly class="mt-0.5 w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" /></div>
-            </div>
-          </div>
+          <div id="pay-panel-cash" class="pay-panel bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-600">Pay cash to driver on pickup.</div>
+          <div id="pay-panel-khqr" class="pay-panel hidden bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-600">ABA KHQR • Ref: <span id="khqr-ref" class="font-mono font-bold">REF-0000</span> • <span id="khqr-amount" class="font-bold text-red-600">$0.00</span></div>
+          <div id="pay-panel-card" class="pay-panel hidden bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-600">Card ending in 4242</div>
         </div>
       </div>
 
       <div class="bg-white border-t border-slate-200 p-4 shrink-0">
-        <button id="pay-now-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition active:scale-[0.99]">
+        <button id="pay-now-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99]">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>Pay <span id="pay-btn-amount">$0.00</span> &amp; Book Taxi</span>
         </button>
@@ -667,64 +450,26 @@
     <!-- PROCESSING OVERLAY -->
     <div id="processing-overlay" class="hidden absolute inset-0 z-[700] bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center">
       <div class="w-14 h-14 border-4 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin mb-4"></div>
-      <h3 class="font-bold text-lg">Processing Payment...</h3>
-      <p id="processing-status" class="text-xs text-slate-300 mt-1">Verifying payment confirmation</p>
+      <h3 class="font-bold text-lg">Processing Booking...</h3>
+      <p id="processing-status" class="text-xs text-slate-300 mt-1">Dispatching driver</p>
     </div>
 
-    <!-- SCREEN 3: CONFIRMATION & TELEGRAM ALERT PREVIEW -->
+    <!-- SCREEN 3: CONFIRMATION & LIVE TRACKING -->
     <section id="screen-confirm" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[600] bg-slate-50 flex flex-col">
       <div class="flex-1 overflow-y-auto p-5 space-y-4">
         <div class="text-center pt-4">
-          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
-            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
-          </div>
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner"><i data-lucide="check-circle-2" class="w-9 h-9"></i></div>
           <span class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-            <span id="confirm-live-status">Driver notified via Telegram</span>
+            <span id="confirm-live-status">Driver heading to you</span>
           </span>
           <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="bookingConfirmed">Booking Confirmed!</h2>
-          <p class="text-xs text-slate-500 mt-1">Booking ID: <span id="confirm-booking-id" class="font-mono font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded">TX-000000</span></p>
+          <p class="text-xs text-slate-500 mt-1">ID: <span id="confirm-booking-id" class="font-mono font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded">TX-000000</span></p>
         </div>
 
-        <div class="rounded-2xl overflow-hidden shadow-md border border-sky-200 bg-[#e7eff7]">
-          <div class="bg-[#2AABEE] text-white px-3.5 py-2.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i data-lucide="send" class="w-3.5 h-3.5"></i></div>
-              <div>
-                <p class="text-xs font-bold leading-none">Eavhy-Taxi Group Dispatch Bot</p>
-                <p id="tg-delivery-subtitle" class="text-[10px] text-sky-100">POST /api/confirm-booking → 200 OK</p>
-              </div>
-            </div>
-            <span id="tg-delivery-badge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">LIVE PREVIEW</span>
-          </div>
-          <div class="p-3.5">
-            <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm text-xs text-slate-800 leading-relaxed font-sans space-y-1">
-              <p class="font-bold text-sm text-slate-900">New Ride Paid ✅</p>
-              <p><span class="font-semibold">Booking ID:</span> <span id="tg-id" class="font-mono">TX-000000</span></p>
-              <p><span class="font-semibold">Pickup:</span> <span id="tg-pickup">--</span></p>
-              <p><span class="font-semibold">Destination:</span> <span id="tg-dest">--</span></p>
-              <p><span class="font-semibold">Vehicle:</span> <span id="tg-vehicle">--</span></p>
-              <p><span class="font-semibold">Total Paid:</span> <span id="tg-total" class="font-bold text-emerald-700">--</span></p>
-              <p><span class="font-semibold">Timestamp:</span> <span id="tg-time">--</span></p>
-              <div class="text-right text-[10px] text-slate-400 pt-1">Delivered to Admin Group ✓✓</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-          <div>
-            <p class="text-[10px] text-slate-400 font-semibold uppercase">Payment Status</p>
-            <p id="confirm-pay-method" class="text-xs font-bold text-slate-800">Instant Pay • Completed</p>
-          </div>
-          <div class="text-right">
-            <p class="text-[10px] text-slate-400 font-semibold uppercase">Estimated Arrival</p>
-            <p id="confirm-eta" class="text-xs font-bold text-emerald-600">4–6 mins away</p>
-          </div>
-        </div>
-
-        <div id="driver-info-card" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
+        <div id="driver-info-card" class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm">D</div>
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm">🚗</div>
             <div>
               <p id="driver-name" class="text-xs font-bold text-slate-900">Driver Assigned</p>
               <p id="driver-vehicle" class="text-[10.5px] text-slate-500">Vehicle • Plate</p>
@@ -733,28 +478,13 @@
           <a id="driver-phone-link" href="tel:" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Call</a>
         </div>
 
-        <button id="cancel-ride-btn" type="button" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs transition active:scale-[0.98]">Cancel Ride</button>
-
-        <div id="rating-card" class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm space-y-2 text-center">
-          <p class="text-xs font-bold text-slate-900">Rate Your Driver</p>
-          <div id="rating-stars" class="flex justify-center gap-1.5">
-            <button type="button" data-star="1" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
-            <button type="button" data-star="2" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
-            <button type="button" data-star="3" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
-            <button type="button" data-star="4" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
-            <button type="button" data-star="5" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
-          </div>
-          <input id="rating-comment" type="text" placeholder="Short comment (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-amber-400" />
-          <button id="submit-rating-btn" type="button" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Submit Rating</button>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+          <div><p class="text-[10px] text-slate-400 font-semibold uppercase">Payment</p><p id="confirm-pay-method" class="text-xs font-bold text-slate-800">Completed</p></div>
+          <div class="text-right"><p class="text-[10px] text-slate-400 font-semibold uppercase">ETA</p><p id="confirm-eta" class="text-xs font-bold text-emerald-600">4–6 mins away</p></div>
         </div>
       </div>
 
       <div class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0">
-        <div class="grid grid-cols-2 gap-2">
-          <button id="share-trip-tg-btn" type="button" class="py-2.5 rounded-xl bg-[#2AABEE] hover:bg-[#229ed9] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"><i data-lucide="send" class="w-3.5 h-3.5"></i><span data-i18n="shareTrip">Share Trip</span></button>
-          <button id="copy-trip-btn" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]"><i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-600"></i><span data-i18n="copyDetails">Copy Details</span></button>
-        </div>
-        <p id="share-toast" class="hidden text-center text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1"></p>
         <button id="book-another-btn" data-i18n="bookAnother" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.99]">Book Another Ride</button>
       </div>
     </section>
@@ -764,10 +494,7 @@
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
           <button id="close-nearby-cars-btn" type="button" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-          <div>
-            <h3 class="font-extrabold text-base text-slate-900 leading-tight">Available Cars Nearby</h3>
-            <p class="text-[11px] text-slate-500">Select a registered driver &amp; car receipt below</p>
-          </div>
+          <div><h3 class="font-extrabold text-base text-slate-900 leading-tight">Available Cars Nearby</h3><p class="text-[11px] text-slate-500">Live from Supabase drivers table</p></div>
         </div>
         <span id="nearby-cars-count" class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">4 Cars</span>
       </div>
@@ -776,11 +503,6 @@
   </div>
 
   <script>
-    const EMAILJS_PUBLIC_KEY = "ov4y5y6kVV3z3x7_2";
-    const EMAILJS_SERVICE_ID = "service_10wl2cl";
-    const EMAILJS_TEMPLATE_ID = "template_83ii8ws";
-    if (window.emailjs) { try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch (e) {} }
-
     const SUPABASE_URL = "https://wpzxnnuwmfjhetpumknv.supabase.co";
     const SUPABASE_KEY = "sb_publishable_nzmdSq7VFqhcXSGeQTEQ2g_P_v2rRnr";
     const sb = (window.supabase && typeof window.supabase.createClient === "function")
@@ -788,26 +510,11 @@
       : null;
 
     const LANDMARKS = [
-      { name: "KPS (Sihanoukville)", area: "Preah Sihanouk", lat: 10.6093, lng: 103.5296 },
-      { name: "Techo International Airport", area: "Kandal Stueng", lat: 11.3247, lng: 104.8476 },
-      { name: "Phnom Penh", area: "Capital City", lat: 11.5564, lng: 104.9282 },
-      { name: "Bavet", area: "Svay Rieng Border", lat: 11.0764, lng: 106.1767 },
-      { name: "Poipet", area: "Banteay Meanchey Border", lat: 13.6566, lng: 102.5646 },
-      { name: "Sangkat Chaom Chau", area: "Por Senchey", lat: 11.5228, lng: 104.8195 },
-      { name: "Prey Speu Pagoda", area: "Chaom Chau, Por Senchey", lat: 11.5036, lng: 104.8180 },
-      { name: "Santepheap 2 Market", area: "Chaom Chau, Por Senchey", lat: 11.5010776, lng: 104.8123529 },
-      { name: "Phnom Penh International Airport", area: "Por Senchey", lat: 11.5466, lng: 104.8441 },
-      { name: "Royal Palace", area: "Daun Penh", lat: 11.5639, lng: 104.9310 },
-      { name: "Central Market (Phsar Thmei)", area: "Daun Penh", lat: 11.5695, lng: 104.9211 },
-      { name: "AEON Mall 1", area: "Chamkarmon", lat: 11.5477, lng: 104.9336 },
-      { name: "AEON Mall Sen Sok", area: "Sen Sok", lat: 11.5998, lng: 104.8854 },
-      { name: "BKK1 (Boeung Keng Kang 1)", area: "Chamkarmon", lat: 11.5515, lng: 104.9255 },
-      { name: "Riverside / Sisowath Quay", area: "Daun Penh", lat: 11.5690, lng: 104.9315 },
-      { name: "Russian Market (Tuol Tom Poung)", area: "Chamkarmon", lat: 11.5409, lng: 104.9140 },
-      { name: "Olympic Stadium", area: "Prampi Makara", lat: 11.5586, lng: 104.9114 },
-      { name: "Koh Pich / Diamond Island", area: "Chamkarmon", lat: 11.5495, lng: 104.9432 },
-      { name: "Independence Monument", area: "Chamkarmon", lat: 11.5564, lng: 104.9282 },
-      { name: "Vattanac Capital Tower", area: "Daun Penh", lat: 11.5729, lng: 104.9195 }
+      { name: "KPS (Sihanoukville)", lat: 10.6093, lng: 103.5296 },
+      { name: "Techo International Airport", lat: 11.3247, lng: 104.8476 },
+      { name: "Phnom Penh", lat: 11.5564, lng: 104.9282 },
+      { name: "Prey Speu Pagoda", lat: 11.5036, lng: 104.8180 },
+      { name: "Santepheap 2 Market", lat: 11.5010776, lng: 104.8123529 }
     ];
 
     const PRICING = {
@@ -818,47 +525,31 @@
     };
 
     const NEARBY_CARS = [
-      { id: "car-1", vehicleClass: "normal", model: "Toyota Camry 2020", driver: "Sok Dara", phone: "012 345 678", plate: "PP 2AB-4821", distanceAway: "500m", rating: "4.9", trips: 412, seats: 4, color: "Silver" },
-      { id: "car-2", vehicleClass: "suv", model: "Lexus RX330", driver: "Chan Piseth", phone: "092 881 204", plate: "PP 2BQ-9103", distanceAway: "750m", rating: "4.8", trips: 289, seats: 6, color: "Pearl White" },
-      { id: "car-3", vehicleClass: "ev", model: "BYD Dolphin EV", driver: "Heng Vichea", phone: "077 512 900", plate: "PP 2EV-1120", distanceAway: "1.1km", rating: "5.0", trips: 154, seats: 4, color: "Sky Blue" },
-      { id: "car-4", vehicleClass: "alphard", model: "Toyota Alphard VIP", driver: "Lim Tyheang", phone: "010 491 581", plate: "PP 2VIP-8888", distanceAway: "500m", rating: "5.0", trips: 620, seats: 6, color: "Black" }
+      { id: "car-1", vehicleClass: "normal", model: "Toyota Camry 2020", driver: "Sok Dara", phone: "012 345 678", plate: "PP 2AB-4821", distanceAway: "500m", rating: "4.9", trips: 412, seats: 4 },
+      { id: "car-2", vehicleClass: "suv", model: "Lexus RX330", driver: "Chan Piseth", phone: "092 881 204", plate: "PP 2BQ-9103", distanceAway: "750m", rating: "4.8", trips: 289, seats: 6 },
+      { id: "car-3", vehicleClass: "ev", model: "BYD Dolphin EV", driver: "Heng Vichea", phone: "077 512 900", plate: "PP 2EV-1120", distanceAway: "1.1km", rating: "5.0", trips: 154, seats: 4 },
+      { id: "car-4", vehicleClass: "alphard", model: "Toyota Alphard VIP", driver: "Lim Tyheang", phone: "010 491 581", plate: "PP 2VIP-8888", distanceAway: "500m", rating: "5.0", trips: 620, seats: 6 }
     ];
 
     const state = {
       user: null,
+      isDriverMode: false,
       authMode: "login",
-      registerOtp: null,
-      registerOtpTarget: null,
-      forgotOtp: null,
-      forgotOtpTarget: null,
       pickup: { name: "Prey Speu Pagoda", lat: 11.5036, lng: 104.8180 },
       dest: { name: "Santepheap 2 Market", lat: 11.5010776, lng: 104.8123529 },
-      vehicle: localStorage.getItem("eavhy_pref_vehicle") || "normal",
-      selectedCarId: localStorage.getItem("eavhy_pref_car_id") || null,
+      vehicle: "normal",
+      selectedCarId: null,
       paymentMethod: "cash",
       distanceKm: 1.0,
       durationMin: 4,
-      isRoundTrip: false,
-      isScheduled: false,
-      scheduledDate: "",
-      scheduledTime: "",
-      promoCode: "",
-      promoDiscount: 0,
-      selectedRating: 0,
-      isSubmitting: false,
       fares: { normal: 2.10, suv: 3.40, ev: 2.35, alphard: 7.50 },
-      khqrRef: "",
-      khqrVerified: false,
-      receiptFile: null,
-      lastBookingSummary: "",
-      activeBookingId: null,
       history: []
     };
 
     const I18N = {
-      en: { label: "EN", loginTab: "Login", registerTab: "Register", loginBook: "Login & Book a Ride", continueGuest: "Continue as Guest", whereTo: "Where to in Phnom Penh?", tapLiveMap: "Tap to open live map & route", walletLabel: "Eavhy-Taxi Group Wallet", bookTaxi: "Book Taxi", rideHistory: "Ride History", savedPlaces: "Saved Places", profile: "Profile", navHome: "Home", navMap: "Map", navHistory: "History", navProfile: "Profile", bookingConfirmed: "Booking Confirmed!", shareTrip: "Share Trip", copyDetails: "Copy Details", bookAnother: "Book Another Ride" },
-      km: { label: "ខ្មែរ", loginTab: "ចូលគណនី", registerTab: "ចុះឈ្មោះ", loginBook: "ចូល និងកក់រថយន្ត", continueGuest: "បន្តជាភ្ញៀវ", whereTo: "តើអ្នកចង់ទៅណានៅភ្នំពេញ?", tapLiveMap: "ចុចដើម្បីបើកផែនទីផ្ទាល់", walletLabel: "កាបូប Eavhy-Taxi Group", bookTaxi: "កក់តាក់ស៊ី", rideHistory: "ប្រវត្តិធ្វើដំណើរ", savedPlaces: "ទីតាំងរក្សាទុក", profile: "ប្រវត្តិរូប", navHome: "ទំព័រដើម", navMap: "ផែនទី", navHistory: "ប្រវត្តិ", navProfile: "ប្រវត្តិរូប", bookingConfirmed: "បានបញ្ជាក់ការកក់!", shareTrip: "ចែករំលែកដំណើរ", copyDetails: "ចម្លងព័ត៌មាន", bookAnother: "កក់ជើងថ្មីទៀត" },
-      zh: { label: "中文", loginTab: "登录", registerTab: "注册", loginBook: "登录并叫车", continueGuest: "以游客身份继续", whereTo: "您想去金边哪里？", tapLiveMap: "点击打开实时地图与路线", walletLabel: "Eavhy-Taxi Group 钱包", bookTaxi: "立即叫车", rideHistory: "行程记录", savedPlaces: "常用地址", profile: "个人资料", navHome: "首页", navMap: "地图", navHistory: "记录", navProfile: "我的", bookingConfirmed: "预订已确认！", shareTrip: "分享行程", copyDetails: "复制详情", bookAnother: "再订一程" }
+      en: { label: "EN", loginTab: "Login", registerTab: "Register", loginBook: "Login & Book a Ride", continueGuest: "Continue as Guest", whereTo: "Where to in Phnom Penh?", tapLiveMap: "Tap to open live map & route", walletLabel: "Eavhy-Taxi Group Wallet", bookTaxi: "Book Taxi", rideHistory: "Ride History", savedPlaces: "Saved Places", profile: "Profile", navHome: "Home", navMap: "Map", navHistory: "History", navProfile: "Profile", bookingConfirmed: "Booking Confirmed!", bookAnother: "Book Another Ride" },
+      km: { label: "ខ្មែរ", loginTab: "ចូលគណនី", registerTab: "ចុះឈ្មោះ", loginBook: "ចូល និងកក់រថយន្ត", continueGuest: "បន្តជាភ្ញៀវ", whereTo: "តើអ្នកចង់ទៅណានៅភ្នំពេញ?", tapLiveMap: "ចុចដើម្បីបើកផែនទីផ្ទាល់", walletLabel: "កាបូប Eavhy-Taxi Group", bookTaxi: "កក់តាក់ស៊ី", rideHistory: "ប្រវត្តិធ្វើដំណើរ", savedPlaces: "ទីតាំងរក្សាទុក", profile: "ប្រវត្តិរូប", navHome: "ទំព័រដើម", navMap: "ផែនទី", navHistory: "ប្រវត្តិ", navProfile: "ប្រវត្តិរូប", bookingConfirmed: "បានបញ្ជាក់ការកក់!", bookAnother: "កក់ជើងថ្មីទៀត" },
+      zh: { label: "中文", loginTab: "登录", registerTab: "注册", loginBook: "登录并叫车", continueGuest: "以游客身份继续", whereTo: "您想去金边哪里？", tapLiveMap: "点击打开实时地图与路线", walletLabel: "Eavhy-Taxi Group 钱包", bookTaxi: "立即叫车", rideHistory: "行程记录", savedPlaces: "常用地址", profile: "个人资料", navHome: "首页", navMap: "地图", navHistory: "记录", navProfile: "我的", bookingConfirmed: "预订已确认！", bookAnother: "再订一程" }
     };
 
     const LANG_ORDER = ["en", "km", "zh"];
@@ -879,12 +570,24 @@
     window.applyLang = applyLang;
     window.cycleLang = () => applyLang(LANG_ORDER[(LANG_ORDER.indexOf(currentLang) + 1) % LANG_ORDER.length]);
 
-    const DEFAULT_TG_TOKEN = "9004897370:AAHdY42oEHPelcuFhc7tXRc7a30L4II8PQY";
-    const DEFAULT_TG_CHAT_ID = "1219409366";
-
     let map = null, pickupMarker = null, destMarker = null, routeLine = null, mapPickMode = null;
     let driverMarker = null, driverRouteLine = null, driverMoveTimer = null, driverLocationChannel = null;
+    let driverRidesChannel = null, pendingDriverRide = null, driverPickupLine = null;
     let liveDrivers = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("app-toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
     function normalizeVehicleClass(cls) {
       const s = String(cls || "normal").toLowerCase();
@@ -919,7 +622,6 @@
               rating: Number(d.rating || 5).toFixed(1),
               trips: d.total_trips || 0,
               seats: vc === "alphard" || vc === "suv" ? 6 : 4,
-              color: vc === "alphard" ? "Black" : "Standard",
               currentLat: d.current_lat,
               currentLng: d.current_lng
             };
@@ -930,6 +632,100 @@
 
     function getAvailableCars() { return liveDrivers.length > 0 ? liveDrivers : NEARBY_CARS; }
     function getSelectedCar() { return state.selectedCarId ? (getAvailableCars().find((c) => c.id === state.selectedCarId) || null) : null; }
+
+    function resolveLandmarkCoords(name) {
+      if (!name) return { lat: 11.5036, lng: 104.8180 };
+      const lower = String(name).toLowerCase();
+      const found = LANDMARKS.find((l) => lower.includes(l.name.toLowerCase()) || l.name.toLowerCase().includes(lower));
+      return found ? { lat: found.lat, lng: found.lng } : { lat: 11.5036, lng: 104.8180 };
+    }
+
+    function showDriverIncomingBanner(ride) {
+      pendingDriverRide = ride;
+      document.getElementById("dn-fare").textContent = "$" + Number(ride.fare || 0).toFixed(2);
+      document.getElementById("dn-pickup").textContent = ride.pickup_name || "Pickup";
+      document.getElementById("dn-dest").textContent = ride.dest_name || "Dropoff";
+      document.getElementById("dn-vehicle").textContent = ride.vehicle || "Ride";
+      document.getElementById("dn-id").textContent = ride.id || "TX-000000";
+      document.getElementById("driver-notify-banner").classList.remove("hidden");
+    }
+
+    async function drawDriverPickupRoute(ride) {
+      if (!map) return;
+      if (driverPickupLine) { map.removeLayer(driverPickupLine); driverPickupLine = null; }
+      const pCoords = resolveLandmarkCoords(ride.pickup_name);
+      const startLat = 11.5120, startLng = 104.8250; // Driver's current position fallback
+      let path = [[startLat, startLng], [pCoords.lat, pCoords.lng]];
+      try {
+        const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + startLng + "," + startLat + ";" + pCoords.lng + "," + pCoords.lat + "?overview=full&geometries=geojson");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.routes && data.routes[0]) path = data.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+        }
+      } catch (e) {}
+      if (pickupMarker) map.removeLayer(pickupMarker);
+      pickupMarker = L.marker([pCoords.lat, pCoords.lng]).addTo(map).bindPopup("Customer Pickup: " + (ride.pickup_name || "")).openPopup();
+      driverPickupLine = L.polyline(path, { color: "#2563eb", weight: 5, opacity: 0.9 }).addTo(map);
+      map.invalidateSize();
+      map.fitBounds(driverPickupLine.getBounds(), { padding: [55, 55] });
+      document.getElementById("driver-status-subtitle").textContent = "Routing to pickup: " + (ride.pickup_name || "");
+      showToast("Route to customer pickup loaded!");
+    }
+
+    async function loadDriverPendingRides() {
+      const list = document.getElementById("driver-rides-list");
+      if (!sb || !list) return;
+      const res = await sb.from("rides").select("*").order("created_at", { ascending: false }).limit(15);
+      if (res.error || !Array.isArray(res.data) || res.data.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No booked rides found.</p>';
+        return;
+      }
+      list.innerHTML = res.data.map((r) => {
+        const isPending = String(r.status || "pending").toLowerCase() === "pending";
+        return '<div class="bg-white/10 border border-white/15 rounded-2xl p-3 space-y-1.5">' +
+          '<div class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-emerald-300">' + r.id + '</span><span class="text-xs font-extrabold text-white">$' + Number(r.fare || 0).toFixed(2) + '</span></div>' +
+          '<p class="text-xs text-slate-200"><strong>' + (r.pickup_name || "--") + '</strong> → ' + (r.dest_name || "--") + '</p>' +
+          '<div class="flex items-center justify-between pt-1">' +
+            '<span class="text-[10px] uppercase font-bold ' + (isPending ? 'text-amber-300' : 'text-emerald-400') + '">' + (r.status || "pending") + '</span>' +
+            '<button type="button" data-ride-id="' + r.id + '" class="driver-route-btn px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[10px] font-extrabold">Show Pickup Route</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      list.querySelectorAll(".driver-route-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const ride = res.data.find((x) => x.id === btn.dataset.rideId);
+          if (!ride) return;
+          if (sb && String(ride.status || "").toLowerCase() === "pending") {
+            await sb.from("rides").update({ status: "driver_assigned" }).eq("id", ride.id);
+          }
+          drawDriverPickupRoute(ride);
+        });
+      });
+    }
+
+    function startDriverRideListener() {
+      if (!sb || driverRidesChannel) return;
+      driverRidesChannel = sb
+        .channel("driver-incoming-rides")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "rides" }, (payload) => {
+          if (payload && payload.new) {
+            showDriverIncomingBanner(payload.new);
+            loadDriverPendingRides();
+          }
+        })
+        .subscribe();
+    }
+
+    function openDriverMode() {
+      ["screen-home", "screen-history", "screen-places", "screen-profile", "screen-booking", "screen-checkout", "screen-confirm"].forEach(hideScreen);
+      state.isDriverMode = true;
+      showScreen("screen-driver");
+      document.getElementById("back-to-menu-btn").classList.remove("hidden");
+      setTimeout(() => { if (map) map.invalidateSize(); }, 300);
+      loadDriverPendingRides();
+      startDriverRideListener();
+    }
 
     function stopDriverTracking() {
       if (driverMoveTimer) { clearInterval(driverMoveTimer); driverMoveTimer = null; }
@@ -942,13 +738,10 @@
       if (!map) return;
       stopDriverTracking();
       const car = getSelectedCar() || getAvailableCars()[0];
-      const driverCard = document.getElementById("driver-info-card");
-      if (driverCard && car) {
+      if (car) {
         document.getElementById("driver-name").textContent = car.driver + " • " + car.distanceAway;
         document.getElementById("driver-vehicle").textContent = car.model + " • " + car.plate;
-        const phoneLink = document.getElementById("driver-phone-link");
-        if (phoneLink) phoneLink.href = "tel:" + (car.phone || "").replace(/\s+/g, "");
-        driverCard.classList.remove("hidden");
+        document.getElementById("driver-phone-link").href = "tel:" + (car.phone || "").replace(/\s+/g, "");
       }
 
       const carIcon = L.divIcon({
@@ -990,8 +783,6 @@
 
       driverRouteLine = L.polyline(path, { color: "#0f172a", weight: 4, dashArray: "8 6", opacity: 0.7 }).addTo(map);
       driverMarker = L.marker(path[0], { icon: carIcon, zIndexOffset: 1000 }).addTo(map);
-      if (statusEl) statusEl.textContent = "Driver is heading to you";
-
       let step = 0;
       driverMoveTimer = setInterval(() => {
         step++;
@@ -1006,26 +797,9 @@
       }, 900);
     }
 
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function formatKhr(usd) { return Math.round((Number(usd) || 0) * 4100).toLocaleString("en-US") + " ៛"; }
-    function getFinalFare() { return Math.max(0.5, Number(((state.fares[state.vehicle] || 0) - (state.promoDiscount || 0)).toFixed(2))); }
-    function showToast(msg) {
-      const toast = document.getElementById("app-toast"); if (!toast) return;
-      toast.textContent = msg; toast.classList.remove("hidden");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
-    }
-
     function updateFaresUI() {
-      const mult = state.isRoundTrip ? 1.8 : 1;
-      Object.keys(PRICING).forEach((k) => { state.fares[k] = Number(((PRICING[k].base + state.distanceKm * PRICING[k].perKm) * mult).toFixed(2)); });
-      const ctaPrice = document.getElementById("cta-price");
-      if (ctaPrice) ctaPrice.textContent = "$" + getFinalFare().toFixed(2);
+      Object.keys(PRICING).forEach((k) => { state.fares[k] = Number((PRICING[k].base + state.distanceKm * PRICING[k].perKm).toFixed(2)); });
+      document.getElementById("cta-price").textContent = "$" + state.fares[state.vehicle].toFixed(2);
       updateSelectedCarUI();
     }
 
@@ -1038,85 +812,48 @@
       const actionEl = document.getElementById("selected-car-action");
       const btnEl = document.getElementById("open-nearby-cars-btn");
       if (!car) {
-        if (modelEl) modelEl.textContent = "Click to Choose Ride";
-        if (badgeEl) badgeEl.classList.add("hidden");
-        if (metaEl) metaEl.textContent = "Tap to view available cars nearby";
-        if (priceEl) priceEl.classList.add("hidden");
-        if (actionEl) actionEl.innerHTML = 'Choose <i data-lucide="chevron-right" class="w-4 h-4"></i>';
-        if (btnEl) { btnEl.classList.add("border-dashed"); btnEl.classList.remove("border-solid"); }
+        modelEl.textContent = "Click to Choose Ride";
+        badgeEl.classList.add("hidden");
+        metaEl.textContent = "Tap to view available cars nearby";
+        priceEl.classList.add("hidden");
+        actionEl.innerHTML = 'Choose <i data-lucide="chevron-right" class="w-4 h-4"></i>';
+        btnEl.classList.add("border-dashed"); btnEl.classList.remove("border-solid");
         if (window.lucide) lucide.createIcons();
         return;
       }
       state.vehicle = car.vehicleClass;
-      if (modelEl) modelEl.textContent = car.model;
-      if (badgeEl) { badgeEl.textContent = PRICING[car.vehicleClass]?.label || car.vehicleClass; badgeEl.classList.remove("hidden"); }
-      if (metaEl) metaEl.textContent = car.distanceAway + " away • ★ " + car.rating + " • " + car.phone;
-      if (priceEl) { priceEl.textContent = "$" + (state.fares[car.vehicleClass] || 0).toFixed(2); priceEl.classList.remove("hidden"); }
-      if (actionEl) actionEl.innerHTML = 'Change <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>';
-      if (btnEl) { btnEl.classList.remove("border-dashed"); btnEl.classList.add("border-solid"); }
+      modelEl.textContent = car.model;
+      badgeEl.textContent = PRICING[car.vehicleClass]?.label || car.vehicleClass;
+      badgeEl.classList.remove("hidden");
+      metaEl.textContent = car.distanceAway + " away • ★ " + car.rating + " • " + car.phone;
+      priceEl.textContent = "$" + (state.fares[car.vehicleClass] || 0).toFixed(2);
+      priceEl.classList.remove("hidden");
+      actionEl.innerHTML = 'Change <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>';
+      btnEl.classList.remove("border-dashed"); btnEl.classList.add("border-solid");
       if (window.lucide) lucide.createIcons();
     }
 
     function renderNearbyCars() {
       const list = document.getElementById("nearby-cars-list");
-      const countEl = document.getElementById("nearby-cars-count");
-      if (!list) return;
       const cars = getAvailableCars();
-      if (countEl) countEl.textContent = cars.length + (cars.length === 1 ? " Car" : " Cars");
+      document.getElementById("nearby-cars-count").textContent = cars.length + (cars.length === 1 ? " Car" : " Cars");
       list.innerHTML = cars.map((car) => {
         const isSelected = car.id === state.selectedCarId;
         const fare = state.fares[car.vehicleClass] || 0;
-        const clsLabel = PRICING[car.vehicleClass]?.label || car.vehicleClass;
-        const isVip = car.vehicleClass === "alphard";
-        return '<button type="button" data-car-id="' + car.id + '" class="nearby-car-option w-full text-left bg-white rounded-2xl border-2 overflow-hidden shadow-sm ' + (isSelected ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200 hover:border-slate-300") + ' transition active:scale-[0.99]">' +
-          '<div class="px-3.5 py-2.5 flex items-center justify-between border-b border-dashed border-slate-200 ' + (isSelected ? "bg-emerald-50/70" : "bg-slate-50") + '">' +
-            '<div class="flex items-center gap-2 min-w-0"><span class="font-extrabold text-sm text-slate-900 truncate">' + car.model + '</span><span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 ' + (isVip ? "bg-amber-500 text-white" : "bg-slate-900 text-white") + '">' + clsLabel + '</span></div>' +
-            '<span class="text-base font-extrabold text-emerald-700 shrink-0">$' + fare.toFixed(2) + '</span>' +
-          '</div>' +
-          '<div class="p-3.5 text-[11px] space-y-1.5 text-slate-600">' +
-            '<div class="flex justify-between"><span>Driver</span><span class="font-bold text-slate-900">' + car.driver + '</span></div>' +
-            '<div class="flex justify-between"><span>Phone</span><span class="font-bold text-emerald-700">☎ ' + car.phone + '</span></div>' +
-            '<div class="flex justify-between"><span>Plate Number</span><span class="font-mono font-bold bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded">' + car.plate + '</span></div>' +
-            '<div class="flex justify-between"><span>Distance Away</span><span class="font-bold text-slate-900">' + car.distanceAway + '</span></div>' +
-            '<div class="flex justify-between"><span>Rating</span><span class="font-bold text-amber-500">★ ' + car.rating + ' <span class="text-slate-400 font-normal">(' + car.trips + ' trips)</span></span></div>' +
-          '</div>' +
-          '<div class="px-3.5 py-2 border-t border-slate-100 text-center text-[11px] font-extrabold ' + (isSelected ? "bg-emerald-600 text-white" : "bg-slate-900 text-white") + '">' + (isSelected ? "✓ Selected Ride" : "Select This Car") + '</div>' +
+        return '<button type="button" data-car-id="' + car.id + '" class="nearby-car-option w-full text-left bg-white rounded-2xl border-2 overflow-hidden shadow-sm ' + (isSelected ? "border-emerald-500" : "border-slate-200") + ' p-3.5 space-y-1">' +
+          '<div class="flex justify-between items-center"><span class="font-extrabold text-sm">' + car.model + '</span><span class="font-extrabold text-emerald-700">$' + fare.toFixed(2) + '</span></div>' +
+          '<div class="text-xs text-slate-600">' + car.driver + ' • ' + car.plate + ' • ' + car.distanceAway + '</div>' +
         '</button>';
       }).join("");
-
       list.querySelectorAll(".nearby-car-option").forEach((btn) => {
         btn.addEventListener("click", () => {
           const picked = getAvailableCars().find((c) => c.id === btn.dataset.carId);
           if (!picked) return;
-          state.selectedCarId = picked.id;
-          state.vehicle = picked.vehicleClass;
-          localStorage.setItem("eavhy_pref_car_id", picked.id);
-          localStorage.setItem("eavhy_pref_vehicle", picked.vehicleClass);
+          state.selectedCarId = picked.id; state.vehicle = picked.vehicleClass;
           updateFaresUI();
-          document.getElementById("nearby-cars-modal")?.classList.add("hidden");
-          showToast(picked.model + " selected");
+          document.getElementById("nearby-cars-modal").classList.add("hidden");
         });
       });
-    }
-
-    function updateFareBreakdownUI() {
-      const p = PRICING[state.vehicle];
-      const base = p.base, dist = state.distanceKm * p.perKm;
-      const roundDisc = state.isRoundTrip ? (base + dist) * 0.2 : 0;
-      document.getElementById("fb-base").textContent = "$" + base.toFixed(2);
-      document.getElementById("fb-dist").textContent = "$" + dist.toFixed(2);
-      document.getElementById("fb-round-row").classList.toggle("hidden", !state.isRoundTrip);
-      document.getElementById("fb-round").textContent = "-$" + roundDisc.toFixed(2);
-      document.getElementById("fb-promo-row").classList.toggle("hidden", !(state.promoDiscount > 0));
-      document.getElementById("fb-promo").textContent = "-$" + (state.promoDiscount || 0).toFixed(2);
-    }
-
-    function updatePayButtonLock() {
-      const btn = document.getElementById("pay-now-btn"); if (!btn) return;
-      const blocked = state.isSubmitting || (state.paymentMethod === "khqr" && !state.receiptFile);
-      btn.disabled = blocked;
-      btn.classList.toggle("opacity-50", blocked);
-      btn.classList.toggle("cursor-not-allowed", blocked);
     }
 
     function initMap() {
@@ -1124,16 +861,12 @@
       if (!mapEl || map || !window.L) return;
       map = L.map("map", { zoomControl: false }).setView([11.5036, 104.8180], 13);
       L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"], attribution: "© Google Maps" }).addTo(map);
-      map.on("click", async (e) => {
+      map.on("click", (e) => {
         if (!mapPickMode) return;
         const { lat, lng } = e.latlng;
-        let label = "Pinned (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")";
-        try {
-          const res = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lng + "&zoom=18");
-          if (res.ok) { const d = await res.json(); if (d && d.display_name) label = d.display_name.split(",").slice(0, 2).join(", "); }
-        } catch (err) {}
+        const label = "Pinned (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")";
         if (mapPickMode === "pickup") state.pickup = { name: label, lat, lng };
-        else if (mapPickMode === "dest") state.dest = { name: label, lat, lng };
+        else state.dest = { name: label, lat, lng };
         mapPickMode = null;
         document.getElementById("map-hint").classList.add("hidden");
         syncInputs(); recalculateAndRender();
@@ -1156,7 +889,7 @@
         const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + state.pickup.lng + "," + state.pickup.lat + ";" + state.dest.lng + "," + state.dest.lat + "?overview=full&geometries=geojson");
         if (res.ok) {
           const data = await res.json();
-          if (data.routes && data.routes.length > 0) {
+          if (data.routes && data.routes[0]) {
             d = Math.max(0.5, data.routes[0].distance / 1000);
             durationMin = Math.max(1, Math.round(data.routes[0].duration / 60));
             roadCoords = data.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
@@ -1168,7 +901,7 @@
       document.getElementById("trip-metrics").textContent = d.toFixed(1) + " km • ~" + durationMin + " min";
       if (map) {
         if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.9, lineJoin: "round", lineCap: "round" }).addTo(map);
+        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.9 }).addTo(map);
         map.invalidateSize(); map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
       }
     }
@@ -1176,36 +909,16 @@
     function syncInputs() {
       document.getElementById("pickup-input").value = state.pickup.name;
       document.getElementById("dest-input").value = state.dest.name;
-      const p = (state.pickup?.name || "").toLowerCase(), d = (state.dest?.name || "").toLowerCase();
-      document.getElementById("flight-number-wrap")?.classList.toggle("hidden", !(p.includes("airport") || d.includes("airport")));
     }
 
-    function renderSavedPlaces() {
-      const list = document.getElementById("saved-places-list"); if (!list) return;
-      const defaults = [
-        { label: "Home", name: "Sangkat Chaom Chau", lat: 11.5228, lng: 104.8195 },
-        { label: "Work", name: "Vattanac Capital Tower", lat: 11.5729, lng: 104.9195 },
-        { label: "Airport", name: "Techo International Airport", lat: 11.3247, lng: 104.8476 }
-      ];
-      let custom = []; try { custom = JSON.parse(localStorage.getItem("eavhy_saved_places") || "[]"); } catch (e) {}
-      list.innerHTML = defaults.concat(custom).map((p) =>
-        '<button type="button" data-lat="' + p.lat + '" data-lng="' + p.lng + '" data-name="' + p.name + '" class="saved-place-item w-full text-left bg-white border border-slate-200 hover:border-emerald-400 rounded-2xl p-3.5 shadow-sm flex items-center justify-between transition">' +
-        '<div><p class="text-xs font-bold text-slate-900">' + p.label + '</p><p class="text-[11px] text-slate-500">' + p.name + '</p></div><span class="text-[10px] font-bold text-emerald-600">Set →</span></button>'
-      ).join("");
-      list.querySelectorAll(".saved-place-item").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.dest = { name: btn.dataset.name, lat: Number(btn.dataset.lat), lng: Number(btn.dataset.lng) };
-          syncInputs(); recalculateAndRender(); openMapBooking();
-        });
-      });
-    }
-
-    function renderHistory() {
-      const list = document.getElementById("history-list"); if (!list) return;
-      if (!state.history.length) { list.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">No rides yet.</p>'; return; }
-      list.innerHTML = state.history.map((h) =>
-        '<div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-1"><div class="flex items-center justify-between"><span class="font-mono text-xs font-bold text-slate-800">' + h.id + '</span><span class="text-xs font-extrabold text-emerald-600">' + h.total + '</span></div><p class="text-xs text-slate-700">' + h.pickup + ' → ' + h.dest + '</p><p class="text-[10px] text-slate-400">' + h.vehicle + ' • ' + h.time + '</p></div>'
-      ).join("");
+    function showScreen(id) { document.getElementById(id)?.classList.remove("translate-y-full", "opacity-0", "pointer-events-none"); }
+    function hideScreen(id) { document.getElementById(id)?.classList.add("translate-y-full", "opacity-0", "pointer-events-none"); }
+    function openMapBooking() {
+      state.isDriverMode = false;
+      ["screen-home", "screen-history", "screen-places", "screen-profile", "screen-driver"].forEach(hideScreen);
+      showScreen("screen-booking");
+      document.getElementById("back-to-menu-btn").classList.remove("hidden");
+      setTimeout(() => { if (map) map.invalidateSize(); }, 300);
     }
 
     function updateUserUI(user) {
@@ -1221,25 +934,6 @@
       document.getElementById("setting-name-input").value = name;
     }
 
-    function showScreen(id) { document.getElementById(id)?.classList.remove("translate-y-full", "opacity-0", "pointer-events-none"); }
-    function hideScreen(id) { document.getElementById(id)?.classList.add("translate-y-full", "opacity-0", "pointer-events-none"); }
-    function openMapBooking() {
-      ["screen-home", "screen-history", "screen-places", "screen-profile"].forEach(hideScreen);
-      document.getElementById("back-to-menu-btn").classList.remove("hidden");
-      setTimeout(() => { if (map) map.invalidateSize(); }, 300);
-    }
-
-    async function doLogout() {
-      stopDriverTracking();
-      if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-      state.user = null;
-      localStorage.removeItem("eavhy_user");
-      document.getElementById("header-user-badge").classList.add("hidden");
-      document.getElementById("logout-btn").classList.add("hidden");
-      ["screen-home", "screen-history", "screen-places", "screen-profile"].forEach(hideScreen);
-      showScreen("screen-auth");
-    }
-
     function bindEvents() {
       document.getElementById("guest-btn").addEventListener("click", () => {
         state.user = { name: "Guest" };
@@ -1253,148 +947,83 @@
         const email = document.getElementById("auth-identifier").value.trim().toLowerCase();
         const password = document.getElementById("auth-password").value;
         const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
-        const err = document.getElementById("auth-error");
-        err.classList.add("hidden");
-        if (!email || password.length < 6) { err.textContent = "Enter valid Gmail and 6+ char password."; err.classList.remove("hidden"); return; }
+        if (!email || password.length < 6) return;
+        let isDriverAccount = false;
         if (sb) {
           const res = state.authMode === "register"
-            ? await sb.auth.signUp({ email, password, options: { data: { display_name: name, full_name: name } } })
+            ? await sb.auth.signUp({ email, password, options: { data: { display_name: name } } })
             : await sb.auth.signInWithPassword({ email, password });
-          if (res.error) { err.textContent = res.error.message; err.classList.remove("hidden"); return; }
-          state.user = { id: res.data.user.id, name: name, identifier: email };
+          if (res.error) return;
+          state.user = { id: res.data.user.id, name, identifier: email };
+          try {
+            const prof = await sb.from("profiles").select("role").eq("id", res.data.user.id).maybeSingle();
+            if (prof.data && String(prof.data.role || "").toLowerCase() === "driver") isDriverAccount = true;
+            const drv = await sb.from("drivers").select("id").eq("id", res.data.user.id).maybeSingle();
+            if (drv.data && drv.data.id) isDriverAccount = true;
+          } catch (err) {}
         } else {
           state.user = { name, identifier: email };
         }
         localStorage.setItem("eavhy_user", JSON.stringify(state.user));
         updateUserUI(state.user);
         hideScreen("screen-auth");
-        showScreen("screen-home");
+        if (isDriverAccount) openDriverMode();
+        else showScreen("screen-home");
       });
 
-      document.getElementById("tab-login").addEventListener("click", () => {
-        state.authMode = "login";
-        document.getElementById("auth-name-wrap").classList.add("hidden");
-        document.getElementById("auth-otp-wrap").classList.add("hidden");
+      document.getElementById("open-driver-mode-btn").addEventListener("click", openDriverMode);
+      document.getElementById("exit-driver-mode-btn").addEventListener("click", openMapBooking);
+      document.getElementById("driver-refresh-btn").addEventListener("click", loadDriverPendingRides);
+      document.getElementById("dn-decline-btn").addEventListener("click", () => {
+        document.getElementById("driver-notify-banner").classList.add("hidden");
+        pendingDriverRide = null;
       });
-      document.getElementById("tab-register").addEventListener("click", () => {
-        state.authMode = "register";
-        document.getElementById("auth-name-wrap").classList.remove("hidden");
-        document.getElementById("auth-otp-wrap").classList.remove("hidden");
+      document.getElementById("dn-accept-btn").addEventListener("click", async () => {
+        document.getElementById("driver-notify-banner").classList.add("hidden");
+        if (!pendingDriverRide) return;
+        const ride = pendingDriverRide;
+        pendingDriverRide = null;
+        if (sb && ride.id) await sb.from("rides").update({ status: "driver_assigned" }).eq("id", ride.id);
+        openDriverMode();
+        drawDriverPickupRoute(ride);
       });
 
-      document.getElementById("open-nearby-cars-btn")?.addEventListener("click", async () => {
+      document.getElementById("tab-login").addEventListener("click", () => { state.authMode = "login"; document.getElementById("auth-name-wrap").classList.add("hidden"); });
+      document.getElementById("tab-register").addEventListener("click", () => { state.authMode = "register"; document.getElementById("auth-name-wrap").classList.remove("hidden"); });
+
+      document.getElementById("open-nearby-cars-btn").addEventListener("click", async () => {
         await loadCloudDrivers();
         renderNearbyCars();
-        document.getElementById("nearby-cars-modal")?.classList.remove("hidden");
-        if (window.lucide) lucide.createIcons();
+        document.getElementById("nearby-cars-modal").classList.remove("hidden");
       });
-      document.getElementById("close-nearby-cars-btn")?.addEventListener("click", () => document.getElementById("nearby-cars-modal")?.classList.add("hidden"));
+      document.getElementById("close-nearby-cars-btn").addEventListener("click", () => document.getElementById("nearby-cars-modal").classList.add("hidden"));
 
       document.getElementById("to-checkout-btn").addEventListener("click", () => {
-        const finalFare = getFinalFare();
-        const totalStr = "$" + finalFare.toFixed(2);
+        const fare = state.fares[state.vehicle];
         document.getElementById("checkout-vehicle-badge").textContent = PRICING[state.vehicle].label;
         document.getElementById("checkout-pickup").textContent = state.pickup.name;
         document.getElementById("checkout-dest").textContent = state.dest.name;
         document.getElementById("checkout-distance").textContent = state.distanceKm.toFixed(1) + " km";
         document.getElementById("checkout-time").textContent = "~" + state.durationMin + " min";
-        document.getElementById("checkout-total").textContent = totalStr;
-        document.getElementById("checkout-total-khr").textContent = "≈ " + formatKhr(finalFare);
-        document.getElementById("pay-btn-amount").textContent = totalStr;
-        document.getElementById("khqr-amount").textContent = totalStr;
-        document.getElementById("khqr-amount-khr").textContent = "≈ " + formatKhr(finalFare);
-        updateFareBreakdownUI();
-        state.khqrRef = "REF-" + Math.floor(1000 + Math.random() * 9000);
-        document.getElementById("khqr-ref").textContent = state.khqrRef;
-        updatePayButtonLock();
+        document.getElementById("checkout-total").textContent = "$" + fare.toFixed(2);
+        document.getElementById("checkout-total-khr").textContent = "≈ " + Math.round(fare * 4100).toLocaleString("en-US") + " ៛";
+        document.getElementById("pay-btn-amount").textContent = "$" + fare.toFixed(2);
+        document.getElementById("khqr-amount").textContent = "$" + fare.toFixed(2);
         showScreen("screen-checkout");
       });
-      document.getElementById("back-to-booking-btn")?.addEventListener("click", () => hideScreen("screen-checkout"));
+      document.getElementById("back-to-booking-btn").addEventListener("click", () => hideScreen("screen-checkout"));
 
       document.querySelectorAll(".pay-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           state.paymentMethod = tab.dataset.pay;
           document.querySelectorAll(".pay-panel").forEach((p) => p.classList.add("hidden"));
-          document.getElementById("pay-panel-" + state.paymentMethod)?.classList.remove("hidden");
-          updatePayButtonLock();
+          document.getElementById("pay-panel-" + state.paymentMethod).classList.remove("hidden");
         });
       });
 
-      document.getElementById("pay-now-btn").addEventListener("click", async () => {
-        if (state.isSubmitting) return;
-        const btn = document.getElementById("pay-now-btn");
-        const overlay = document.getElementById("processing-overlay");
-        const statusText = document.getElementById("processing-status");
+      document.getElementById("pay-now-btn").addEventListener("click", () => {
         const bookingId = "TX-" + Math.floor(100000 + Math.random() * 900000);
-        const total = "$" + getFinalFare().toFixed(2);
-        const khrTotal = formatKhr(getFinalFare());
         const pickedCar = getSelectedCar();
-        const phone = (document.getElementById("passenger-phone-input")?.value || "").trim();
-        const note = (document.getElementById("passenger-note-input")?.value || "").trim();
-        const flight = (document.getElementById("flight-number-input")?.value || "").trim();
-        const timestamp = new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh", dateStyle: "medium", timeStyle: "short" }) + " (ICT)";
-        const mapsUrl = "https://www.google.com/maps?q=" + state.pickup.lat + "," + state.pickup.lng;
-
-        state.isSubmitting = true;
-        updatePayButtonLock();
-        if (overlay) overlay.classList.remove("hidden");
-        if (statusText) statusText.textContent = "Sending booking to Telegram dispatch...";
-
-        const message = [
-          state.paymentMethod === "khqr" ? "⏳ NEW KHQR RECEIPT — PENDING VERIFICATION" : "🚖 NEW " + state.paymentMethod.toUpperCase() + " BOOKING",
-          "Booking ID: " + bookingId,
-          "Ref: " + (state.khqrRef || "N/A"),
-          "Passenger: " + (state.user ? state.user.name : "Guest"),
-          phone ? "Phone/TG: " + phone : null,
-          "Pickup: " + state.pickup.name,
-          "Destination: " + state.dest.name,
-          "Map: " + mapsUrl,
-          "Vehicle: " + PRICING[state.vehicle].label,
-          pickedCar ? "Selected Car: " + pickedCar.model + " (" + pickedCar.plate + ") — " + pickedCar.driver : null,
-          flight ? "Flight: " + flight : null,
-          note ? "Note: " + note : null,
-          "Total: " + total + " (≈ " + khrTotal + ")",
-          "Payment: " + state.paymentMethod.toUpperCase(),
-          "Timestamp: " + timestamp
-        ].filter(Boolean).join("\n");
-
-        state.lastBookingSummary = message;
-        state.activeBookingId = bookingId;
-
-        let sentLive = false;
-        try {
-          const tgToken = localStorage.getItem("tg_bot_token") || DEFAULT_TG_TOKEN;
-          const tgChatId = localStorage.getItem("tg_chat_id") || DEFAULT_TG_CHAT_ID;
-          if (tgToken && tgChatId) {
-            if (state.paymentMethod === "khqr" && state.receiptFile) {
-              const fd = new FormData();
-              fd.append("chat_id", tgChatId);
-              fd.append("photo", state.receiptFile);
-              fd.append("caption", message);
-              const res = await fetch("https://api.telegram.org/bot" + tgToken + "/sendPhoto", { method: "POST", body: fd });
-              sentLive = res.ok;
-            } else {
-              const res = await fetch("https://api.telegram.org/bot" + tgToken + "/sendMessage", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  chat_id: tgChatId,
-                  text: message,
-                  reply_markup: {
-                    inline_keyboard: [[
-                      { text: "✅ Paid / Accept", callback_data: "accept_" + bookingId },
-                      { text: "❌ Deny", callback_data: "deny_" + bookingId }
-                    ]]
-                  }
-                })
-              });
-              sentLive = res.ok;
-            }
-          }
-        } catch (err) {
-          console.error("Telegram dispatch failed:", err);
-        }
-
         if (sb && state.user && state.user.id) {
           sb.from("rides").insert({
             id: bookingId,
@@ -1406,34 +1035,12 @@
             pickup_name: state.pickup.name,
             dest_name: state.dest.name,
             vehicle: PRICING[state.vehicle].label,
-            fare: getFinalFare(),
+            fare: state.fares[state.vehicle],
             payment_method: state.paymentMethod,
             status: "pending"
           }).then(() => {});
         }
-
-        state.history.unshift({
-          id: bookingId,
-          pickup: state.pickup.name,
-          dest: state.dest.name,
-          vehicle: PRICING[state.vehicle].label,
-          total: total,
-          time: timestamp
-        });
-
         document.getElementById("confirm-booking-id").textContent = bookingId;
-        document.getElementById("tg-id").textContent = bookingId;
-        document.getElementById("tg-pickup").textContent = state.pickup.name;
-        document.getElementById("tg-dest").textContent = state.dest.name;
-        document.getElementById("tg-vehicle").textContent = PRICING[state.vehicle].label;
-        document.getElementById("tg-total").textContent = total;
-        document.getElementById("tg-time").textContent = timestamp;
-        document.getElementById("confirm-pay-method").textContent = state.paymentMethod.toUpperCase() + " • " + (sentLive ? "Telegram Sent ✅" : "Dispatch Failed");
-        document.getElementById("tg-delivery-badge").textContent = sentLive ? "SENT LIVE" : "FAILED";
-
-        if (overlay) overlay.classList.add("hidden");
-        state.isSubmitting = false;
-        updatePayButtonLock();
         showScreen("screen-confirm");
         startDriverTracking();
       });
@@ -1444,40 +1051,29 @@
         hideScreen("screen-checkout");
       });
 
-      document.getElementById("logout-btn").addEventListener("click", doLogout);
-      document.getElementById("profile-logout-btn").addEventListener("click", doLogout);
       document.getElementById("back-to-menu-btn").addEventListener("click", () => showScreen("screen-home"));
       document.getElementById("menu-book-now-btn").addEventListener("click", openMapBooking);
       document.querySelectorAll(".menu-nav-btn, .bottom-nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const target = btn.dataset.goto;
-          if (target === "map") openMapBooking();
-          else if (target === "history") { renderHistory(); showScreen("screen-history"); }
-          else if (target === "places") { renderSavedPlaces(); showScreen("screen-places"); }
-          else if (target === "profile") showScreen("screen-profile");
-          else if (target === "home") showScreen("screen-home");
+          const t = btn.dataset.goto;
+          if (t === "map") openMapBooking();
+          else if (t === "history") showScreen("screen-history");
+          else if (t === "places") showScreen("screen-places");
+          else if (t === "profile") showScreen("screen-profile");
+          else showScreen("screen-home");
         });
       });
-      document.querySelectorAll(".sub-back-btn").forEach((btn) => {
-        btn.addEventListener("click", () => { ["screen-history", "screen-places", "screen-profile"].forEach(hideScreen); showScreen("screen-home"); });
-      });
-      document.querySelectorAll(".quick-dest").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
-          if (found) { state.dest = { name: found.name, lat: found.lat, lng: found.lng }; syncInputs(); recalculateAndRender(); }
-        });
-      });
-      document.getElementById("swap-route-btn")?.addEventListener("click", () => {
-        const tmp = state.pickup; state.pickup = state.dest; state.dest = tmp;
-        syncInputs(); recalculateAndRender();
-      });
+      document.querySelectorAll(".sub-back-btn").forEach((btn) => btn.addEventListener("click", () => { ["screen-history", "screen-places", "screen-profile"].forEach(hideScreen); showScreen("screen-home"); }));
+      document.querySelectorAll(".quick-dest").forEach((btn) => btn.addEventListener("click", () => {
+        const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
+        if (found) { state.dest = { name: found.name, lat: found.lat, lng: found.lng }; syncInputs(); recalculateAndRender(); }
+      }));
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       if (window.lucide) lucide.createIcons();
       applyLang(currentLang);
       syncInputs();
-      renderSavedPlaces();
       initMap();
       bindEvents();
       loadCloudDrivers();
