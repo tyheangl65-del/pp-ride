@@ -2593,9 +2593,8 @@
         renderHistory();
 
 
-        if (sb && state.user && state.user.id) {
+                if (sb && state.user && state.user.id) {
           sb.from("bookings").insert({
-            id: bookingId,
             customer_id: state.user.id,
             pickup_name: state.pickup.name,
             pickup_lat: state.pickup.lat,
@@ -2607,10 +2606,12 @@
             fare: finalFare,
             customer_phone: phone,
             status: "pending"
-          }).select().maybeSingle().then(({ data: bk }) => {
+          }).select().maybeSingle().then(({ data: bk, error }) => {
+            if (error) console.error("BOOKING INSERT ERROR:", error);
             if (bk && bk.id) watchBookingAndDriver(bk.id);
-          }).catch(() => {});
+          }).catch((err) => console.error("BOOKING CATCH:", err));
         }
+
 
         if (sb && state.user && state.user.id) {
           sb.from("rides").insert({
