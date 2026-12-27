@@ -68,26 +68,6 @@
     <!-- Floating In-App Toast -->
     <div id="app-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-[900] bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-white/10 whitespace-nowrap pointer-events-none"></div>
 
-    <!-- LIVE DRIVER INCOMING RIDE NOTIFICATION BANNER -->
-    <div id="driver-notify-banner" class="hidden absolute top-14 left-3 right-3 z-[850] bg-slate-900 text-white rounded-2xl p-3.5 shadow-2xl border-2 border-emerald-400 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">New Ride Request!</span>
-        </div>
-        <span id="dn-fare" class="text-sm font-extrabold text-white bg-emerald-600 px-2 py-0.5 rounded-lg">$0.00</span>
-      </div>
-      <div class="text-xs space-y-1 bg-white/10 rounded-xl p-2.5">
-        <p><span class="text-slate-400">Pickup:</span> <strong id="dn-pickup">--</strong></p>
-        <p><span class="text-slate-400">Dropoff:</span> <strong id="dn-dest">--</strong></p>
-        <p><span class="text-slate-400">Vehicle:</span> <strong id="dn-vehicle">--</strong> • <span id="dn-id" class="font-mono text-emerald-300">TX-000000</span></p>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="dn-decline-btn" type="button" class="py-2 rounded-xl bg-white/10 hover:bg-red-500/80 text-white text-xs font-bold transition">Decline</button>
-        <button id="dn-accept-btn" type="button" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold transition">Accept &amp; Navigate</button>
-      </div>
-    </div>
-
     <!-- Top Floating Header -->
     <header class="absolute top-0 left-0 right-0 z-[500] px-4 pt-3 pb-2 flex items-center justify-between pointer-events-none">
       <div class="pointer-events-auto flex items-center gap-2 bg-slate-900/90 backdrop-blur-md text-white px-3.5 py-2 rounded-full shadow-lg border border-white/10">
@@ -104,6 +84,11 @@
         <button id="lang-btn" type="button" onclick="cycleLang()" class="bg-white/95 hover:bg-white text-slate-800 px-2.5 py-2 rounded-full shadow-lg border border-slate-200 text-[11px] font-extrabold transition active:scale-95">
           EN
         </button>
+        <button id="open-dev-btn" style="display:none;" class="flex items-center gap-1.5 bg-white/95 hover:bg-white text-slate-800 px-3 py-2 rounded-full shadow-lg border border-slate-200 text-xs font-semibold transition active:scale-95">
+          <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span class="hidden sm:inline">API &amp; Setup</span>
+          <span class="sm:hidden">API</span>
+        </button>
         <button id="logout-btn" title="Logout" class="hidden p-2 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 shadow-lg border border-slate-200 transition active:scale-95">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
         </button>
@@ -113,6 +98,7 @@
     <!-- SCREEN 0: AUTH SCREEN -->
     <section id="screen-auth" class="sheet-transition absolute inset-0 z-[650] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-6 text-white overflow-y-auto">
       <div class="pt-4 text-center space-y-3">
+        <!-- Language Picker on Login/Register -->
         <div class="inline-flex items-center gap-1 bg-white/10 backdrop-blur-md border border-white/15 p-1 rounded-full">
           <button type="button" onclick="applyLang('en')" data-lang-pill="en" class="lang-pill px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition">EN</button>
           <button type="button" onclick="applyLang('km')" data-lang-pill="km" class="lang-pill px-3 py-1 rounded-full text-[11px] font-bold text-slate-200 hover:text-white transition">ខ្មែរ</button>
@@ -128,12 +114,14 @@
         <p class="text-sm text-slate-400 max-w-xs mx-auto">Fast, reliable Normal Car, SUV, EV &amp; VIP rides across Phnom Penh with instant payment &amp; Telegram dispatch.</p>
       </div>
 
+      <!-- Auth Card -->
       <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/60 my-6 space-y-4">
         <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
           <button id="tab-login" type="button" data-i18n="loginTab" class="auth-tab py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">Login</button>
           <button id="tab-register" type="button" data-i18n="registerTab" class="auth-tab py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition">Register</button>
         </div>
 
+        <!-- Login / Register Form -->
         <form id="auth-form" class="space-y-3" novalidate>
           <div id="auth-name-wrap" class="hidden">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Full Name</label>
@@ -152,11 +140,29 @@
           </div>
 
           <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Password</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Password</label>
+              <button id="forgot-pw-link" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Forgot password?</button>
+            </div>
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>
               <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
             </div>
+          </div>
+
+          <!-- Gmail OTP (Register only) -->
+          <div id="auth-otp-wrap" class="hidden space-y-1.5">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Verification Code (6 digits)</label>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
+                <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <input id="auth-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-transparent text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none" />
+              </div>
+              <button id="send-otp-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                Send Code
+              </button>
+            </div>
+            <p id="otp-hint" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
           </div>
 
           <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
@@ -167,6 +173,43 @@
           </button>
         </form>
 
+        <!-- Forgot Password Reset Form -->
+        <form id="forgot-form" class="hidden space-y-3" novalidate>
+          <div class="text-center">
+            <h3 class="text-sm font-extrabold text-slate-900">Reset Password</h3>
+            <p class="text-[11px] text-slate-500">Get a 6-digit reset code in your Gmail inbox</p>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Registered Gmail</label>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
+                <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <input id="forgot-identifier" type="email" placeholder="you@gmail.com" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+              </div>
+              <button id="forgot-send-code-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                Send Code
+              </button>
+            </div>
+            <p id="forgot-code-hint" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Reset Code</label>
+            <input id="forgot-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">New Password</label>
+            <input id="forgot-new-password" type="password" placeholder="At least 6 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p id="forgot-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition active:scale-[0.99]">
+            Update Password &amp; Login
+          </button>
+          <button id="forgot-back-btn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Back to Login
+          </button>
+        </form>
+
+        <div class="relative flex items-center py-1"></div>
         <button id="guest-btn" type="button" data-i18n="continueGuest" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition active:scale-[0.99]">
           Continue as Guest
         </button>
@@ -184,7 +227,9 @@
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <div class="relative">
-              <div id="menu-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/25">G</div>
+              <div id="menu-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/25">
+                G
+              </div>
               <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
             </div>
             <div>
@@ -197,8 +242,12 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="open-driver-mode-btn" type="button" class="px-2.5 py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition active:scale-95">Driver Mode</button>
-            <button id="home-lang-btn" type="button" onclick="cycleLang()" class="px-2.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-emerald-300 text-xs font-extrabold transition active:scale-95">EN</button>
+            <button id="home-lang-btn" type="button" onclick="cycleLang()" class="px-2.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-emerald-300 text-xs font-extrabold transition active:scale-95">
+              EN
+            </button>
+            <button id="menu-open-settings-top" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95">
+              <i data-lucide="settings" class="w-5 h-5"></i>
+            </button>
           </div>
         </div>
 
@@ -212,7 +261,9 @@
               <p class="text-[10px] text-slate-400" data-i18n="tapLiveMap">Tap to open live map &amp; route</p>
             </div>
           </div>
-          <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full group-hover:bg-emerald-500 group-hover:text-slate-950 transition">GO</span>
+          <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full group-hover:bg-emerald-500 group-hover:text-slate-950 transition">
+            GO
+          </span>
         </button>
 
         <div class="relative overflow-hidden bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-slate-900/60 border border-emerald-400/25 rounded-2xl p-3.5 flex items-center justify-between backdrop-blur-md">
@@ -220,7 +271,7 @@
             <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold" data-i18n="walletLabel">Eavhy-Taxi Group Wallet</p>
             <div class="flex items-baseline gap-2">
               <p class="text-2xl font-extrabold text-white">$0.00</p>
-              <span class="text-[10px] text-emerald-200/80 bg-emerald-500/20 px-1.5 py-0.5 rounded-md font-semibold">Live GPS</span>
+              <span class="text-[10px] text-emerald-200/80 bg-emerald-500/20 px-1.5 py-0.5 rounded-md font-semibold">Cloud Ready</span>
             </div>
           </div>
           <div class="text-right">
@@ -234,42 +285,85 @@
       </div>
 
       <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4">
-        <div class="grid grid-cols-2 gap-2.5">
-          <button data-goto="map" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-emerald-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/20 flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
-            <div><p class="text-xs font-bold text-white" data-i18n="bookTaxi">Book Taxi</p><p class="text-[10px] text-slate-400">Live OSRM map</p></div>
-          </button>
+        <div>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Command Center</p>
+            <span class="text-[10px] text-emerald-400 font-semibold">Instant Access</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button data-goto="map" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-emerald-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/20 flex items-center justify-center shrink-0">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white" data-i18n="bookTaxi">Book Taxi</p>
+                <p class="text-[10px] text-slate-400">Live OSRM map</p>
+              </div>
+            </button>
 
-          <button data-goto="history" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-sky-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/20 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-5 h-5"></i></div>
-            <div><p class="text-xs font-bold text-white" data-i18n="rideHistory">Ride History</p><p class="text-[10px] text-slate-400">Past receipts</p></div>
-          </button>
+            <button data-goto="history" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-sky-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/20 flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white" data-i18n="rideHistory">Ride History</p>
+                <p class="text-[10px] text-slate-400">Past receipts</p>
+              </div>
+            </button>
 
-          <button data-goto="places" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-amber-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/20 flex items-center justify-center shrink-0"><i data-lucide="bookmark" class="w-5 h-5"></i></div>
-            <div><p class="text-xs font-bold text-white" data-i18n="savedPlaces">Saved Places</p><p class="text-[10px] text-slate-400">Home &amp; work</p></div>
-          </button>
+            <button data-goto="places" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-amber-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/20 flex items-center justify-center shrink-0">
+                <i data-lucide="bookmark" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white" data-i18n="savedPlaces">Saved Places</p>
+                <p class="text-[10px] text-slate-400">Home &amp; work</p>
+              </div>
+            </button>
 
-          <button data-goto="profile" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-purple-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-400/20 flex items-center justify-center shrink-0"><i data-lucide="user-cog" class="w-5 h-5"></i></div>
-            <div><p class="text-xs font-bold text-white" data-i18n="profile">Profile</p><p class="text-[10px] text-slate-400">Account &amp; Settings</p></div>
-          </button>
+            <button data-goto="profile" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-purple-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-400/20 flex items-center justify-center shrink-0">
+                <i data-lucide="user-cog" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white" data-i18n="profile">Profile</p>
+                <p class="text-[10px] text-slate-400">Account &amp; Settings</p>
+              </div>
+            </button>
+          </div>
         </div>
       </div>
 
       <nav class="relative bg-slate-950/90 backdrop-blur-xl border-t border-white/10 px-3 py-2 flex items-center justify-around shrink-0">
-        <button data-goto="home" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-xl"><i data-lucide="home" class="w-4 h-4"></i><span class="text-[10px] font-bold" data-i18n="navHome">Home</span></button>
-        <button data-goto="map" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition"><i data-lucide="map" class="w-4 h-4"></i><span class="text-[10px] font-semibold" data-i18n="navMap">Map</span></button>
-        <button data-goto="history" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition"><i data-lucide="history" class="w-4 h-4"></i><span class="text-[10px] font-semibold" data-i18n="navHistory">History</span></button>
-        <button data-goto="profile" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition"><i data-lucide="user" class="w-4 h-4"></i><span class="text-[10px] font-semibold" data-i18n="navProfile">Profile</span></button>
+        <button data-goto="home" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-xl">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span class="text-[10px] font-bold" data-i18n="navHome">Home</span>
+        </button>
+        <button data-goto="map" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold" data-i18n="navMap">Map</span>
+        </button>
+        <button data-goto="history" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold" data-i18n="navHistory">History</span>
+        </button>
+        <button data-goto="profile" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white px-3.5 py-1.5 rounded-xl transition">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold" data-i18n="navProfile">Profile</span>
+        </button>
       </nav>
     </section>
 
     <!-- SCREEN: RIDE HISTORY -->
     <section id="screen-history" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-        <div><h2 class="font-bold text-base text-slate-900 leading-tight">Ride History</h2><p class="text-[11px] text-slate-500">Your recent Phnom Penh bookings</p></div>
+        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-slate-900 leading-tight">Ride History</h2>
+          <p class="text-[11px] text-slate-500">Your recent Phnom Penh bookings</p>
+        </div>
       </div>
       <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </section>
@@ -277,28 +371,91 @@
     <!-- SCREEN: SAVED PLACES -->
     <section id="screen-places" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-        <div><h2 class="font-bold text-base text-slate-900 leading-tight" data-i18n="savedPlaces">Saved Places</h2><p class="text-[11px] text-slate-500">Tap any place to set as destination</p></div>
+        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-slate-900 leading-tight" data-i18n="savedPlaces">Saved Places</h2>
+          <p class="text-[11px] text-slate-500">Tap any place to set as destination</p>
+        </div>
       </div>
-      <div id="saved-places-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Add Custom Place Form -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Add Custom Place</p>
+          <input id="new-place-label" type="text" placeholder="Label (e.g. Gym, Mom's House)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+          <input id="new-place-name" type="text" placeholder="Landmark or address in Phnom Penh" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+          <button id="add-place-btn" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-[0.99]">
+            + Save Place
+          </button>
+        </div>
+        <div id="saved-places-list" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- SCREEN: PROFILE & SETTINGS -->
     <section id="screen-profile" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-        <div><h2 class="font-bold text-base text-slate-900 leading-tight">Profile &amp; Settings</h2><p class="text-[11px] text-slate-500">Manage account &amp; app preferences</p></div>
+        <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-slate-900 leading-tight">Profile &amp; Settings</h2>
+          <p class="text-[11px] text-slate-500">Manage account &amp; app preferences</p>
+        </div>
       </div>
+
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center gap-3">
-            <div id="profile-avatar" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg">G</div>
-            <div><p id="profile-display-name" class="font-bold text-sm text-slate-900">Guest</p><p id="profile-display-id" class="text-xs text-slate-500">guest</p></div>
+            <div id="profile-avatar" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg">
+              G
+            </div>
+            <div>
+              <p id="profile-display-name" class="font-bold text-sm text-slate-900">Guest</p>
+              <p id="profile-display-id" class="text-xs text-slate-500">guest</p>
+            </div>
           </div>
-          <input id="setting-name-input" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
-          <button id="save-profile-btn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Save Profile</button>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Display Name</label>
+              <input id="setting-name-input" type="text" class="mt-0.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <button id="save-profile-btn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              Save Profile
+            </button>
+          </div>
         </div>
-        <button id="profile-logout-btn" class="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1.5 transition"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Preferences</p>
+
+          <label class="flex items-center justify-between cursor-pointer">
+            <div>
+              <p class="text-xs font-semibold text-slate-800">Telegram Dispatch Alerts</p>
+              <p class="text-[10px] text-slate-500">Notify driver group when paid</p>
+            </div>
+            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+          </label>
+
+          <label class="flex items-center justify-between cursor-pointer pt-2 border-t border-slate-100">
+            <div>
+              <p class="text-xs font-semibold text-slate-800">Auto-Detect GPS Pickup</p>
+              <p class="text-[10px] text-slate-500">Center map on current location</p>
+            </div>
+            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+          </label>
+
+          <button id="profile-open-api-btn" class="w-full mt-2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Telegram Bot &amp; .env Setup</span>
+          </button>
+        </div>
+
+        <button id="profile-logout-btn" class="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Logout</span>
+        </button>
       </div>
     </section>
 
@@ -311,7 +468,9 @@
     <div id="map-hint" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-[500] bg-slate-900/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 whitespace-nowrap">
       <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
       <span id="map-hint-text">Tap map to set location</span>
-      <button id="cancel-map-pick" class="ml-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      <button id="cancel-map-pick" class="ml-1 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
     </div>
 
     <!-- SCREEN 1: BOOKING BOTTOM SHEET -->
@@ -321,39 +480,60 @@
       <div class="overflow-y-auto pr-0.5 space-y-3">
         <div class="relative bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
           <div class="absolute left-[22px] top-[30px] bottom-[30px] w-0.5 bg-slate-300"></div>
+
           <div class="relative flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100 shrink-0 ml-1"></div>
             <input id="pickup-input" type="text" placeholder="Pickup location" autocomplete="off" class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate" />
-            <button id="gps-btn" title="Use Current GPS" class="p-1.5 rounded-lg bg-white border border-slate-200 text-emerald-600 hover:bg-emerald-50 transition shrink-0"><i data-lucide="locate-fixed" class="w-4 h-4"></i></button>
-            <button id="map-pick-pickup-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shrink-0"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
+            <button id="gps-btn" title="Use Current GPS" class="p-1.5 rounded-lg bg-white border border-slate-200 text-emerald-600 hover:bg-emerald-50 transition active:scale-95 shrink-0">
+              <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+            </button>
+            <button id="map-pick-pickup-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition active:scale-95 shrink-0">
+              <i data-lucide="crosshair" class="w-4 h-4"></i>
+            </button>
           </div>
+
           <div class="border-t border-slate-200/80 ml-7"></div>
+
           <div class="relative flex items-center gap-2.5">
             <div class="w-3 h-3 rounded-sm bg-slate-900 ring-4 ring-slate-200 shrink-0 ml-1"></div>
             <input id="dest-input" type="text" placeholder="Where to? (Search Phnom Penh)" autocomplete="off" class="flex-1 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none py-1 pr-2 truncate" />
-            <button id="swap-route-btn" type="button" title="Swap" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-emerald-50 transition shrink-0"><i data-lucide="arrow-up-down" class="w-4 h-4"></i></button>
-            <button id="map-pick-dest-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shrink-0"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
+            <button id="swap-route-btn" type="button" title="Swap Pickup & Destination" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 transition active:scale-95 shrink-0">
+              <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
+            </button>
+            <button id="map-pick-dest-btn" title="Pick on Map" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition active:scale-95 shrink-0">
+              <i data-lucide="crosshair" class="w-4 h-4"></i>
+            </button>
           </div>
+
+          <div id="autocomplete-list" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-[600] max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
         </div>
 
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Popular:</span>
-          <button data-landmark="KPS (Sihanoukville)" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">KPS</button>
-          <button data-landmark="Techo International Airport" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Techo Airport</button>
-          <button data-landmark="Phnom Penh" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Phnom Penh</button>
-          <button data-landmark="Santepheap 2 Market" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Santepheap 2</button>
-          <button data-landmark="Prey Speu Pagoda" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Prey Speu</button>
+          <button data-landmark="KPS (Sihanoukville)" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">KPS</button>
+          <button data-landmark="Techo International Airport" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Techo Airport</button>
+          <button data-landmark="Phnom Penh" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Phnom Penh</button>
+          <button data-landmark="Bavet" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Bavet</button>
+          <button data-landmark="Poipet" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Poipet</button>
+          <button data-landmark="Santepheap 2 Market" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Santepheap 2</button>
+          <button data-landmark="Prey Speu Pagoda" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Prey Speu</button>
+          <button data-landmark="Sangkat Chaom Chau" class="quick-dest text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 px-2.5 py-1 rounded-full shrink-0 transition">Chaom Chau</button>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Choose Ride</span>
-            <span id="trip-metrics" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">-- km • -- min</span>
+            <span id="trip-metrics" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              -- km • -- min
+            </span>
           </div>
 
+          <!-- Single clickable Choose Ride button -->
           <button id="open-nearby-cars-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-emerald-500 bg-emerald-50/70 hover:bg-emerald-50 text-emerald-800 transition active:scale-[0.98] flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center text-emerald-600 shrink-0"><i data-lucide="car" class="w-4 h-4"></i></div>
+              <div class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center text-emerald-600 shrink-0">
+                <i data-lucide="car" class="w-4 h-4"></i>
+              </div>
               <div class="min-w-0 text-left">
                 <div class="flex items-center gap-1.5">
                   <span id="selected-car-model" class="font-extrabold text-sm text-slate-900 truncate">Click to Choose Ride</span>
@@ -364,9 +544,28 @@
             </div>
             <div class="text-right shrink-0">
               <div id="selected-car-price" class="hidden text-sm font-extrabold text-slate-900">$0.00</div>
-              <div id="selected-car-action" class="text-xs font-extrabold text-emerald-700 flex items-center justify-end gap-0.5">Choose <i data-lucide="chevron-right" class="w-4 h-4"></i></div>
+              <div id="selected-car-action" class="text-xs font-extrabold text-emerald-700 flex items-center justify-end gap-0.5">
+                Choose <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </div>
             </div>
           </button>
+        </div>
+
+        <div id="schedule-inputs-wrap" class="hidden grid grid-cols-2 gap-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2">
+          <div>
+            <label class="text-[9.5px] font-bold text-emerald-800 uppercase block mb-0.5" data-i18n="dateLabel">Pickup Date</label>
+            <input id="schedule-date" type="date" class="w-full bg-white border border-emerald-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[9.5px] font-bold text-emerald-800 uppercase block mb-0.5" data-i18n="timeLabel">Pickup Time</label>
+            <input id="schedule-time" type="time" class="w-full bg-white border border-emerald-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Airport Flight Number (auto-shown when airport selected) -->
+        <div id="flight-number-wrap" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-2">
+          <label class="text-[9.5px] font-bold text-sky-800 uppercase block mb-0.5">Flight Number (Optional)</label>
+          <input id="flight-number-input" type="text" placeholder="e.g. K6 102, SQ 158" class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-sky-500" />
         </div>
       </div>
 
@@ -377,32 +576,16 @@
       </button>
     </section>
 
-    <!-- DRIVER MODE BOTTOM SHEET (Shows incoming rides & pickup route) -->
-    <section id="screen-driver" class="sheet-transition translate-y-full opacity-0 pointer-events-none relative z-[450] bg-slate-950 text-white rounded-t-3xl shadow-[0_-10px_30px_rgba(0,0,0,0.3)] px-4 pt-3 pb-4 flex-1 min-h-0 max-h-[42%] overflow-hidden flex flex-col">
-      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-2.5 shrink-0"></div>
-      <div class="flex items-center justify-between mb-2.5 shrink-0">
-        <div>
-          <h3 class="font-extrabold text-sm flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-            <span>Driver Dispatch</span>
-          </h3>
-          <p id="driver-status-subtitle" class="text-[11px] text-slate-400">Listening for booked rides...</p>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="driver-refresh-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold">Refresh</button>
-          <button id="exit-driver-mode-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-300">Passenger</button>
-        </div>
-      </div>
-      <div id="driver-rides-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
-        <p class="text-xs text-slate-400 text-center py-6">No pending ride requests yet.</p>
-      </div>
-    </section>
-
     <!-- SCREEN 2: CHECKOUT / PAYMENT OVERLAY -->
     <section id="screen-checkout" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[550] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
-        <button id="back-to-booking-btn" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-        <div><h2 class="font-bold text-base text-slate-900 leading-tight">Payment &amp; Summary</h2><p class="text-[11px] text-slate-500">Confirm payment to notify driver via Telegram</p></div>
+        <button id="back-to-booking-btn" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-slate-900 leading-tight">Payment &amp; Summary</h2>
+          <p class="text-[11px] text-slate-500">Confirm payment to notify driver via Telegram</p>
+        </div>
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
@@ -411,36 +594,155 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Trip Summary</span>
             <span id="checkout-vehicle-badge" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">Normal Car</span>
           </div>
-          <div class="text-xs space-y-1">
-            <p><span class="text-slate-400 font-semibold">Pickup:</span> <span id="checkout-pickup" class="font-semibold text-slate-800">--</span></p>
-            <p><span class="text-slate-400 font-semibold">Dropoff:</span> <span id="checkout-dest" class="font-semibold text-slate-800">--</span></p>
+
+          <div class="relative pl-6 space-y-3">
+            <div class="absolute left-[7px] top-2 bottom-2 w-0.5 bg-slate-200"></div>
+            <div class="relative">
+              <div class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100 absolute -left-[22px] top-1"></div>
+              <p class="text-[10px] font-semibold text-slate-400 uppercase">Pickup</p>
+              <p id="checkout-pickup" class="text-sm font-semibold text-slate-800">--</p>
+            </div>
+            <div class="relative">
+              <div class="w-3 h-3 rounded-sm bg-slate-900 ring-4 ring-slate-200 absolute -left-[22px] top-1"></div>
+              <p class="text-[10px] font-semibold text-slate-400 uppercase">Destination</p>
+              <p id="checkout-dest" class="text-sm font-semibold text-slate-800">--</p>
+            </div>
           </div>
+
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
-            <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Distance</p><p id="checkout-distance" class="text-sm font-bold">--</p></div>
-            <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Time</p><p id="checkout-time" class="text-sm font-bold">--</p></div>
-            <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Total</p><p id="checkout-total" class="text-sm font-extrabold text-emerald-700">--</p><p id="checkout-total-khr" class="text-[9.5px] font-bold text-emerald-600">0 ៛</p></div>
+            <div class="bg-slate-50 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400 font-medium">Distance</p>
+              <p id="checkout-distance" class="text-sm font-bold text-slate-800">--</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400 font-medium">Est. Time</p>
+              <p id="checkout-time" class="text-sm font-bold text-slate-800">--</p>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-2">
+              <p class="text-[10px] text-emerald-700 font-medium">Total Fare</p>
+              <p id="checkout-total" class="text-sm font-extrabold text-emerald-700">--</p>
+              <p id="checkout-total-khr" class="text-[9.5px] font-bold text-emerald-600">0 ៛</p>
+            </div>
+          </div>
+
+          <!-- Fare Breakdown Receipt -->
+          <div id="fare-breakdown-box" class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] space-y-1 text-slate-600">
+            <div class="flex justify-between"><span>Base Fare</span><span id="fb-base" class="font-semibold text-slate-800">$0.00</span></div>
+            <div class="flex justify-between"><span>Distance Fare</span><span id="fb-dist" class="font-semibold text-slate-800">$0.00</span></div>
+            <div id="fb-round-row" class="hidden flex justify-between text-emerald-700"><span>Round-Trip (-10%)</span><span id="fb-round" class="font-bold">-$0.00</span></div>
+            <div id="fb-promo-row" class="hidden flex justify-between text-emerald-700"><span>Promo Discount</span><span id="fb-promo" class="font-bold">-$0.00</span></div>
           </div>
         </div>
 
+        <!-- Passenger Phone, Promo Code & Note -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-          <input id="passenger-phone-input" type="tel" placeholder="Phone / Telegram Number (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-500" />
-          <input id="passenger-note-input" type="text" placeholder="Driver note (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-500" />
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Phone / Telegram Number</label>
+            <input id="passenger-phone-input" type="tel" placeholder="e.g. 012 345 678" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Promo Code (FIRST10 / VIP5)</label>
+            <div class="flex gap-2">
+              <input id="promo-code-input" type="text" placeholder="Enter promo code" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold uppercase text-slate-800 focus:outline-none focus:border-emerald-500" />
+              <button id="apply-promo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">Apply</button>
+            </div>
+            <p id="promo-feedback" class="hidden text-[10.5px] font-semibold mt-1"></p>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Luggage / Driver Note (Optional)</label>
+            <input id="passenger-note-input" type="text" placeholder="e.g. 2 suitcases, wait at Gate 2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Payment Method</span>
+
           <div class="grid grid-cols-3 gap-2">
-            <button data-pay="cash" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold">Cash</button>
-            <button data-pay="khqr" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold">KHQR</button>
-            <button data-pay="card" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold">Card</button>
+            <button data-pay="cash" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="banknote" class="w-4 h-4"></i>
+              <span>Cash</span>
+            </button>
+            <button data-pay="khqr" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+              <span>KHQR</span>
+            </button>
+            <button data-pay="card" class="pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex flex-col items-center gap-1 transition">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+              <span>Card</span>
+            </button>
           </div>
-          <div id="pay-panel-cash" class="pay-panel bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-600">Pay cash to driver on pickup.</div>
-          <div id="pay-panel-khqr" class="pay-panel hidden bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-600">ABA KHQR • Ref: <span id="khqr-ref" class="font-mono font-bold">REF-0000</span> • <span id="khqr-amount" class="font-bold text-red-600">$0.00</span></div>
-          <div id="pay-panel-card" class="pay-panel hidden bg-slate-50 rounded-xl p-3 text-center text-xs text-slate-600">Card ending in 4242</div>
+
+          <div id="pay-panel-cash" class="pay-panel bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center space-y-1">
+            <p class="text-xs font-semibold text-slate-700">Pay Cash to Driver</p>
+            <p class="text-[11px] text-slate-500">Sends your booking &amp; exact GPS location to admin Telegram with Paid / Deny buttons.</p>
+          </div>
+
+          <div id="pay-panel-khqr" class="pay-panel hidden bg-white rounded-xl border-2 border-red-600 overflow-hidden shadow-sm">
+            <div class="bg-red-600 text-white px-3 py-1.5 flex items-center justify-between">
+              <span class="text-xs font-extrabold tracking-widest">ABA • KHQR</span>
+              <span id="khqr-ref" class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded">REF-0000</span>
+            </div>
+            <div class="p-3.5 flex flex-col items-center gap-2.5">
+              <div class="text-center">
+                <div class="text-xs font-bold text-slate-900">TYHEANG LIM</div>
+                <div class="text-[10.5px] font-mono text-slate-500">USD: 010 491 581 &nbsp;•&nbsp; KHR: 010 491 582</div>
+                <div id="khqr-amount" class="text-lg font-extrabold text-red-600 mt-0.5">$0.00</div>
+                <div id="khqr-amount-khr" class="text-[11px] font-bold text-slate-500">≈ 0 ៛</div>
+              </div>
+              <div class="relative w-36 h-36 p-2 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-inner">
+                <img id="khqr-img" src="aba-khqr.jpg" onerror="this.style.display='none'" alt="ABA KHQR Payment Code" class="w-full h-full object-contain rounded" />
+                <div id="khqr-paid-overlay" class="hidden absolute inset-0 bg-amber-500/90 rounded-xl flex flex-col items-center justify-center text-white">
+                  <i data-lucide="clock" class="w-9 h-9 mb-1"></i>
+                  <span class="text-[11px] font-extrabold">PENDING</span>
+                </div>
+              </div>
+
+              <div class="w-full space-y-2 pt-1">
+                <label class="block w-full cursor-pointer">
+                  <input id="receipt-file-input" type="file" accept="image/*" class="hidden" />
+                  <div class="w-full border-2 border-dashed border-slate-300 hover:border-red-500 bg-slate-50 rounded-xl p-2.5 text-center transition">
+                    <div id="receipt-upload-prompt" class="flex flex-col items-center gap-1">
+                      <i data-lucide="upload-cloud" class="w-5 h-5 text-red-600"></i>
+                      <span class="text-[11px] font-bold text-slate-700">Upload Payment Receipt Screenshot</span>
+                      <span class="text-[9.5px] text-slate-400">Required • Sent to admin Telegram to verify</span>
+                    </div>
+                    <img id="receipt-preview-img" src="" alt="Receipt Preview" class="hidden max-h-28 mx-auto rounded-lg border border-slate-200 object-contain" />
+                  </div>
+                </label>
+              </div>
+
+              <div id="khqr-status-row" class="flex items-center gap-2 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                <span id="khqr-status-text">Upload receipt screenshot to continue</span>
+              </div>
+              <p class="text-[10px] text-slate-500 text-center">Transfer to <strong class="text-slate-800">TYHEANG LIM (010 491 581)</strong>, screenshot receipt, then tap Done below.</p>
+              <button id="khqr-simulate-btn" type="button" disabled class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition active:scale-[0.98] opacity-50 cursor-not-allowed">
+                Done — Send Receipt (Pending)
+              </button>
+            </div>
+          </div>
+
+          <div id="pay-panel-card" class="pay-panel hidden space-y-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Card Number (Stripe Hook)</label>
+              <input type="text" value="4242 •••• •••• 4242" readonly class="mt-0.5 w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500 uppercase">Expiry</label>
+                <input type="text" value="12 / 28" readonly class="mt-0.5 w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500 uppercase">CVC</label>
+                <input type="text" value="842" readonly class="mt-0.5 w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="bg-white border-t border-slate-200 p-4 shrink-0">
-        <button id="pay-now-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99]">
+        <button id="pay-now-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition active:scale-[0.99]">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>Pay <span id="pay-btn-amount">$0.00</span> &amp; Book Taxi</span>
         </button>
@@ -450,26 +752,67 @@
     <!-- PROCESSING OVERLAY -->
     <div id="processing-overlay" class="hidden absolute inset-0 z-[700] bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center">
       <div class="w-14 h-14 border-4 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin mb-4"></div>
-      <h3 class="font-bold text-lg">Processing Booking...</h3>
-      <p id="processing-status" class="text-xs text-slate-300 mt-1">Dispatching driver</p>
+      <h3 class="font-bold text-lg">Processing Payment...</h3>
+      <p id="processing-status" class="text-xs text-slate-300 mt-1">Verifying payment confirmation</p>
     </div>
 
-    <!-- SCREEN 3: CONFIRMATION & LIVE TRACKING -->
+    <!-- SCREEN 3: CONFIRMATION & TELEGRAM ALERT PREVIEW -->
     <section id="screen-confirm" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[600] bg-slate-50 flex flex-col">
       <div class="flex-1 overflow-y-auto p-5 space-y-4">
         <div class="text-center pt-4">
-          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner"><i data-lucide="check-circle-2" class="w-9 h-9"></i></div>
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
           <span class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-            <span id="confirm-live-status">Driver heading to you</span>
+            <span id="confirm-live-status">Driver notified via Telegram</span>
           </span>
           <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="bookingConfirmed">Booking Confirmed!</h2>
-          <p class="text-xs text-slate-500 mt-1">ID: <span id="confirm-booking-id" class="font-mono font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded">TX-000000</span></p>
+          <p class="text-xs text-slate-500 mt-1">Booking ID: <span id="confirm-booking-id" class="font-mono font-bold text-slate-800 bg-slate-200 px-2 py-0.5 rounded">TX-000000</span></p>
         </div>
 
-        <div id="driver-info-card" class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
+        <div class="rounded-2xl overflow-hidden shadow-md border border-sky-200 bg-[#e7eff7]">
+          <div class="bg-[#2AABEE] text-white px-3.5 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold leading-none">Eavhy-Taxi Group Dispatch Bot</p>
+                <p id="tg-delivery-subtitle" class="text-[10px] text-sky-100">POST /api/confirm-booking → 200 OK</p>
+              </div>
+            </div>
+            <span id="tg-delivery-badge" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">LIVE PREVIEW</span>
+          </div>
+          <div class="p-3.5">
+            <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm text-xs text-slate-800 leading-relaxed font-sans space-y-1">
+              <p class="font-bold text-sm text-slate-900">New Ride Paid ✅</p>
+              <p><span class="font-semibold">Booking ID:</span> <span id="tg-id" class="font-mono">TX-000000</span></p>
+              <p><span class="font-semibold">Pickup:</span> <span id="tg-pickup">--</span></p>
+              <p><span class="font-semibold">Destination:</span> <span id="tg-dest">--</span></p>
+              <p><span class="font-semibold">Vehicle:</span> <span id="tg-vehicle">--</span></p>
+              <p><span class="font-semibold">Total Paid:</span> <span id="tg-total" class="font-bold text-emerald-700">--</span></p>
+              <p><span class="font-semibold">Timestamp:</span> <span id="tg-time">--</span></p>
+              <div class="text-right text-[10px] text-slate-400 pt-1">Delivered to Admin Group ✓✓</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-slate-400 font-semibold uppercase">Payment Status</p>
+            <p id="confirm-pay-method" class="text-xs font-bold text-slate-800">Instant Pay • Completed</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-slate-400 font-semibold uppercase">Estimated Arrival</p>
+            <p id="confirm-eta" class="text-xs font-bold text-emerald-600">4–6 mins away</p>
+          </div>
+        </div>
+
+        <!-- Driver Info Card (populated when assigned) -->
+        <div id="driver-info-card" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm">🚗</div>
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm">D</div>
             <div>
               <p id="driver-name" class="text-xs font-bold text-slate-900">Driver Assigned</p>
               <p id="driver-vehicle" class="text-[10.5px] text-slate-500">Vehicle • Plate</p>
@@ -478,14 +821,45 @@
           <a id="driver-phone-link" href="tel:" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Call</a>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-          <div><p class="text-[10px] text-slate-400 font-semibold uppercase">Payment</p><p id="confirm-pay-method" class="text-xs font-bold text-slate-800">Completed</p></div>
-          <div class="text-right"><p class="text-[10px] text-slate-400 font-semibold uppercase">ETA</p><p id="confirm-eta" class="text-xs font-bold text-emerald-600">4–6 mins away</p></div>
+        <!-- Cancel Ride Button (Pending only) -->
+        <button id="cancel-ride-btn" type="button" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs transition active:scale-[0.98]">
+          Cancel Ride
+        </button>
+
+        <!-- Driver Rating Card (shown when Completed) -->
+        <div id="rating-card" class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm space-y-2 text-center">
+          <p class="text-xs font-bold text-slate-900">Rate Your Driver</p>
+          <div id="rating-stars" class="flex justify-center gap-1.5">
+            <button type="button" data-star="1" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
+            <button type="button" data-star="2" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
+            <button type="button" data-star="3" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
+            <button type="button" data-star="4" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
+            <button type="button" data-star="5" class="star-btn text-2xl text-slate-300 hover:text-amber-400 transition">★</button>
+          </div>
+          <input id="rating-comment" type="text" placeholder="Short comment (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-amber-400" />
+          <button id="submit-rating-btn" type="button" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Submit Rating</button>
         </div>
       </div>
 
       <div class="bg-white border-t border-slate-200 p-4 space-y-2 shrink-0">
-        <button id="book-another-btn" data-i18n="bookAnother" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.99]">Book Another Ride</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="share-trip-tg-btn" type="button" class="py-2.5 rounded-xl bg-[#2AABEE] hover:bg-[#229ed9] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span data-i18n="shareTrip">Share Trip</span>
+          </button>
+          <button id="copy-trip-btn" type="button" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span data-i18n="copyDetails">Copy Details</span>
+          </button>
+        </div>
+        <p id="share-toast" class="hidden text-center text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1"></p>
+        <button id="open-dev-confirm-btn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Telegram API Setup</span>
+        </button>
+        <button id="book-another-btn" data-i18n="bookAnother" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.99]">
+          Book Another Ride
+        </button>
       </div>
     </section>
 
@@ -493,8 +867,13 @@
     <div id="nearby-cars-modal" class="hidden absolute inset-0 z-[750] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
-          <button id="close-nearby-cars-btn" type="button" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-          <div><h3 class="font-extrabold text-base text-slate-900 leading-tight">Available Cars Nearby</h3><p class="text-[11px] text-slate-500">Live from Supabase drivers table</p></div>
+          <button id="close-nearby-cars-btn" type="button" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900 leading-tight">Available Cars Nearby</h3>
+            <p class="text-[11px] text-slate-500">Select a registered driver &amp; car receipt below</p>
+          </div>
         </div>
         <span id="nearby-cars-count" class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">4 Cars</span>
       </div>
@@ -503,6 +882,13 @@
   </div>
 
   <script>
+    const EMAILJS_PUBLIC_KEY = "ov4y5y6kVV3z3x7_2";
+    const EMAILJS_SERVICE_ID = "service_10wl2cl";
+    const EMAILJS_TEMPLATE_ID = "template_83ii8ws";
+    if (window.emailjs) {
+      try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch (e) {}
+    }
+
     const SUPABASE_URL = "https://wpzxnnuwmfjhetpumknv.supabase.co";
     const SUPABASE_KEY = "sb_publishable_nzmdSq7VFqhcXSGeQTEQ2g_P_v2rRnr";
     const sb = (window.supabase && typeof window.supabase.createClient === "function")
@@ -510,11 +896,26 @@
       : null;
 
     const LANDMARKS = [
-      { name: "KPS (Sihanoukville)", lat: 10.6093, lng: 103.5296 },
-      { name: "Techo International Airport", lat: 11.3247, lng: 104.8476 },
-      { name: "Phnom Penh", lat: 11.5564, lng: 104.9282 },
-      { name: "Prey Speu Pagoda", lat: 11.5036, lng: 104.8180 },
-      { name: "Santepheap 2 Market", lat: 11.5010776, lng: 104.8123529 }
+      { name: "KPS (Sihanoukville)", area: "Preah Sihanouk", lat: 10.6093, lng: 103.5296 },
+      { name: "Techo International Airport", area: "Kandal Stueng", lat: 11.3247, lng: 104.8476 },
+      { name: "Phnom Penh", area: "Capital City", lat: 11.5564, lng: 104.9282 },
+      { name: "Bavet", area: "Svay Rieng Border", lat: 11.0764, lng: 106.1767 },
+      { name: "Poipet", area: "Banteay Meanchey Border", lat: 13.6566, lng: 102.5646 },
+      { name: "Sangkat Chaom Chau", area: "Por Senchey", lat: 11.5228, lng: 104.8195 },
+      { name: "Prey Speu Pagoda", area: "Chaom Chau, Por Senchey", lat: 11.5036, lng: 104.8180 },
+      { name: "Santepheap 2 Market", area: "Chaom Chau, Por Senchey", lat: 11.5010776, lng: 104.8123529 },
+      { name: "Phnom Penh International Airport", area: "Por Senchey", lat: 11.5466, lng: 104.8441 },
+      { name: "Royal Palace", area: "Daun Penh", lat: 11.5639, lng: 104.9310 },
+      { name: "Central Market (Phsar Thmei)", area: "Daun Penh", lat: 11.5695, lng: 104.9211 },
+      { name: "AEON Mall 1", area: "Chamkarmon", lat: 11.5477, lng: 104.9336 },
+      { name: "AEON Mall Sen Sok", area: "Sen Sok", lat: 11.5998, lng: 104.8854 },
+      { name: "BKK1 (Boeung Keng Kang 1)", area: "Chamkarmon", lat: 11.5515, lng: 104.9255 },
+      { name: "Riverside / Sisowath Quay", area: "Daun Penh", lat: 11.5690, lng: 104.9315 },
+      { name: "Russian Market (Tuol Tom Poung)", area: "Chamkarmon", lat: 11.5409, lng: 104.9140 },
+      { name: "Olympic Stadium", area: "Prampi Makara", lat: 11.5586, lng: 104.9114 },
+      { name: "Koh Pich / Diamond Island", area: "Chamkarmon", lat: 11.5495, lng: 104.9432 },
+      { name: "Independence Monument", area: "Chamkarmon", lat: 11.5564, lng: 104.9282 },
+      { name: "Vattanac Capital Tower", area: "Daun Penh", lat: 11.5729, lng: 104.9195 }
     ];
 
     const PRICING = {
@@ -524,32 +925,238 @@
       alphard: { label: "Alphard VIP", base: 6.00, perKm: 1.50 }
     };
 
+    // EDIT THIS LIST ANYTIME to change models, drivers, phones, distance, ratings & plates
     const NEARBY_CARS = [
-      { id: "car-1", vehicleClass: "normal", model: "Toyota Camry 2020", driver: "Sok Dara", phone: "012 345 678", plate: "PP 2AB-4821", distanceAway: "500m", rating: "4.9", trips: 412, seats: 4 },
-      { id: "car-2", vehicleClass: "suv", model: "Lexus RX330", driver: "Chan Piseth", phone: "092 881 204", plate: "PP 2BQ-9103", distanceAway: "750m", rating: "4.8", trips: 289, seats: 6 },
-      { id: "car-3", vehicleClass: "ev", model: "BYD Dolphin EV", driver: "Heng Vichea", phone: "077 512 900", plate: "PP 2EV-1120", distanceAway: "1.1km", rating: "5.0", trips: 154, seats: 4 },
-      { id: "car-4", vehicleClass: "alphard", model: "Toyota Alphard VIP", driver: "Lim Tyheang", phone: "010 491 581", plate: "PP 2VIP-8888", distanceAway: "500m", rating: "5.0", trips: 620, seats: 6 }
+      {
+        id: "car-1",
+        vehicleClass: "normal",
+        model: "Toyota Camry 2020",
+        driver: "Sok Dara",
+        phone: "012 345 678",
+        plate: "PP 2AB-4821",
+        distanceAway: "500m",
+        rating: "4.9",
+        trips: 412,
+        seats: 4,
+        color: "Silver"
+      },
+      {
+        id: "car-2",
+        vehicleClass: "suv",
+        model: "Lexus RX330",
+        driver: "Chan Piseth",
+        phone: "092 881 204",
+        plate: "PP 2BQ-9103",
+        distanceAway: "750m",
+        rating: "4.8",
+        trips: 289,
+        seats: 6,
+        color: "Pearl White"
+      },
+      {
+        id: "car-3",
+        vehicleClass: "ev",
+        model: "BYD Dolphin EV",
+        driver: "Heng Vichea",
+        phone: "077 512 900",
+        plate: "PP 2EV-1120",
+        distanceAway: "1.1km",
+        rating: "5.0",
+        trips: 154,
+        seats: 4,
+        color: "Sky Blue"
+      },
+      {
+        id: "car-4",
+        vehicleClass: "alphard",
+        model: "Toyota Alphard VIP",
+        driver: "Lim Tyheang",
+        phone: "010 491 581",
+        plate: "PP 2VIP-8888",
+        distanceAway: "500m",
+        rating: "5.0",
+        trips: 620,
+        seats: 6,
+        color: "Black"
+      }
     ];
 
     const state = {
       user: null,
-      isDriverMode: false,
       authMode: "login",
+      registerOtp: null,
+      registerOtpTarget: null,
+      forgotOtp: null,
+      forgotOtpTarget: null,
       pickup: { name: "Prey Speu Pagoda", lat: 11.5036, lng: 104.8180 },
       dest: { name: "Santepheap 2 Market", lat: 11.5010776, lng: 104.8123529 },
-      vehicle: "normal",
-      selectedCarId: null,
+      vehicle: localStorage.getItem("eavhy_pref_vehicle") || "normal",
+      selectedCarId: localStorage.getItem("eavhy_pref_car_id") || null,
       paymentMethod: "cash",
       distanceKm: 1.0,
       durationMin: 4,
+      isRoundTrip: false,
+      isScheduled: false,
+      scheduledDate: "",
+      scheduledTime: "",
+      promoCode: "",
+      promoDiscount: 0,
+      selectedRating: 0,
+      isSubmitting: false,
       fares: { normal: 2.10, suv: 3.40, ev: 2.35, alphard: 7.50 },
+      khqrRef: "",
+      khqrVerified: false,
+      receiptFile: null,
+      lastBookingSummary: "",
+      activeBookingId: null,
       history: []
     };
 
     const I18N = {
-      en: { label: "EN", loginTab: "Login", registerTab: "Register", loginBook: "Login & Book a Ride", continueGuest: "Continue as Guest", whereTo: "Where to in Phnom Penh?", tapLiveMap: "Tap to open live map & route", walletLabel: "Eavhy-Taxi Group Wallet", bookTaxi: "Book Taxi", rideHistory: "Ride History", savedPlaces: "Saved Places", profile: "Profile", navHome: "Home", navMap: "Map", navHistory: "History", navProfile: "Profile", bookingConfirmed: "Booking Confirmed!", bookAnother: "Book Another Ride" },
-      km: { label: "ខ្មែរ", loginTab: "ចូលគណនី", registerTab: "ចុះឈ្មោះ", loginBook: "ចូល និងកក់រថយន្ត", continueGuest: "បន្តជាភ្ញៀវ", whereTo: "តើអ្នកចង់ទៅណានៅភ្នំពេញ?", tapLiveMap: "ចុចដើម្បីបើកផែនទីផ្ទាល់", walletLabel: "កាបូប Eavhy-Taxi Group", bookTaxi: "កក់តាក់ស៊ី", rideHistory: "ប្រវត្តិធ្វើដំណើរ", savedPlaces: "ទីតាំងរក្សាទុក", profile: "ប្រវត្តិរូប", navHome: "ទំព័រដើម", navMap: "ផែនទី", navHistory: "ប្រវត្តិ", navProfile: "ប្រវត្តិរូប", bookingConfirmed: "បានបញ្ជាក់ការកក់!", bookAnother: "កក់ជើងថ្មីទៀត" },
-      zh: { label: "中文", loginTab: "登录", registerTab: "注册", loginBook: "登录并叫车", continueGuest: "以游客身份继续", whereTo: "您想去金边哪里？", tapLiveMap: "点击打开实时地图与路线", walletLabel: "Eavhy-Taxi Group 钱包", bookTaxi: "立即叫车", rideHistory: "行程记录", savedPlaces: "常用地址", profile: "个人资料", navHome: "首页", navMap: "地图", navHistory: "记录", navProfile: "我的", bookingConfirmed: "预订已确认！", bookAnother: "再订一程" }
+      en: {
+        label: "EN",
+        loginTab: "Login",
+        registerTab: "Register",
+        loginBook: "Login & Book a Ride",
+        continueGuest: "Continue as Guest",
+        whereTo: "Where to in Phnom Penh?",
+        tapLiveMap: "Tap to open live map & route",
+        walletLabel: "Eavhy-Taxi Group Wallet",
+        bookTaxi: "Book Taxi",
+        rideHistory: "Ride History",
+        savedPlaces: "Saved Places",
+        profile: "Profile",
+        chooseVehicleClass: "Choose Vehicle Class",
+        navHome: "Home",
+        navMap: "Map",
+        navHistory: "History",
+        navProfile: "Profile",
+        profileSettings: "Profile & Settings",
+        displayNameLabel: "Display Name",
+        saveProfile: "Save Profile",
+        pickup: "Pickup location",
+        dropoff: "Where to? (Search Phnom Penh)",
+        popular: "Popular:",
+        chooseRide: "Choose Ride",
+        normalCar: "Normal Car",
+        suv: "SUV",
+        evCar: "EV Car",
+        alphard: "Alphard VIP",
+        oneWay: "One-Way",
+        roundTripLabel: "Round-Trip",
+        roundTrip: "Round-Trip (-10%)",
+        pickupNow: "Now",
+        dateTimeLabel: "Date & Time",
+        scheduleLater: "Schedule Later",
+        dateLabel: "Pickup Date",
+        timeLabel: "Pickup Time",
+        confirmPay: "Confirm & Pay",
+        paymentSummary: "Payment & Summary",
+        bookingConfirmed: "Booking Confirmed!",
+        shareTrip: "Share Trip",
+        copyDetails: "Copy Details",
+        bookAnother: "Book Another Ride",
+        status_pending: "Pending",
+        status_driver_assigned: "Driver Assigned",
+        status_picked_up: "Picked Up",
+        status_completed: "Completed"
+      },
+      km: {
+        label: "ខ្មែរ",
+        loginTab: "ចូលគណនី",
+        registerTab: "ចុះឈ្មោះ",
+        loginBook: "ចូល និងកក់រថយន្ត",
+        continueGuest: "បន្តជាភ្ញៀវ",
+        whereTo: "តើអ្នកចង់ទៅណានៅភ្នំពេញ?",
+        tapLiveMap: "ចុចដើម្បីបើកផែនទីផ្ទាល់",
+        walletLabel: "កាបូប Eavhy-Taxi Group",
+        bookTaxi: "កក់តាក់ស៊ី",
+        rideHistory: "ប្រវត្តិធ្វើដំណើរ",
+        savedPlaces: "ទីតាំងរក្សាទុក",
+        profile: "ប្រវត្តិរូប",
+        chooseVehicleClass: "ជ្រើសរើសប្រភេទរថយន្ត",
+        navHome: "ទំព័រដើម",
+        navMap: "ផែនទី",
+        navHistory: "ប្រវត្តិ",
+        navProfile: "ប្រវត្តិរូប",
+        profileSettings: "ប្រវត្តិរូប និងការកំណត់",
+        displayNameLabel: "ឈ្មោះបង្ហាញ",
+        saveProfile: "រក្សាទុកប្រវត្តិរូប",
+        pickup: "ទីតាំងទទួល",
+        dropoff: "ទីតាំងទម្លាក់",
+        popular: "ពេញនិយម:",
+        chooseRide: "ជ្រើសរើសរថយន្ត",
+        normalCar: "រថយន្តធម្មតា",
+        suv: "រថយន្ត SUV",
+        evCar: "រថយន្តអគ្គិសនី EV",
+        alphard: "Alphard VIP",
+        oneWay: "ទៅតែមួយជើង",
+        roundTripLabel: "ទៅ-មក",
+        roundTrip: "ទៅ-មក (-10%)",
+        pickupNow: "ឥឡូវនេះ",
+        dateTimeLabel: "កាលបរិច្ឆេទ និងម៉ោង",
+        scheduleLater: "កំណត់ពេលក្រោយ",
+        dateLabel: "ថ្ងៃទទួល",
+        timeLabel: "ម៉ោងទទួល",
+        confirmPay: "បញ្ជាក់ និងទូទាត់",
+        paymentSummary: "ការទូទាត់ និងសង្ខេប",
+        bookingConfirmed: "បានបញ្ជាក់ការកក់!",
+        shareTrip: "ចែករំលែកដំណើរ",
+        copyDetails: "ចម្លងព័ត៌មាន",
+        bookAnother: "កក់ជើងថ្មីទៀត",
+        status_pending: "កំពុងរង់ចាំ",
+        status_driver_assigned: "បានចាត់តាំងអ្នកបើកបរ",
+        status_picked_up: "បានទទួលភ្ញៀវ",
+        status_completed: "បានបញ្ចប់"
+      },
+      zh: {
+        label: "中文",
+        loginTab: "登录",
+        registerTab: "注册",
+        loginBook: "登录并叫车",
+        continueGuest: "以游客身份继续",
+        whereTo: "您想去金边哪里？",
+        tapLiveMap: "点击打开实时地图与路线",
+        walletLabel: "Eavhy-Taxi Group 钱包",
+        bookTaxi: "立即叫车",
+        rideHistory: "行程记录",
+        savedPlaces: "常用地址",
+        profile: "个人资料",
+        chooseVehicleClass: "选择车型",
+        navHome: "首页",
+        navMap: "地图",
+        navHistory: "记录",
+        navProfile: "我的",
+        profileSettings: "个人资料与设置",
+        displayNameLabel: "显示名称",
+        saveProfile: "保存资料",
+        pickup: "上车地点",
+        dropoff: "目的地（搜索金边）",
+        popular: "热门:",
+        chooseRide: "选择车型",
+        normalCar: "普通轿车",
+        suv: "SUV 越野车",
+        evCar: "EV 电动车",
+        alphard: "埃尔法 VIP",
+        oneWay: "单程",
+        roundTripLabel: "往返",
+        roundTrip: "往返 (-10%)",
+        pickupNow: "现在出发",
+        dateTimeLabel: "日期与时间",
+        scheduleLater: "预约行程",
+        dateLabel: "接车日期",
+        timeLabel: "接车时间",
+        confirmPay: "确认并支付",
+        paymentSummary: "支付与行程摘要",
+        bookingConfirmed: "预订已确认！",
+        shareTrip: "分享行程",
+        copyDetails: "复制详情",
+        bookAnother: "再订一程",
+        status_pending: "待处理",
+        status_driver_assigned: "已派司机",
+        status_picked_up: "已接到乘客",
+        status_completed: "已完成"
+      }
     };
 
     const LANG_ORDER = ["en", "km", "zh"];
@@ -559,248 +1166,143 @@
       currentLang = I18N[lang] ? lang : "en";
       localStorage.setItem("pp_ride_lang", currentLang);
       const dict = I18N[currentLang];
-      const btn = document.getElementById("lang-btn"); if (btn) btn.textContent = dict.label;
-      const homeBtn = document.getElementById("home-lang-btn"); if (homeBtn) homeBtn.textContent = dict.label;
+
+      const btn = document.getElementById("lang-btn");
+      if (btn) btn.textContent = dict.label;
+      const homeBtn = document.getElementById("home-lang-btn");
+      if (homeBtn) homeBtn.textContent = dict.label;
+
       document.querySelectorAll(".lang-pill").forEach((pill) => {
         const isActive = pill.getAttribute("data-lang-pill") === currentLang;
-        pill.className = isActive ? "lang-pill px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition" : "lang-pill px-3 py-1 rounded-full text-[11px] font-bold text-slate-200 hover:text-white transition";
+        pill.className = isActive
+          ? "lang-pill px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition"
+          : "lang-pill px-3 py-1 rounded-full text-[11px] font-bold text-slate-200 hover:text-white transition";
       });
-      document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (dict[k]) el.textContent = dict[k]; });
-    }
-    window.applyLang = applyLang;
-    window.cycleLang = () => applyLang(LANG_ORDER[(LANG_ORDER.indexOf(currentLang) + 1) % LANG_ORDER.length]);
 
-    let map = null, pickupMarker = null, destMarker = null, routeLine = null, mapPickMode = null;
-    let driverMarker = null, driverRouteLine = null, driverMoveTimer = null, driverLocationChannel = null;
-    let driverRidesChannel = null, pendingDriverRide = null, driverPickupLine = null;
-    let liveDrivers = [];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.setAttribute("placeholder", dict[key]);
+      });
+    }
+
+    window.applyLang = applyLang;
+    window.cycleLang = function () {
+      const next = LANG_ORDER[(LANG_ORDER.indexOf(currentLang) + 1) % LANG_ORDER.length];
+      applyLang(next);
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function getScheduleLabel() {
+      if (!state.isScheduled) return t("dateTimeLabel");
+      const d = state.scheduledDate || document.getElementById("schedule-date")?.value || "";
+      const tm = state.scheduledTime || document.getElementById("schedule-time")?.value || "";
+      if (!d && !tm) return t("scheduleLater");
+      return (d + " " + tm).trim();
+    }
+
+    function updateTripTypeUI() {
+      const label = document.getElementById("trip-type-label");
+      const badge = document.getElementById("trip-type-badge");
+      const toggle = document.getElementById("trip-type-toggle");
+      if (!label || !badge || !toggle) return;
+      if (state.isRoundTrip) {
+        label.textContent = t("roundTrip");
+        badge.textContent = "×1.8";
+        badge.className = "text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full";
+        toggle.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+      } else {
+        label.textContent = t("roundTripLabel");
+        badge.textContent = "1×";
+        badge.className = "text-[9px] font-extrabold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full";
+        toggle.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+      }
+    }
+
+    function updateScheduleUI() {
+      const wrap = document.getElementById("schedule-inputs-wrap");
+      const label = document.getElementById("schedule-toggle-label");
+      const toggle = document.getElementById("schedule-toggle");
+      if (!wrap || !label || !toggle) return;
+      if (state.isScheduled) {
+        wrap.classList.remove("hidden");
+        label.textContent = getScheduleLabel();
+        toggle.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+      } else {
+        wrap.classList.add("hidden");
+        label.textContent = t("dateTimeLabel");
+        toggle.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+      }
+    }
+
+    function updateFaresUI() {
+      const multiplier = state.isRoundTrip ? 2 * 0.9 : 1;
+      Object.keys(PRICING).forEach((k) => {
+        const oneWay = PRICING[k].base + state.distanceKm * PRICING[k].perKm;
+        state.fares[k] = Number((oneWay * multiplier).toFixed(2));
+        const el = document.getElementById("price-" + k);
+        if (el) el.textContent = "$" + state.fares[k].toFixed(2);
+      });
+      const finalFare = getFinalFare();
+      const ctaPrice = document.getElementById("cta-price");
+      if (ctaPrice) ctaPrice.textContent = "$" + finalFare.toFixed(2);
+      updateSelectedCarUI();
+    }
+
+    function getFinalFare() {
+      const raw = state.fares[state.vehicle] || 0;
+      const disc = state.promoDiscount || 0;
+      return Math.max(0.5, Number((raw - disc).toFixed(2)));
+    }
+
+    function formatKhr(usd) {
+      return Math.round((Number(usd) || 0) * 4100).toLocaleString("en-US") + " ៛";
+    }
 
     function showToast(msg) {
-      const t = document.getElementById("app-toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2500);
+      const toast = document.getElementById("app-toast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
     }
 
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function normalizeVehicleClass(cls) {
-      const s = String(cls || "normal").toLowerCase();
-      if (s.includes("alphard") || s.includes("vip")) return "alphard";
-      if (s.includes("suv")) return "suv";
-      if (s.includes("ev")) return "ev";
-      return "normal";
-    }
-
-    async function loadCloudDrivers() {
-      if (!sb) return;
-      try {
-        const res = await sb
-          .from("drivers")
-          .select("id, vehicle_class, plate_number, vehicle_model, rating, total_trips, is_available, current_lat, current_lng, profiles(display_name, email)")
-          .eq("is_available", true);
-        if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
-          liveDrivers = res.data.map((d) => {
-            const prof = Array.isArray(d.profiles) ? d.profiles[0] : d.profiles;
-            const vc = normalizeVehicleClass(d.vehicle_class);
-            return {
-              id: d.id,
-              driverId: d.id,
-              vehicleClass: vc,
-              model: d.vehicle_model || d.vehicle_class || "Car",
-              driver: (prof && prof.display_name) || (prof && prof.email ? prof.email.split("@")[0] : "Driver"),
-              phone: "Contact via App",
-              plate: d.plate_number || "N/A",
-              distanceAway: (typeof d.current_lat === "number" && typeof d.current_lng === "number")
-                ? haversineKm(state.pickup.lat, state.pickup.lng, d.current_lat, d.current_lng).toFixed(1) + "km"
-                : "Nearby",
-              rating: Number(d.rating || 5).toFixed(1),
-              trips: d.total_trips || 0,
-              seats: vc === "alphard" || vc === "suv" ? 6 : 4,
-              currentLat: d.current_lat,
-              currentLng: d.current_lng
-            };
-          });
-        }
-      } catch (e) {}
-    }
-
-    function getAvailableCars() { return liveDrivers.length > 0 ? liveDrivers : NEARBY_CARS; }
-    function getSelectedCar() { return state.selectedCarId ? (getAvailableCars().find((c) => c.id === state.selectedCarId) || null) : null; }
-
-    function resolveLandmarkCoords(name) {
-      if (!name) return { lat: 11.5036, lng: 104.8180 };
-      const lower = String(name).toLowerCase();
-      const found = LANDMARKS.find((l) => lower.includes(l.name.toLowerCase()) || l.name.toLowerCase().includes(lower));
-      return found ? { lat: found.lat, lng: found.lng } : { lat: 11.5036, lng: 104.8180 };
-    }
-
-    function showDriverIncomingBanner(ride) {
-      pendingDriverRide = ride;
-      document.getElementById("dn-fare").textContent = "$" + Number(ride.fare || 0).toFixed(2);
-      document.getElementById("dn-pickup").textContent = ride.pickup_name || "Pickup";
-      document.getElementById("dn-dest").textContent = ride.dest_name || "Dropoff";
-      document.getElementById("dn-vehicle").textContent = ride.vehicle || "Ride";
-      document.getElementById("dn-id").textContent = ride.id || "TX-000000";
-      document.getElementById("driver-notify-banner").classList.remove("hidden");
-    }
-
-    async function drawDriverPickupRoute(ride) {
-      if (!map) return;
-      if (driverPickupLine) { map.removeLayer(driverPickupLine); driverPickupLine = null; }
-      const pCoords = resolveLandmarkCoords(ride.pickup_name);
-      const startLat = 11.5120, startLng = 104.8250; // Driver's current position fallback
-      let path = [[startLat, startLng], [pCoords.lat, pCoords.lng]];
-      try {
-        const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + startLng + "," + startLat + ";" + pCoords.lng + "," + pCoords.lat + "?overview=full&geometries=geojson");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.routes && data.routes[0]) path = data.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
-        }
-      } catch (e) {}
-      if (pickupMarker) map.removeLayer(pickupMarker);
-      pickupMarker = L.marker([pCoords.lat, pCoords.lng]).addTo(map).bindPopup("Customer Pickup: " + (ride.pickup_name || "")).openPopup();
-      driverPickupLine = L.polyline(path, { color: "#2563eb", weight: 5, opacity: 0.9 }).addTo(map);
-      map.invalidateSize();
-      map.fitBounds(driverPickupLine.getBounds(), { padding: [55, 55] });
-      document.getElementById("driver-status-subtitle").textContent = "Routing to pickup: " + (ride.pickup_name || "");
-      showToast("Route to customer pickup loaded!");
-    }
-
-    async function loadDriverPendingRides() {
-      const list = document.getElementById("driver-rides-list");
-      if (!sb || !list) return;
-      const res = await sb.from("rides").select("*").order("created_at", { ascending: false }).limit(15);
-      if (res.error || !Array.isArray(res.data) || res.data.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No booked rides found.</p>';
-        return;
-      }
-      list.innerHTML = res.data.map((r) => {
-        const isPending = String(r.status || "pending").toLowerCase() === "pending";
-        return '<div class="bg-white/10 border border-white/15 rounded-2xl p-3 space-y-1.5">' +
-          '<div class="flex items-center justify-between"><span class="font-mono text-[11px] font-bold text-emerald-300">' + r.id + '</span><span class="text-xs font-extrabold text-white">$' + Number(r.fare || 0).toFixed(2) + '</span></div>' +
-          '<p class="text-xs text-slate-200"><strong>' + (r.pickup_name || "--") + '</strong> → ' + (r.dest_name || "--") + '</p>' +
-          '<div class="flex items-center justify-between pt-1">' +
-            '<span class="text-[10px] uppercase font-bold ' + (isPending ? 'text-amber-300' : 'text-emerald-400') + '">' + (r.status || "pending") + '</span>' +
-            '<button type="button" data-ride-id="' + r.id + '" class="driver-route-btn px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[10px] font-extrabold">Show Pickup Route</button>' +
-          '</div>' +
-        '</div>';
+    function renderSavedPlaces() {
+      const list = document.getElementById("saved-places-list");
+      if (!list) return;
+      const defaults = [
+        { id: "d-home", label: "Home", name: "Sangkat Chaom Chau", lat: 11.5228, lng: 104.8195 },
+        { id: "d-work", label: "Work", name: "Vattanac Capital Tower", lat: 11.5729, lng: 104.9195 },
+        { id: "d-airport", label: "Airport", name: "Techo International Airport", lat: 11.3247, lng: 104.8476 }
+      ];
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem("eavhy_saved_places") || "[]"); } catch (e) {}
+      const all = defaults.concat(custom);
+      list.innerHTML = all.map((p) => {
+        return '<button type="button" data-lat="' + p.lat + '" data-lng="' + p.lng + '" data-name="' + p.name + '" class="saved-place-item w-full text-left bg-white border border-slate-200 hover:border-emerald-400 rounded-2xl p-3.5 shadow-sm flex items-center justify-between transition">' +
+          '<div><p class="text-xs font-bold text-slate-900">' + p.label + '</p><p class="text-[11px] text-slate-500">' + p.name + '</p></div>' +
+          '<span class="text-[10px] font-bold text-emerald-600">Set →</span></button>';
       }).join("");
-
-      list.querySelectorAll(".driver-route-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const ride = res.data.find((x) => x.id === btn.dataset.rideId);
-          if (!ride) return;
-          if (sb && String(ride.status || "").toLowerCase() === "pending") {
-            await sb.from("rides").update({ status: "driver_assigned" }).eq("id", ride.id);
-          }
-          drawDriverPickupRoute(ride);
+      list.querySelectorAll(".saved-place-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dest = { name: btn.dataset.name, lat: Number(btn.dataset.lat), lng: Number(btn.dataset.lng) };
+          syncInputs();
+          recalculateAndRender();
+          openMapBooking();
         });
       });
     }
 
-    function startDriverRideListener() {
-      if (!sb || driverRidesChannel) return;
-      driverRidesChannel = sb
-        .channel("driver-incoming-rides")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "rides" }, (payload) => {
-          if (payload && payload.new) {
-            showDriverIncomingBanner(payload.new);
-            loadDriverPendingRides();
-          }
-        })
-        .subscribe();
-    }
-
-    function openDriverMode() {
-      ["screen-home", "screen-history", "screen-places", "screen-profile", "screen-booking", "screen-checkout", "screen-confirm"].forEach(hideScreen);
-      state.isDriverMode = true;
-      showScreen("screen-driver");
-      document.getElementById("back-to-menu-btn").classList.remove("hidden");
-      setTimeout(() => { if (map) map.invalidateSize(); }, 300);
-      loadDriverPendingRides();
-      startDriverRideListener();
-    }
-
-    function stopDriverTracking() {
-      if (driverMoveTimer) { clearInterval(driverMoveTimer); driverMoveTimer = null; }
-      if (driverLocationChannel && sb) { try { sb.removeChannel(driverLocationChannel); } catch (e) {} driverLocationChannel = null; }
-      if (map && driverMarker) { map.removeLayer(driverMarker); driverMarker = null; }
-      if (map && driverRouteLine) { map.removeLayer(driverRouteLine); driverRouteLine = null; }
-    }
-
-    async function startDriverTracking() {
-      if (!map) return;
-      stopDriverTracking();
-      const car = getSelectedCar() || getAvailableCars()[0];
-      if (car) {
-        document.getElementById("driver-name").textContent = car.driver + " • " + car.distanceAway;
-        document.getElementById("driver-vehicle").textContent = car.model + " • " + car.plate;
-        document.getElementById("driver-phone-link").href = "tel:" + (car.phone || "").replace(/\s+/g, "");
-      }
-
-      const carIcon = L.divIcon({
-        className: "",
-        html: '<div style="width:36px;height:36px;border-radius:9999px;background:#0f172a;border:3px solid #10b981;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.35);font-size:16px;">🚗</div>',
-        iconSize: [36, 36], iconAnchor: [18, 18]
-      });
-
-      const statusEl = document.getElementById("confirm-live-status");
-      const etaEl = document.getElementById("confirm-eta");
-
-      if (sb && car && car.driverId) {
-        driverLocationChannel = sb
-          .channel("driver-gps-" + car.driverId)
-          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "drivers", filter: "id=eq." + car.driverId }, (payload) => {
-            const lat = payload.new && payload.new.current_lat;
-            const lng = payload.new && payload.new.current_lng;
-            if (typeof lat !== "number" || typeof lng !== "number") return;
-            if (driverMoveTimer) { clearInterval(driverMoveTimer); driverMoveTimer = null; }
-            if (!driverMarker) driverMarker = L.marker([lat, lng], { icon: carIcon, zIndexOffset: 1000 }).addTo(map);
-            else driverMarker.setLatLng([lat, lng]);
-            const km = haversineKm(lat, lng, state.pickup.lat, state.pickup.lng);
-            if (statusEl) statusEl.textContent = km < 0.08 ? "Driver has arrived at pickup!" : "Live GPS: Driver heading to you";
-            if (etaEl) etaEl.textContent = km < 0.08 ? "Arrived ✅" : Math.max(1, Math.ceil(km * 2.5)) + " min away";
-          })
-          .subscribe();
-      }
-
-      const startLat = (car && typeof car.currentLat === "number") ? car.currentLat : state.pickup.lat + 0.0055;
-      const startLng = (car && typeof car.currentLng === "number") ? car.currentLng : state.pickup.lng - 0.0055;
-      let path = [[startLat, startLng], [state.pickup.lat, state.pickup.lng]];
-      try {
-        const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + startLng + "," + startLat + ";" + state.pickup.lng + "," + state.pickup.lat + "?overview=full&geometries=geojson");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.routes && data.routes[0]) path = data.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
-        }
-      } catch (e) {}
-
-      driverRouteLine = L.polyline(path, { color: "#0f172a", weight: 4, dashArray: "8 6", opacity: 0.7 }).addTo(map);
-      driverMarker = L.marker(path[0], { icon: carIcon, zIndexOffset: 1000 }).addTo(map);
-      let step = 0;
-      driverMoveTimer = setInterval(() => {
-        step++;
-        if (step >= path.length) {
-          clearInterval(driverMoveTimer); driverMoveTimer = null;
-          if (statusEl) statusEl.textContent = "Driver has arrived at pickup!";
-          if (etaEl) etaEl.textContent = "Arrived ✅";
-          return;
-        }
-        driverMarker.setLatLng(path[step]);
-        if (etaEl) etaEl.textContent = Math.max(1, Math.ceil((path.length - step) / 4)) + " min away";
-      }, 900);
-    }
-
-    function updateFaresUI() {
-      Object.keys(PRICING).forEach((k) => { state.fares[k] = Number((PRICING[k].base + state.distanceKm * PRICING[k].perKm).toFixed(2)); });
-      document.getElementById("cta-price").textContent = "$" + state.fares[state.vehicle].toFixed(2);
-      updateSelectedCarUI();
+    function getSelectedCar() {
+      if (!state.selectedCarId) return null;
+      return NEARBY_CARS.find((c) => c.id === state.selectedCarId) || null;
     }
 
     function updateSelectedCarUI() {
@@ -811,67 +1313,264 @@
       const priceEl = document.getElementById("selected-car-price");
       const actionEl = document.getElementById("selected-car-action");
       const btnEl = document.getElementById("open-nearby-cars-btn");
+
       if (!car) {
-        modelEl.textContent = "Click to Choose Ride";
-        badgeEl.classList.add("hidden");
-        metaEl.textContent = "Tap to view available cars nearby";
-        priceEl.classList.add("hidden");
-        actionEl.innerHTML = 'Choose <i data-lucide="chevron-right" class="w-4 h-4"></i>';
-        btnEl.classList.add("border-dashed"); btnEl.classList.remove("border-solid");
+        if (modelEl) modelEl.textContent = "Click to Choose Ride";
+        if (badgeEl) badgeEl.classList.add("hidden");
+        if (metaEl) metaEl.textContent = "Tap to view available cars nearby";
+        if (priceEl) priceEl.classList.add("hidden");
+        if (actionEl) actionEl.innerHTML = 'Choose <i data-lucide="chevron-right" class="w-4 h-4"></i>';
+        if (btnEl) {
+          btnEl.classList.add("border-dashed");
+          btnEl.classList.remove("border-solid");
+        }
         if (window.lucide) lucide.createIcons();
         return;
       }
+
       state.vehicle = car.vehicleClass;
-      modelEl.textContent = car.model;
-      badgeEl.textContent = PRICING[car.vehicleClass]?.label || car.vehicleClass;
-      badgeEl.classList.remove("hidden");
-      metaEl.textContent = car.distanceAway + " away • ★ " + car.rating + " • " + car.phone;
-      priceEl.textContent = "$" + (state.fares[car.vehicleClass] || 0).toFixed(2);
-      priceEl.classList.remove("hidden");
-      actionEl.innerHTML = 'Change <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>';
-      btnEl.classList.remove("border-dashed"); btnEl.classList.add("border-solid");
+      const fare = state.fares[car.vehicleClass] || 0;
+      if (modelEl) modelEl.textContent = car.model;
+      if (badgeEl) {
+        badgeEl.textContent = PRICING[car.vehicleClass]?.label || car.vehicleClass;
+        badgeEl.classList.remove("hidden");
+      }
+      if (metaEl) metaEl.textContent = car.distanceAway + " away • ★ " + car.rating + " • " + car.phone;
+      if (priceEl) {
+        priceEl.textContent = "$" + fare.toFixed(2);
+        priceEl.classList.remove("hidden");
+      }
+      if (actionEl) actionEl.innerHTML = 'Change <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>';
+      if (btnEl) {
+        btnEl.classList.remove("border-dashed");
+        btnEl.classList.add("border-solid");
+      }
       if (window.lucide) lucide.createIcons();
+    }
+
+    function updateSelectedCarUI() {
+      const car = getSelectedCar();
+      if (!car) return;
+      state.vehicle = car.vehicleClass;
+      const fare = state.fares[car.vehicleClass] || 0;
+      const modelEl = document.getElementById("selected-car-model");
+      const badgeEl = document.getElementById("selected-car-badge");
+      const metaEl = document.getElementById("selected-car-meta");
+      const priceEl = document.getElementById("selected-car-price");
+      if (modelEl) modelEl.textContent = car.model;
+      if (badgeEl) badgeEl.textContent = PRICING[car.vehicleClass]?.label || car.vehicleClass;
+      if (metaEl) metaEl.textContent = car.distanceAway + " away • ★ " + car.rating + " • " + car.phone;
+      if (priceEl) priceEl.textContent = "$" + fare.toFixed(2);
     }
 
     function renderNearbyCars() {
       const list = document.getElementById("nearby-cars-list");
-      const cars = getAvailableCars();
-      document.getElementById("nearby-cars-count").textContent = cars.length + (cars.length === 1 ? " Car" : " Cars");
-      list.innerHTML = cars.map((car) => {
+      const countEl = document.getElementById("nearby-cars-count");
+      if (!list) return;
+      if (countEl) countEl.textContent = NEARBY_CARS.length + " Cars";
+      list.innerHTML = NEARBY_CARS.map((car) => {
         const isSelected = car.id === state.selectedCarId;
         const fare = state.fares[car.vehicleClass] || 0;
-        return '<button type="button" data-car-id="' + car.id + '" class="nearby-car-option w-full text-left bg-white rounded-2xl border-2 overflow-hidden shadow-sm ' + (isSelected ? "border-emerald-500" : "border-slate-200") + ' p-3.5 space-y-1">' +
-          '<div class="flex justify-between items-center"><span class="font-extrabold text-sm">' + car.model + '</span><span class="font-extrabold text-emerald-700">$' + fare.toFixed(2) + '</span></div>' +
-          '<div class="text-xs text-slate-600">' + car.driver + ' • ' + car.plate + ' • ' + car.distanceAway + '</div>' +
+        const clsLabel = PRICING[car.vehicleClass]?.label || car.vehicleClass;
+        const isVip = car.vehicleClass === "alphard";
+        return '<button type="button" data-car-id="' + car.id + '" class="nearby-car-option w-full text-left bg-white rounded-2xl border-2 overflow-hidden shadow-sm ' +
+          (isSelected ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200 hover:border-slate-300") +
+          ' transition active:scale-[0.99]">' +
+          '<div class="px-3.5 py-2.5 flex items-center justify-between border-b border-dashed border-slate-200 ' + (isSelected ? "bg-emerald-50/70" : "bg-slate-50") + '">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<span class="font-extrabold text-sm text-slate-900 truncate">' + car.model + '</span>' +
+              '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 ' + (isVip ? "bg-amber-500 text-white" : "bg-slate-900 text-white") + '">' + clsLabel + '</span>' +
+            '</div>' +
+            '<span class="text-base font-extrabold text-emerald-700 shrink-0">$' + fare.toFixed(2) + '</span>' +
+          '</div>' +
+          '<div class="p-3.5 text-[11px] space-y-1.5 text-slate-600">' +
+            '<div class="flex justify-between"><span>Driver</span><span class="font-bold text-slate-900">' + car.driver + '</span></div>' +
+            '<div class="flex justify-between"><span>Phone</span><span class="font-bold text-emerald-700">☎ ' + car.phone + '</span></div>' +
+            '<div class="flex justify-between"><span>Plate Number</span><span class="font-mono font-bold bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded">' + car.plate + '</span></div>' +
+            '<div class="flex justify-between"><span>Distance Away</span><span class="font-bold text-slate-900">' + car.distanceAway + '</span></div>' +
+            '<div class="flex justify-between"><span>Rating</span><span class="font-bold text-amber-500">★ ' + car.rating + ' <span class="text-slate-400 font-normal">(' + car.trips + ' trips)</span></span></div>' +
+            '<div class="flex justify-between"><span>Color / Seats</span><span class="font-semibold text-slate-800">' + car.color + ' • ' + car.seats + ' seats</span></div>' +
+          '</div>' +
+          '<div class="px-3.5 py-2 border-t border-slate-100 text-center text-[11px] font-extrabold ' + (isSelected ? "bg-emerald-600 text-white" : "bg-slate-900 text-white") + '">' +
+            (isSelected ? "✓ Selected Ride" : "Select This Car") +
+          '</div>' +
         '</button>';
       }).join("");
+
       list.querySelectorAll(".nearby-car-option").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const picked = getAvailableCars().find((c) => c.id === btn.dataset.carId);
+          const picked = NEARBY_CARS.find((c) => c.id === btn.dataset.carId);
           if (!picked) return;
-          state.selectedCarId = picked.id; state.vehicle = picked.vehicleClass;
+          state.selectedCarId = picked.id;
+          state.vehicle = picked.vehicleClass;
+          localStorage.setItem("eavhy_pref_car_id", picked.id);
+          localStorage.setItem("eavhy_pref_vehicle", picked.vehicleClass);
           updateFaresUI();
-          document.getElementById("nearby-cars-modal").classList.add("hidden");
+          document.getElementById("nearby-cars-modal")?.classList.add("hidden");
+          showToast(picked.model + " selected");
         });
       });
+    }
+
+    function updateFareBreakdownUI() {
+      const p = PRICING[state.vehicle];
+      const base = p.base;
+      const dist = state.distanceKm * p.perKm;
+      const oneWay = base + dist;
+      const roundDisc = state.isRoundTrip ? oneWay * 2 * 0.1 : 0;
+      const fbBase = document.getElementById("fb-base");
+      const fbDist = document.getElementById("fb-dist");
+      const fbRoundRow = document.getElementById("fb-round-row");
+      const fbRound = document.getElementById("fb-round");
+      const fbPromoRow = document.getElementById("fb-promo-row");
+      const fbPromo = document.getElementById("fb-promo");
+      if (fbBase) fbBase.textContent = "$" + base.toFixed(2);
+      if (fbDist) fbDist.textContent = "$" + dist.toFixed(2);
+      if (fbRoundRow && fbRound) {
+        fbRoundRow.classList.toggle("hidden", !state.isRoundTrip);
+        fbRound.textContent = "-$" + roundDisc.toFixed(2);
+      }
+      if (fbPromoRow && fbPromo) {
+        fbPromoRow.classList.toggle("hidden", !(state.promoDiscount > 0));
+        fbPromo.textContent = "-$" + (state.promoDiscount || 0).toFixed(2);
+      }
+    }
+
+    function updatePayButtonLock() {
+      const btn = document.getElementById("pay-now-btn");
+      if (!btn) return;
+      const blocked = state.isSubmitting || (state.paymentMethod === "khqr" && !state.receiptFile);
+      btn.disabled = blocked;
+      btn.classList.toggle("opacity-50", blocked);
+      btn.classList.toggle("cursor-not-allowed", blocked);
+    }
+
+    const DEFAULT_TG_TOKEN = "9004897370:AAHdY42oEHPelcuFhc7tXRc7a30L4II8PQY";
+    const DEFAULT_TG_CHAT_ID = "1219409366";
+
+    let map = null;
+    let pickupMarker = null;
+    let destMarker = null;
+    let routeLine = null;
+    let mapPickMode = null;
+
+    function getStoredUsers() {
+      try { return JSON.parse(localStorage.getItem("eavhy_users") || "[]"); }
+      catch { return []; }
+    }
+    function saveStoredUsers(users) {
+      localStorage.setItem("eavhy_users", JSON.stringify(users));
+    }
+    function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+    async function sendRealEmailOtp(toEmail, code, purpose) {
+      try {
+        if (!window.emailjs) return { ok: false, error: "EmailJS not loaded." };
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: toEmail,
+          code: code,
+          purpose: purpose
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: "Failed to send email. Check your Gmail address or EmailJS quota." };
+      }
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function initMap() {
       const mapEl = document.getElementById("map");
       if (!mapEl || map || !window.L) return;
       map = L.map("map", { zoomControl: false }).setView([11.5036, 104.8180], 13);
-      L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"], attribution: "© Google Maps" }).addTo(map);
-      map.on("click", (e) => {
+      L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+        maxZoom: 20,
+        subdomains: ["mt0", "mt1", "mt2", "mt3"],
+        attribution: "© Google Maps"
+      }).addTo(map);
+      map.on("click", async (e) => {
         if (!mapPickMode) return;
         const { lat, lng } = e.latlng;
-        const label = "Pinned (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")";
-        if (mapPickMode === "pickup") state.pickup = { name: label, lat, lng };
-        else state.dest = { name: label, lat, lng };
+        let label = "Pinned (" + lat.toFixed(4) + ", " + lng.toFixed(4) + ")";
+        try {
+          const res = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lng + "&zoom=18");
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.display_name) label = data.display_name.split(",").slice(0, 2).join(", ");
+          }
+        } catch (err) {}
+        if (mapPickMode === "pickup") state.pickup = { name: label, lat: lat, lng: lng };
+        else if (mapPickMode === "dest") state.dest = { name: label, lat: lat, lng: lng };
         mapPickMode = null;
         document.getElementById("map-hint").classList.add("hidden");
-        syncInputs(); recalculateAndRender();
+        syncInputs();
+        recalculateAndRender();
       });
       recalculateAndRender();
+      detectCurrentLocation(true);
+    }
+
+    async function detectCurrentLocation(silent) {
+      const gpsBtn = document.getElementById("gps-btn");
+      if (!navigator.geolocation) {
+        if (!silent) {
+          document.getElementById("map-hint-text").textContent = "GPS not supported — tap map to set pickup";
+          document.getElementById("map-hint").classList.remove("hidden");
+          mapPickMode = "pickup";
+        }
+        return;
+      }
+      if (gpsBtn) gpsBtn.classList.add("animate-pulse");
+      let bestCoords = null, watchId = null, settled = false;
+      const finish = async (coords) => {
+        if (settled) return;
+        settled = true;
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        if (gpsBtn) gpsBtn.classList.remove("animate-pulse");
+        if (!coords) {
+          if (!silent) {
+            document.getElementById("map-hint-text").textContent = "GPS blocked — tap map to set pickup";
+            document.getElementById("map-hint").classList.remove("hidden");
+            mapPickMode = "pickup";
+          }
+          return;
+        }
+        const latitude = coords.latitude;
+        const longitude = coords.longitude;
+        const inCambodia = latitude >= 9.9 && latitude <= 14.8 && longitude >= 102.2 && longitude <= 107.7;
+        if (!inCambodia) {
+          state.pickup = { name: "Phnom Penh (Default)", lat: 11.5564, lng: 104.9282 };
+        } else {
+          let label = "GPS (" + latitude.toFixed(4) + ", " + longitude.toFixed(4) + ")";
+          try {
+            const res = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat=" + latitude + "&lon=" + longitude + "&zoom=18");
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.display_name) label = data.display_name.split(",").slice(0, 2).join(", ");
+            }
+          } catch (e) {}
+          state.pickup = { name: label, lat: latitude, lng: longitude };
+        }
+        syncInputs();
+        recalculateAndRender();
+      };
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (!bestCoords || pos.coords.accuracy < bestCoords.accuracy) bestCoords = pos.coords;
+          if (pos.coords.accuracy <= 80) finish(pos.coords);
+        },
+        () => finish(bestCoords),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+      setTimeout(() => finish(bestCoords), 6000);
     }
 
     async function recalculateAndRender() {
@@ -882,43 +1581,74 @@
         pickupMarker = L.marker([state.pickup.lat, state.pickup.lng]).addTo(map);
         destMarker = L.marker([state.dest.lat, state.dest.lng]).addTo(map);
       }
+
       let d = Math.max(0.5, haversineKm(state.pickup.lat, state.pickup.lng, state.dest.lat, state.dest.lng));
       let durationMin = Math.max(3, Math.round(d * 2.5));
       let roadCoords = [[state.pickup.lat, state.pickup.lng], [state.dest.lat, state.dest.lng]];
+
       try {
-        const res = await fetch("https://router.project-osrm.org/route/v1/driving/" + state.pickup.lng + "," + state.pickup.lat + ";" + state.dest.lng + "," + state.dest.lat + "?overview=full&geometries=geojson");
+        const url = "https://router.project-osrm.org/route/v1/driving/" + state.pickup.lng + "," + state.pickup.lat + ";" + state.dest.lng + "," + state.dest.lat + "?overview=full&geometries=geojson";
+        const res = await fetch(url);
         if (res.ok) {
           const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            d = Math.max(0.5, data.routes[0].distance / 1000);
-            durationMin = Math.max(1, Math.round(data.routes[0].duration / 60));
-            roadCoords = data.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+          if (data.routes && data.routes.length > 0) {
+            const route = data.routes[0];
+            d = Math.max(0.5, route.distance / 1000);
+            durationMin = Math.max(1, Math.round(route.duration / 60));
+            roadCoords = route.geometry.coordinates.map((c) => [c[1], c[0]]);
           }
         }
       } catch (err) {}
-      state.distanceKm = d; state.durationMin = durationMin;
+
+      state.distanceKm = d;
+      state.durationMin = durationMin;
+
       updateFaresUI();
-      document.getElementById("trip-metrics").textContent = d.toFixed(1) + " km • ~" + durationMin + " min";
+
+      const metrics = document.getElementById("trip-metrics");
+      if (metrics) metrics.textContent = d.toFixed(1) + " km • ~" + state.durationMin + " min";
+      const ctaPrice = document.getElementById("cta-price");
+      if (ctaPrice) ctaPrice.textContent = "$" + state.fares[state.vehicle].toFixed(2);
+
       if (map) {
         if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.9 }).addTo(map);
-        map.invalidateSize(); map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
+        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.9, lineJoin: "round", lineCap: "round" }).addTo(map);
+        map.invalidateSize();
+        map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
       }
+    }
+
+    function updateFlightFieldVisibility() {
+      const wrap = document.getElementById("flight-number-wrap");
+      if (!wrap) return;
+      const p = (state.pickup?.name || "").toLowerCase();
+      const d = (state.dest?.name || "").toLowerCase();
+      wrap.classList.toggle("hidden", !(p.includes("airport") || d.includes("airport")));
     }
 
     function syncInputs() {
       document.getElementById("pickup-input").value = state.pickup.name;
       document.getElementById("dest-input").value = state.dest.name;
+      updateFlightFieldVisibility();
     }
 
-    function showScreen(id) { document.getElementById(id)?.classList.remove("translate-y-full", "opacity-0", "pointer-events-none"); }
-    function hideScreen(id) { document.getElementById(id)?.classList.add("translate-y-full", "opacity-0", "pointer-events-none"); }
-    function openMapBooking() {
-      state.isDriverMode = false;
-      ["screen-home", "screen-history", "screen-places", "screen-profile", "screen-driver"].forEach(hideScreen);
-      showScreen("screen-booking");
-      document.getElementById("back-to-menu-btn").classList.remove("hidden");
-      setTimeout(() => { if (map) map.invalidateSize(); }, 300);
+    function renderHistory() {
+      const list = document.getElementById("history-list");
+      if (!list) return;
+      if (!state.history.length) {
+        list.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">No rides yet.</p>';
+        return;
+      }
+      list.innerHTML = state.history.map((h) => {
+        return '<div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-1">' +
+          '<div class="flex items-center justify-between">' +
+          '<span class="font-mono text-xs font-bold text-slate-800">' + h.id + '</span>' +
+          '<span class="text-xs font-extrabold text-emerald-600">' + h.total + '</span>' +
+          '</div>' +
+          '<p class="text-xs text-slate-700">' + h.pickup + ' → ' + h.dest + '</p>' +
+          '<p class="text-[10px] text-slate-400">' + h.vehicle + ' • ' + h.time + '</p>' +
+          '</div>';
+      }).join("");
     }
 
     function updateUserUI(user) {
@@ -934,7 +1664,353 @@
       document.getElementById("setting-name-input").value = name;
     }
 
+    function openMapBooking() {
+      hideScreen("screen-home");
+      hideScreen("screen-history");
+      hideScreen("screen-places");
+      hideScreen("screen-profile");
+      document.getElementById("back-to-menu-btn").classList.remove("hidden");
+      setTimeout(() => { if (map) map.invalidateSize(); }, 300);
+    }
+
+    async function resolveCloudProfileName(user, email) {
+      const fallback = (user && user.user_metadata && user.user_metadata.full_name) || email.split("@")[0];
+      if (!sb || !user || !user.id) return fallback;
+      try {
+        const res = await sb.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+        if (res.data && res.data.full_name && res.data.full_name.trim()) {
+          return res.data.full_name.trim();
+        }
+        await sb.from("profiles").upsert({ id: user.id, email: email, full_name: fallback });
+      } catch (e) {}
+      return fallback;
+    }
+
+    async function loadCloudHistory() {
+      if (!sb || !state.user || !state.user.id) return;
+      try {
+        const res = await sb
+          .from("rides")
+          .select("*")
+          .eq("user_id", state.user.id)
+          .order("created_at", { ascending: false });
+        if (!res.error && Array.isArray(res.data)) {
+          state.history = res.data.map((r) => ({
+            id: r.id,
+            pickup: r.pickup_name,
+            dest: r.dest_name,
+            vehicle: r.vehicle,
+            total: "$" + Number(r.fare || 0).toFixed(2),
+            time: r.created_at
+              ? new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh", dateStyle: "medium", timeStyle: "short" }) + " (ICT)"
+              : ""
+          }));
+          renderHistory();
+        }
+      } catch (e) {}
+    }
+
+    async function doLogout() {
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      state.user = null;
+      localStorage.removeItem("eavhy_user");
+      document.getElementById("header-user-badge").classList.add("hidden");
+      document.getElementById("logout-btn").classList.add("hidden");
+      hideScreen("screen-home");
+      hideScreen("screen-history");
+      hideScreen("screen-places");
+      hideScreen("screen-profile");
+      showScreen("screen-auth");
+    }
+
+    function showScreen(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("translate-y-full", "opacity-0", "pointer-events-none");
+    }
+
+    function hideScreen(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("translate-y-full", "opacity-0", "pointer-events-none");
+    }
+
     function bindEvents() {
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const authNameWrap = document.getElementById("auth-name-wrap");
+      const authOtpWrap = document.getElementById("auth-otp-wrap");
+      const forgotPwLink = document.getElementById("forgot-pw-link");
+      const authSubmitText = document.getElementById("auth-submit-text");
+      const authError = document.getElementById("auth-error");
+      const authForm = document.getElementById("auth-form");
+      const forgotForm = document.getElementById("forgot-form");
+
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        authError.classList.add("hidden");
+        forgotForm.classList.add("hidden");
+        authForm.classList.remove("hidden");
+        if (mode === "register") {
+          tabRegister.classList.add("bg-white", "text-slate-900", "shadow-sm");
+          tabRegister.classList.remove("text-slate-500");
+          tabLogin.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+          tabLogin.classList.add("text-slate-500");
+          authNameWrap.classList.remove("hidden");
+          authOtpWrap.classList.remove("hidden");
+          forgotPwLink.classList.add("hidden");
+          authSubmitText.textContent = "Verify & Create Account";
+        } else {
+          tabLogin.classList.add("bg-white", "text-slate-900", "shadow-sm");
+          tabLogin.classList.remove("text-slate-500");
+          tabRegister.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+          tabRegister.classList.add("text-slate-500");
+          authNameWrap.classList.add("hidden");
+          authOtpWrap.classList.add("hidden");
+          forgotPwLink.classList.remove("hidden");
+          authSubmitText.textContent = "Login & Book a Ride";
+        }
+      }
+
+      tabLogin.addEventListener("click", () => setAuthMode("login"));
+      tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+      document.getElementById("send-otp-btn").addEventListener("click", async () => {
+        authError.classList.add("hidden");
+        const hint = document.getElementById("otp-hint");
+        const btn = document.getElementById("send-otp-btn");
+        const identifier = document.getElementById("auth-identifier").value.trim();
+        if (!isValidEmail(identifier)) {
+          authError.textContent = "Enter a valid Gmail address to receive your code.";
+          authError.classList.remove("hidden");
+          return;
+        }
+        const normalizedId = identifier.toLowerCase();
+        if (sb) {
+          const existing = await sb.from("profiles").select("id").eq("email", normalizedId).maybeSingle();
+          if (existing && existing.data) {
+            authError.textContent = "This Gmail is already registered. Please switch to Login.";
+            authError.classList.remove("hidden");
+            return;
+          }
+        }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.registerOtp = code;
+        state.registerOtpTarget = normalizedId;
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+        hint.classList.add("hidden");
+        const res = await sendRealEmailOtp(normalizedId, code, "Registration");
+        btn.disabled = false;
+        btn.textContent = "Resend";
+        if (!res.ok) {
+          authError.textContent = res.error;
+          authError.classList.remove("hidden");
+          return;
+        }
+        hint.textContent = "Code sent to " + normalizedId + ". Check your Gmail inbox (and Spam).";
+        hint.classList.remove("hidden");
+      });
+
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        authError.classList.add("hidden");
+        const name = document.getElementById("auth-name").value.trim();
+        const identifier = document.getElementById("auth-identifier").value.trim();
+        const password = document.getElementById("auth-password").value;
+        const otpInput = document.getElementById("auth-otp-input").value.trim();
+        const submitBtn = document.getElementById("auth-submit-btn");
+        const showErr = (msg) => {
+          authError.textContent = msg;
+          authError.classList.remove("hidden");
+        };
+
+        if (!isValidEmail(identifier)) return showErr("Enter a valid Gmail address for cloud sync.");
+        if (password.length < 6) return showErr("Password must be at least 6 characters.");
+        const normalizedId = identifier.toLowerCase();
+
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          if (state.authMode === "register") {
+            if (name.length < 2) return showErr("Please enter your full name.");
+            if (!state.registerOtp || state.registerOtpTarget !== normalizedId || otpInput !== state.registerOtp) {
+              return showErr("Invalid or missing 6-digit verification code.");
+            }
+            if (sb) {
+              const res = await sb.auth.signUp({
+                email: normalizedId,
+                password: password,
+                options: { data: { full_name: name, display_name: name } }
+              });
+              if (res.error) {
+                if ((res.error.message || "").toLowerCase().includes("already")) {
+                  return showErr("This Gmail is already registered. Please tap Login.");
+                }
+                return showErr(res.error.message);
+              }
+              if (res.data && res.data.user) {
+                // Only upsert profile if an active session exists (RLS requires auth.uid() = id)
+                if (res.data.session) {
+                  try {
+                    const { error: profErr } = await sb
+                      .from("profiles")
+                      .upsert({ id: res.data.user.id, email: normalizedId, display_name: name, full_name: name }, { onConflict: "id" });
+                    if (profErr) {
+                      console.warn("Profile upsert skipped:", profErr.message);
+                    }
+                  } catch (profEx) {
+                    console.warn("Profile upsert error:", profEx);
+                  }
+                }
+                state.user = { id: res.data.user.id, name: name, identifier: normalizedId };
+              } else {
+                state.user = { name: name, identifier: normalizedId };
+              }
+            } else {
+              const users = getStoredUsers();
+              if (users.some((u) => u.identifier === normalizedId)) return showErr("This Gmail is already registered. Please tap Login.");
+              users.push({ name: name, identifier: normalizedId, password: password });
+              saveStoredUsers(users);
+              state.user = { name: name, identifier: normalizedId };
+            }
+          } else {
+            if (sb) {
+              const res = await sb.auth.signInWithPassword({ email: normalizedId, password: password });
+              if (res.error) return showErr(res.error.message);
+              const uid = res.data.user.id;
+              const displayName = await resolveCloudProfileName(res.data.user, normalizedId);
+              state.user = { id: uid, name: displayName, identifier: normalizedId };
+            } else {
+              const users = getStoredUsers();
+              const found = users.find((u) => u.identifier === normalizedId);
+              if (!found) return showErr("Account not found. Tap 'Register' first.");
+              if (found.password !== password) return showErr("Incorrect password.");
+              state.user = { name: found.name, identifier: found.identifier };
+            }
+          }
+
+          localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+          updateUserUI(state.user);
+          await loadCloudHistory();
+          hideScreen("screen-auth");
+          showScreen("screen-home");
+        } catch (err) {
+          showErr("Authentication failed. Please try again.");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+
+      forgotPwLink.addEventListener("click", () => {
+        authError.classList.add("hidden");
+        document.getElementById("forgot-error").classList.add("hidden");
+        authForm.classList.add("hidden");
+        forgotForm.classList.remove("hidden");
+      });
+
+      const shareTgBtn = document.getElementById("share-trip-tg-btn");
+      if (shareTgBtn) {
+        shareTgBtn.addEventListener("click", () => {
+          const text = state.lastBookingSummary || "Eavhy-Taxi Group Booking";
+          const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(window.location.href) + "&text=" + encodeURIComponent(text);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(shareUrl).catch(() => {});
+            }
+          } catch (e) {}
+          const toast = document.getElementById("share-toast");
+          if (toast) {
+            toast.textContent = "Telegram share link copied! (Preview blocks external popups)";
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 2500);
+          }
+        });
+      }
+
+      const copyTripBtn = document.getElementById("copy-trip-btn");
+      if (copyTripBtn) {
+        copyTripBtn.addEventListener("click", () => {
+          const text = state.lastBookingSummary || "Eavhy-Taxi Group Booking";
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).catch(() => {});
+            }
+          } catch (e) {}
+          const toast = document.getElementById("share-toast");
+          if (toast) {
+            toast.textContent = "Trip details copied!";
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 2000);
+          }
+        });
+      }
+      document.getElementById("forgot-back-btn").addEventListener("click", () => {
+        forgotForm.classList.add("hidden");
+        authForm.classList.remove("hidden");
+      });
+      document.getElementById("forgot-send-code-btn").addEventListener("click", async () => {
+        const fErr = document.getElementById("forgot-error");
+        const hint = document.getElementById("forgot-code-hint");
+        const btn = document.getElementById("forgot-send-code-btn");
+        fErr.classList.add("hidden");
+        hint.classList.add("hidden");
+        const identifier = document.getElementById("forgot-identifier").value.trim();
+        if (!isValidEmail(identifier)) {
+          fErr.textContent = "Enter your registered Gmail address.";
+          fErr.classList.remove("hidden");
+          return;
+        }
+        const normalizedId = identifier.toLowerCase();
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.forgotOtp = code;
+        state.forgotOtpTarget = normalizedId;
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+        const res = await sendRealEmailOtp(normalizedId, code, "Password Reset");
+        btn.disabled = false;
+        btn.textContent = "Resend";
+        if (!res.ok) {
+          fErr.textContent = res.error;
+          fErr.classList.remove("hidden");
+          return;
+        }
+        hint.textContent = "Reset code sent to " + normalizedId + ". Check your Gmail inbox (and Spam).";
+        hint.classList.remove("hidden");
+      });
+      forgotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fErr = document.getElementById("forgot-error");
+        fErr.classList.add("hidden");
+        const normalizedId = document.getElementById("forgot-identifier").value.trim().toLowerCase();
+        const otpInput = document.getElementById("forgot-otp-input").value.trim();
+        const newPw = document.getElementById("forgot-new-password").value;
+        if (!state.forgotOtp || state.forgotOtpTarget !== normalizedId || otpInput !== state.forgotOtp) {
+          fErr.textContent = "Invalid or missing 6-digit reset code.";
+          fErr.classList.remove("hidden");
+          return;
+        }
+        if (newPw.length < 6) {
+          fErr.textContent = "New password must be at least 6 characters.";
+          fErr.classList.remove("hidden");
+          return;
+        }
+        const users = getStoredUsers();
+        const idx = users.findIndex((u) => u.identifier === normalizedId);
+        if (idx !== -1) {
+          users[idx].password = newPw;
+          saveStoredUsers(users);
+          state.user = { name: users[idx].name, identifier: users[idx].identifier };
+        } else {
+          state.user = { name: normalizedId.split("@")[0], identifier: normalizedId };
+        }
+        localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+        updateUserUI(state.user);
+        forgotForm.classList.add("hidden");
+        authForm.classList.remove("hidden");
+        hideScreen("screen-auth");
+        showScreen("screen-home");
+      });
+
       document.getElementById("guest-btn").addEventListener("click", () => {
         state.user = { name: "Guest" };
         updateUserUI(state.user);
@@ -942,96 +2018,424 @@
         showScreen("screen-home");
       });
 
-      document.getElementById("auth-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("auth-identifier").value.trim().toLowerCase();
-        const password = document.getElementById("auth-password").value;
-        const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
-        if (!email || password.length < 6) return;
-        let isDriverAccount = false;
-        if (sb) {
-          const res = state.authMode === "register"
-            ? await sb.auth.signUp({ email, password, options: { data: { display_name: name } } })
-            : await sb.auth.signInWithPassword({ email, password });
-          if (res.error) return;
-          state.user = { id: res.data.user.id, name, identifier: email };
-          try {
-            const prof = await sb.from("profiles").select("role").eq("id", res.data.user.id).maybeSingle();
-            if (prof.data && String(prof.data.role || "").toLowerCase() === "driver") isDriverAccount = true;
-            const drv = await sb.from("drivers").select("id").eq("id", res.data.user.id).maybeSingle();
-            if (drv.data && drv.data.id) isDriverAccount = true;
-          } catch (err) {}
-        } else {
-          state.user = { name, identifier: email };
+      document.getElementById("logout-btn").addEventListener("click", doLogout);
+
+      const gpsBtn = document.getElementById("gps-btn");
+      if (gpsBtn) gpsBtn.addEventListener("click", () => detectCurrentLocation(false));
+
+      document.getElementById("map-pick-pickup-btn").addEventListener("click", () => {
+        mapPickMode = "pickup";
+        document.getElementById("map-hint-text").textContent = "Tap map to set pickup";
+        document.getElementById("map-hint").classList.remove("hidden");
+      });
+      document.getElementById("map-pick-dest-btn").addEventListener("click", () => {
+        mapPickMode = "dest";
+        document.getElementById("map-hint-text").textContent = "Tap map to set destination";
+        document.getElementById("map-hint").classList.remove("hidden");
+      });
+      document.getElementById("cancel-map-pick").addEventListener("click", () => {
+        mapPickMode = null;
+        document.getElementById("map-hint").classList.add("hidden");
+      });
+
+      document.querySelectorAll(".quick-dest").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
+          if (found) {
+            state.dest = { name: found.name, lat: found.lat, lng: found.lng };
+            syncInputs();
+            recalculateAndRender();
+          }
+        });
+      });
+
+      document.getElementById("trip-type-toggle")?.addEventListener("click", () => {
+        state.isRoundTrip = !state.isRoundTrip;
+        updateTripTypeUI();
+        updateFaresUI();
+      });
+
+      document.getElementById("schedule-toggle")?.addEventListener("click", () => {
+        state.isScheduled = !state.isScheduled;
+        if (state.isScheduled && !state.scheduledDate) {
+          const dInput = document.getElementById("schedule-date");
+          const tInput = document.getElementById("schedule-time");
+          const now = new Date();
+          if (dInput && !dInput.value) dInput.value = now.toISOString().split("T")[0];
+          if (tInput && !tInput.value) tInput.value = String((now.getHours() + 1) % 24).padStart(2, "0") + ":00";
+          state.scheduledDate = dInput ? dInput.value : "";
+          state.scheduledTime = tInput ? tInput.value : "";
         }
-        localStorage.setItem("eavhy_user", JSON.stringify(state.user));
-        updateUserUI(state.user);
-        hideScreen("screen-auth");
-        if (isDriverAccount) openDriverMode();
-        else showScreen("screen-home");
+        updateScheduleUI();
       });
 
-      document.getElementById("open-driver-mode-btn").addEventListener("click", openDriverMode);
-      document.getElementById("exit-driver-mode-btn").addEventListener("click", openMapBooking);
-      document.getElementById("driver-refresh-btn").addEventListener("click", loadDriverPendingRides);
-      document.getElementById("dn-decline-btn").addEventListener("click", () => {
-        document.getElementById("driver-notify-banner").classList.add("hidden");
-        pendingDriverRide = null;
-      });
-      document.getElementById("dn-accept-btn").addEventListener("click", async () => {
-        document.getElementById("driver-notify-banner").classList.add("hidden");
-        if (!pendingDriverRide) return;
-        const ride = pendingDriverRide;
-        pendingDriverRide = null;
-        if (sb && ride.id) await sb.from("rides").update({ status: "driver_assigned" }).eq("id", ride.id);
-        openDriverMode();
-        drawDriverPickupRoute(ride);
+      document.getElementById("schedule-date")?.addEventListener("change", (e) => {
+        state.scheduledDate = e.target.value;
+        updateScheduleUI();
       });
 
-      document.getElementById("tab-login").addEventListener("click", () => { state.authMode = "login"; document.getElementById("auth-name-wrap").classList.add("hidden"); });
-      document.getElementById("tab-register").addEventListener("click", () => { state.authMode = "register"; document.getElementById("auth-name-wrap").classList.remove("hidden"); });
+      document.getElementById("schedule-time")?.addEventListener("change", (e) => {
+        state.scheduledTime = e.target.value;
+        updateScheduleUI();
+      });
 
-      document.getElementById("open-nearby-cars-btn").addEventListener("click", async () => {
-        await loadCloudDrivers();
+      document.getElementById("open-nearby-cars-btn")?.addEventListener("click", () => {
         renderNearbyCars();
-        document.getElementById("nearby-cars-modal").classList.remove("hidden");
+        document.getElementById("nearby-cars-modal")?.classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
       });
-      document.getElementById("close-nearby-cars-btn").addEventListener("click", () => document.getElementById("nearby-cars-modal").classList.add("hidden"));
+
+      document.getElementById("close-nearby-cars-btn")?.addEventListener("click", () => {
+        document.getElementById("nearby-cars-modal")?.classList.add("hidden");
+      });
+
+      document.getElementById("nearby-cars-modal")?.addEventListener("click", (e) => {
+        if (e.target.id === "nearby-cars-modal") {
+          e.target.classList.add("hidden");
+        }
+      });
 
       document.getElementById("to-checkout-btn").addEventListener("click", () => {
-        const fare = state.fares[state.vehicle];
+        const finalFare = getFinalFare();
+        const totalStr = "$" + finalFare.toFixed(2);
         document.getElementById("checkout-vehicle-badge").textContent = PRICING[state.vehicle].label;
         document.getElementById("checkout-pickup").textContent = state.pickup.name;
         document.getElementById("checkout-dest").textContent = state.dest.name;
         document.getElementById("checkout-distance").textContent = state.distanceKm.toFixed(1) + " km";
         document.getElementById("checkout-time").textContent = "~" + state.durationMin + " min";
-        document.getElementById("checkout-total").textContent = "$" + fare.toFixed(2);
-        document.getElementById("checkout-total-khr").textContent = "≈ " + Math.round(fare * 4100).toLocaleString("en-US") + " ៛";
-        document.getElementById("pay-btn-amount").textContent = "$" + fare.toFixed(2);
-        document.getElementById("khqr-amount").textContent = "$" + fare.toFixed(2);
+        document.getElementById("checkout-total").textContent = totalStr;
+        const khrEl = document.getElementById("checkout-total-khr");
+        if (khrEl) khrEl.textContent = "≈ " + formatKhr(finalFare);
+        document.getElementById("pay-btn-amount").textContent = totalStr;
+        document.getElementById("khqr-amount").textContent = totalStr;
+        const khqrKhr = document.getElementById("khqr-amount-khr");
+        if (khqrKhr) khqrKhr.textContent = "≈ " + formatKhr(finalFare);
+        updateFareBreakdownUI();
+        state.khqrRef = "REF-" + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById("khqr-ref").textContent = state.khqrRef;
+        state.isSubmitting = false;
+        updatePayButtonLock();
         showScreen("screen-checkout");
       });
-      document.getElementById("back-to-booking-btn").addEventListener("click", () => hideScreen("screen-checkout"));
+
+      document.getElementById("back-to-booking-btn")?.addEventListener("click", () => {
+        hideScreen("screen-checkout");
+      });
 
       document.querySelectorAll(".pay-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
-          state.paymentMethod = tab.dataset.pay;
+          const method = tab.dataset.pay;
+          if (!method) return;
+          state.paymentMethod = method;
+          document.querySelectorAll(".pay-tab").forEach((t) => {
+            const active = t.dataset.pay === method;
+            t.className = active
+              ? "pay-tab py-2.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold flex flex-col items-center gap-1 transition"
+              : "pay-tab py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex flex-col items-center gap-1 transition";
+          });
           document.querySelectorAll(".pay-panel").forEach((p) => p.classList.add("hidden"));
-          document.getElementById("pay-panel-" + state.paymentMethod).classList.remove("hidden");
+          document.getElementById("pay-panel-" + method)?.classList.remove("hidden");
+          updatePayButtonLock();
         });
       });
 
-      document.getElementById("pay-now-btn").addEventListener("click", () => {
+      document.getElementById("swap-route-btn")?.addEventListener("click", () => {
+        const tmp = state.pickup;
+        state.pickup = state.dest;
+        state.dest = tmp;
+        syncInputs();
+        recalculateAndRender();
+        showToast("Pickup & dropoff swapped");
+      });
+
+      // Live Autocomplete on Pickup & Destination
+      const autoList = document.getElementById("autocomplete-list");
+      function bindAutocomplete(inputId, targetKey) {
+        const input = document.getElementById(inputId);
+        if (!input || !autoList) return;
+        input.addEventListener("input", () => {
+          const q = input.value.trim().toLowerCase();
+          if (!q) { autoList.classList.add("hidden"); return; }
+          const matches = LANDMARKS.filter((l) => (l.name + " " + l.area).toLowerCase().includes(q)).slice(0, 6);
+          if (!matches.length) { autoList.classList.add("hidden"); return; }
+          autoList.innerHTML = matches.map((m) =>
+            '<button type="button" data-name="' + m.name + '" class="auto-item w-full text-left px-3 py-2 hover:bg-emerald-50 text-xs flex justify-between">' +
+            '<span class="font-bold text-slate-800">' + m.name + '</span>' +
+            '<span class="text-[10px] text-slate-400">' + m.area + '</span></button>'
+          ).join("");
+          autoList.classList.remove("hidden");
+          autoList.querySelectorAll(".auto-item").forEach((item) => {
+            item.addEventListener("click", () => {
+              const found = LANDMARKS.find((l) => l.name === item.dataset.name);
+              if (found) {
+                state[targetKey] = { name: found.name, lat: found.lat, lng: found.lng };
+                syncInputs();
+                recalculateAndRender();
+              }
+              autoList.classList.add("hidden");
+            });
+          });
+        });
+      }
+      bindAutocomplete("pickup-input", "pickup");
+      bindAutocomplete("dest-input", "dest");
+
+      // Promo Code Apply
+      document.getElementById("apply-promo-btn")?.addEventListener("click", () => {
+        const code = (document.getElementById("promo-code-input")?.value || "").trim().toUpperCase();
+        const fb = document.getElementById("promo-feedback");
+        const raw = state.fares[state.vehicle] || 0;
+        if (code === "FIRST10") {
+          state.promoCode = code;
+          state.promoDiscount = Number((raw * 0.1).toFixed(2));
+          if (fb) { fb.textContent = "FIRST10 applied: 10% off!"; fb.className = "text-[10.5px] font-semibold mt-1 text-emerald-700"; fb.classList.remove("hidden"); }
+        } else if (code === "VIP5") {
+          state.promoCode = code;
+          state.promoDiscount = Math.min(5, Math.max(0, raw - 0.5));
+          if (fb) { fb.textContent = "VIP5 applied: -$5.00 off!"; fb.className = "text-[10.5px] font-semibold mt-1 text-emerald-700"; fb.classList.remove("hidden"); }
+        } else {
+          state.promoCode = "";
+          state.promoDiscount = 0;
+          if (fb) { fb.textContent = "Invalid code. Try FIRST10 or VIP5."; fb.className = "text-[10.5px] font-semibold mt-1 text-red-600"; fb.classList.remove("hidden"); }
+        }
+        const finalFare = getFinalFare();
+        const totalStr = "$" + finalFare.toFixed(2);
+        document.getElementById("checkout-total").textContent = totalStr;
+        const khrEl = document.getElementById("checkout-total-khr");
+        if (khrEl) khrEl.textContent = "≈ " + formatKhr(finalFare);
+        document.getElementById("pay-btn-amount").textContent = totalStr;
+        document.getElementById("khqr-amount").textContent = totalStr;
+        const khqrKhr = document.getElementById("khqr-amount-khr");
+        if (khqrKhr) khqrKhr.textContent = "≈ " + formatKhr(finalFare);
+        updateFareBreakdownUI();
+        updateFaresUI();
+      });
+
+      // Dynamic Saved Places Add
+      document.getElementById("add-place-btn")?.addEventListener("click", () => {
+        const label = (document.getElementById("new-place-label")?.value || "").trim();
+        const name = (document.getElementById("new-place-name")?.value || "").trim();
+        if (!label || !name) return showToast("Enter label and address");
+        const custom = JSON.parse(localStorage.getItem("eavhy_saved_places") || "[]");
+        custom.push({ id: "c-" + Date.now(), label: label, name: name, lat: state.dest.lat, lng: state.dest.lng });
+        localStorage.setItem("eavhy_saved_places", JSON.stringify(custom));
+        document.getElementById("new-place-label").value = "";
+        document.getElementById("new-place-name").value = "";
+        renderSavedPlaces();
+        showToast("Saved " + label + "!");
+      });
+
+      // Cancel Ride Button
+      document.getElementById("cancel-ride-btn")?.addEventListener("click", async () => {
+        const id = state.activeBookingId;
+        if (!id) return;
+        const cancelBtn = document.getElementById("cancel-ride-btn");
+        cancelBtn.disabled = true;
+        cancelBtn.textContent = "Cancelling...";
+        if (sb && state.user && state.user.id) {
+          try { await sb.from("rides").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
+        }
+        const tgToken = (localStorage.getItem("eavhy_tg_token") || DEFAULT_TG_TOKEN).trim();
+        const tgChatId = (localStorage.getItem("eavhy_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
+        try {
+          await fetch("https://api.telegram.org/bot" + tgToken + "/sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: tgChatId, text: "❌ Ride Cancelled by Passenger\nBooking ID: " + id })
+          });
+        } catch (e) {}
+        document.getElementById("confirm-live-status").textContent = "Cancelled";
+        showToast("Ride " + id + " cancelled");
+        cancelBtn.classList.add("hidden");
+      });
+
+      // Driver Rating Stars
+      document.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedRating = Number(btn.dataset.star);
+          document.querySelectorAll(".star-btn").forEach((s) => {
+            s.classList.toggle("text-amber-400", Number(s.dataset.star) <= state.selectedRating);
+            s.classList.toggle("text-slate-300", Number(s.dataset.star) > state.selectedRating);
+          });
+        });
+      });
+      document.getElementById("submit-rating-btn")?.addEventListener("click", async () => {
+        if (!state.selectedRating) return showToast("Tap a star first");
+        const comment = (document.getElementById("rating-comment")?.value || "").trim();
+        if (sb && state.activeBookingId) {
+          try { await sb.from("rides").update({ rating: state.selectedRating, rating_comment: comment }).eq("id", state.activeBookingId); } catch (e) {}
+        }
+        showToast("Thanks! Rated " + state.selectedRating + "/5 ★");
+        document.getElementById("rating-card")?.classList.add("hidden");
+      });
+
+      // Remember Vehicle Class selection
+      document.querySelectorAll(".vehicle-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.vehicle = card.dataset.vehicle;
+          localStorage.setItem("eavhy_pref_vehicle", state.vehicle);
+          document.querySelectorAll(".vehicle-card").forEach((c) => {
+            c.classList.remove("border-emerald-500", "bg-emerald-50/60");
+            c.classList.add("border-slate-200", "bg-white");
+          });
+          card.classList.remove("border-slate-200", "bg-white");
+          card.classList.add("border-emerald-500", "bg-emerald-50/60");
+          updateFaresUI();
+        });
+      });
+
+      document.getElementById("receipt-file-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        state.receiptFile = file;
+        const preview = document.getElementById("receipt-preview-img");
+        const prompt = document.getElementById("receipt-upload-prompt");
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove("hidden");
+        prompt.classList.add("hidden");
+        const simBtn = document.getElementById("khqr-simulate-btn");
+        if (simBtn) {
+          simBtn.disabled = false;
+          simBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+        document.getElementById("khqr-status-text").textContent = "Receipt attached — tap Done below";
+        updatePayButtonLock();
+      });
+
+      document.getElementById("khqr-simulate-btn").addEventListener("click", () => {
+        if (!state.receiptFile) {
+          document.getElementById("khqr-status-text").textContent = "Please upload your payment receipt first!";
+          return;
+        }
+        state.khqrVerified = true;
+        document.getElementById("khqr-status-text").textContent = "Sending receipt to admin Telegram...";
+        document.getElementById("khqr-paid-overlay").classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => document.getElementById("pay-now-btn").click(), 400);
+      });
+
+      document.getElementById("pay-now-btn").addEventListener("click", async () => {
+        if (state.isSubmitting) return;
+        if (state.paymentMethod === "khqr" && !state.receiptFile) {
+          document.getElementById("khqr-status-text").textContent = "Please upload your payment receipt first!";
+          return;
+        }
+        state.isSubmitting = true;
+        updatePayButtonLock();
+        const overlay = document.getElementById("processing-overlay");
+        const statusText = document.getElementById("processing-status");
+        overlay.classList.remove("hidden");
+        statusText.textContent = state.paymentMethod === "khqr" ? "Uploading receipt to admin..." : "Verifying payment confirmation...";
+
         const bookingId = "TX-" + Math.floor(100000 + Math.random() * 900000);
-        const pickedCar = getSelectedCar();
+        const timestamp = new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh", dateStyle: "medium", timeStyle: "short" }) + " (ICT)";
+        const finalFare = getFinalFare();
+        const total = "$" + finalFare.toFixed(2);
+        const phone = (document.getElementById("passenger-phone-input")?.value || "").trim() || "N/A";
+        const note = (document.getElementById("passenger-note-input")?.value || "").trim() || "None";
+        const flight = (document.getElementById("flight-number-input")?.value || "").trim();
+        const payNames = {
+          cash: "Cash (Pending Verify)",
+          khqr: "ABA KHQR (Pending Verify)",
+          card: "Card (Pending Verify)"
+        };
+        const isPendingKhqr = state.paymentMethod === "khqr";
+        const headerLine = isPendingKhqr
+          ? "⏳ NEW RECEIPT — PENDING VERIFICATION"
+          : "⏳ NEW " + state.paymentMethod.toUpperCase() + " BOOKING — PENDING VERIFICATION";
+        const message = [
+          headerLine,
+          "Booking ID: " + bookingId,
+          "Ref: " + (state.khqrRef || "N/A"),
+          "Passenger: " + (state.user ? state.user.name : "Guest"),
+          "Phone/TG: " + phone,
+          "Pickup: " + state.pickup.name,
+          "Destination: " + state.dest.name,
+          "Vehicle: " + PRICING[state.vehicle].label,
+          flight ? "Flight: " + flight : null,
+          "Promo: " + (state.promoCode || "None"),
+          "Note: " + note,
+          "Amount: " + total + " (" + formatKhr(finalFare) + ")",
+          "Payment: " + payNames[state.paymentMethod],
+          "Timestamp: " + timestamp
+        ].filter(Boolean).join("\n");
+        state.lastBookingSummary = message;
+        state.activeBookingId = bookingId;
+
+        const tgToken = (localStorage.getItem("eavhy_tg_token") || DEFAULT_TG_TOKEN).trim();
+        const tgChatId = (localStorage.getItem("eavhy_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
+        const subtitle = document.getElementById("tg-delivery-subtitle");
+        const badge = document.getElementById("tg-delivery-badge");
+        let sentLive = false;
+
+        if (tgToken && tgChatId) {
+          try {
+            const replyMarkup = {
+              inline_keyboard: [[
+                { text: "✅ Paid", callback_data: "paid:" + bookingId },
+                { text: "❌ Deny", callback_data: "deny:" + bookingId }
+              ]]
+            };
+            let res;
+            if (isPendingKhqr && state.receiptFile) {
+              const formData = new FormData();
+              formData.append("chat_id", tgChatId);
+              formData.append("photo", state.receiptFile);
+              formData.append("caption", message);
+              formData.append("reply_markup", JSON.stringify(replyMarkup));
+              res = await fetch("https://api.telegram.org/bot" + tgToken + "/sendPhoto", { method: "POST", body: formData });
+            } else {
+              res = await fetch("https://api.telegram.org/bot" + tgToken + "/sendMessage", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  chat_id: tgChatId,
+                  text: message,
+                  reply_markup: replyMarkup
+                })
+              });
+            }
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              sentLive = true;
+              try {
+                await fetch("https://api.telegram.org/bot" + tgToken + "/sendLocation", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chat_id: tgChatId,
+                    latitude: state.pickup.lat,
+                    longitude: state.pickup.lng,
+                    reply_to_message_id: data.result && data.result.message_id ? data.result.message_id : undefined
+                  })
+                });
+              } catch (locErr) {}
+              if (subtitle) subtitle.textContent = "Booking + location sent! Waiting for Paid/Deny.";
+              if (badge) badge.textContent = "PENDING ⏳";
+            } else {
+              if (subtitle) subtitle.textContent = "Telegram error: " + (data.description || "Check token/chat ID");
+              if (badge) badge.textContent = "ERROR";
+            }
+          } catch (err) {
+            if (subtitle) subtitle.textContent = "Network error sending to Telegram";
+            if (badge) badge.textContent = "FAILED";
+          }
+        }
+
+        state.history.unshift({
+          id: bookingId,
+          pickup: state.pickup.name,
+          dest: state.dest.name,
+          vehicle: PRICING[state.vehicle].label,
+          total: total,
+          time: timestamp
+        });
+        renderHistory();
+
         if (sb && state.user && state.user.id) {
           sb.from("rides").insert({
             id: bookingId,
             user_id: state.user.id,
-            driver_id: pickedCar && pickedCar.driverId ? pickedCar.driverId : null,
-            driver_name: pickedCar ? pickedCar.driver : null,
-            car_model: pickedCar ? pickedCar.model : null,
-            plate_number: pickedCar ? pickedCar.plate : null,
             pickup_name: state.pickup.name,
             dest_name: state.dest.name,
             vehicle: PRICING[state.vehicle].label,
@@ -1040,43 +2444,190 @@
             status: "pending"
           }).then(() => {});
         }
+
         document.getElementById("confirm-booking-id").textContent = bookingId;
+        document.getElementById("tg-id").textContent = bookingId;
+        document.getElementById("tg-pickup").textContent = state.pickup.name;
+        document.getElementById("tg-dest").textContent = state.dest.name;
+        document.getElementById("tg-vehicle").textContent = PRICING[state.vehicle].label;
+        document.getElementById("tg-total").textContent = total;
+        document.getElementById("tg-time").textContent = timestamp;
+        document.getElementById("confirm-pay-method").textContent = payNames[state.paymentMethod] + " • " + (sentLive ? "Telegram Sent ✅" : "Paid");
+
+        overlay.classList.add("hidden");
+        setTimeout(() => { state.isSubmitting = false; updatePayButtonLock(); }, 3000);
+        const cancelBtn = document.getElementById("cancel-ride-btn");
+        if (cancelBtn) { cancelBtn.classList.remove("hidden"); cancelBtn.disabled = false; cancelBtn.textContent = "Cancel Ride"; }
         showScreen("screen-confirm");
-        startDriverTracking();
       });
 
       document.getElementById("book-another-btn").addEventListener("click", () => {
-        stopDriverTracking();
         hideScreen("screen-confirm");
         hideScreen("screen-checkout");
       });
 
       document.getElementById("back-to-menu-btn").addEventListener("click", () => showScreen("screen-home"));
-      document.getElementById("menu-book-now-btn").addEventListener("click", openMapBooking);
+      document.getElementById("menu-book-now-btn").addEventListener("click", () => {
+        state.isScheduled = false;
+        updateScheduleUI();
+        openMapBooking();
+      });
+      document.getElementById("menu-open-settings-top").addEventListener("click", () => showScreen("screen-profile"));
+      document.getElementById("profile-logout-btn").addEventListener("click", doLogout);
+
+      document.getElementById("save-profile-btn").addEventListener("click", async () => {
+        const newName = document.getElementById("setting-name-input").value.trim();
+        if (newName && state.user) {
+          state.user.name = newName;
+          localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+          if (sb && state.user.id) {
+            await sb.from("profiles").upsert({
+              id: state.user.id,
+              email: state.user.identifier,
+              display_name: newName,
+              full_name: newName
+            }, { onConflict: "id" });
+            try {
+              await sb.auth.updateUser({ data: { display_name: newName, full_name: newName } });
+            } catch (e) {}
+          }
+          updateUserUI(state.user);
+          const btn = document.getElementById("save-profile-btn");
+          const orig = btn.textContent;
+          btn.textContent = "Saved!";
+          setTimeout(() => { btn.textContent = orig; }, 1200);
+        }
+      });
+
       document.querySelectorAll(".menu-nav-btn, .bottom-nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const t = btn.dataset.goto;
-          if (t === "map") openMapBooking();
-          else if (t === "history") showScreen("screen-history");
-          else if (t === "places") showScreen("screen-places");
-          else if (t === "profile") showScreen("screen-profile");
-          else showScreen("screen-home");
+          const target = btn.dataset.goto;
+          if (target === "map") openMapBooking();
+          else if (target === "history") { renderHistory(); showScreen("screen-history"); }
+          else if (target === "places") { renderSavedPlaces(); showScreen("screen-places"); }
+          else if (target === "profile") showScreen("screen-profile");
+          else if (target === "home") showScreen("screen-home");
         });
       });
-      document.querySelectorAll(".sub-back-btn").forEach((btn) => btn.addEventListener("click", () => { ["screen-history", "screen-places", "screen-profile"].forEach(hideScreen); showScreen("screen-home"); }));
-      document.querySelectorAll(".quick-dest").forEach((btn) => btn.addEventListener("click", () => {
-        const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
-        if (found) { state.dest = { name: found.name, lat: found.lat, lng: found.lng }; syncInputs(); recalculateAndRender(); }
-      }));
+
+      document.querySelectorAll(".sub-back-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          hideScreen("screen-history");
+          hideScreen("screen-places");
+          hideScreen("screen-profile");
+          showScreen("screen-home");
+        });
+      });
+
+      document.querySelectorAll(".menu-vehicle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = btn.dataset.pickVehicle;
+          state.vehicle = v;
+          const card = document.querySelector('.vehicle-card[data-vehicle="' + v + '"]');
+          if (card) card.click();
+          openMapBooking();
+        });
+      });
+
+      document.querySelectorAll(".saved-place-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = LANDMARKS.find((l) => l.name === btn.dataset.landmark);
+          if (found) {
+            state.dest = { name: found.name, lat: found.lat, lng: found.lng };
+            syncInputs();
+            recalculateAndRender();
+          }
+          openMapBooking();
+        });
+      });
+
+      const devModal = document.getElementById("dev-modal");
+      document.getElementById("open-dev-btn")?.addEventListener("click", () => devModal?.classList.remove("hidden"));
+      document.getElementById("profile-open-api-btn")?.addEventListener("click", () => devModal?.classList.remove("hidden"));
+      document.getElementById("open-dev-confirm-btn")?.addEventListener("click", () => devModal?.classList.remove("hidden"));
+      document.getElementById("close-dev-btn")?.addEventListener("click", () => devModal?.classList.add("hidden"));
+
+      document.getElementById("save-tg-config-btn")?.addEventListener("click", () => {
+        const tok = document.getElementById("tg-token-input")?.value.trim();
+        const cid = document.getElementById("tg-chatid-input")?.value.trim();
+        if (tok) localStorage.setItem("eavhy_tg_token", tok);
+        if (cid) localStorage.setItem("eavhy_tg_chat_id", cid);
+        const status = document.getElementById("tg-test-status");
+        if (status) {
+          status.textContent = "Saved!";
+          status.className = "text-[11px] font-semibold pt-0.5 text-emerald-400";
+          status.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("test-tg-btn")?.addEventListener("click", async () => {
+        const tok = (document.getElementById("tg-token-input")?.value.trim() || localStorage.getItem("eavhy_tg_token") || DEFAULT_TG_TOKEN);
+        const cid = (document.getElementById("tg-chatid-input")?.value.trim() || localStorage.getItem("eavhy_tg_chat_id") || DEFAULT_TG_CHAT_ID);
+        const status = document.getElementById("tg-test-status");
+        if (status) {
+          status.textContent = "Sending test message...";
+          status.className = "text-[11px] font-semibold pt-0.5 text-sky-300";
+          status.classList.remove("hidden");
+        }
+        try {
+          const res = await fetch("https://api.telegram.org/bot" + tok + "/sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: cid, text: "✅ Eavhy-Taxi Group Telegram test OK" })
+          });
+          const data = await res.json();
+          if (status) {
+            if (res.ok && data.ok) {
+              status.textContent = "Test delivered to Telegram ✅";
+              status.className = "text-[11px] font-semibold pt-0.5 text-emerald-400";
+            } else {
+              status.textContent = "Error: " + (data.description || "Check Token/Chat ID");
+              status.className = "text-[11px] font-semibold pt-0.5 text-red-400";
+            }
+          }
+        } catch (err) {
+          if (status) {
+            status.textContent = "Network error sending test.";
+            status.className = "text-[11px] font-semibold pt-0.5 text-red-400";
+          }
+        }
+      });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       if (window.lucide) lucide.createIcons();
-      applyLang(currentLang);
       syncInputs();
+      renderSavedPlaces();
       initMap();
       bindEvents();
-      loadCloudDrivers();
+      const updateOnline = () => document.getElementById("offline-banner")?.classList.toggle("hidden", navigator.onLine);
+      window.addEventListener("online", updateOnline);
+      window.addEventListener("offline", updateOnline);
+      updateOnline();
+      try {
+        if (sb) {
+          const sRes = await sb.auth.getSession();
+          const session = sRes.data && sRes.data.session;
+          if (session && session.user) {
+            const email = session.user.email || "";
+            const displayName = await resolveCloudProfileName(session.user, email);
+            state.user = { id: session.user.id, name: displayName, identifier: email };
+            localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+            updateUserUI(state.user);
+            await loadCloudHistory();
+            hideScreen("screen-auth");
+            showScreen("screen-home");
+            return;
+          }
+        }
+        const saved = localStorage.getItem("eavhy_user");
+        if (saved) {
+          state.user = JSON.parse(saved);
+          updateUserUI(state.user);
+          hideScreen("screen-auth");
+          showScreen("screen-home");
+        }
+      } catch (e) {}
     });
   </script>
 </body>
