@@ -1840,7 +1840,7 @@
               const res = await sb.auth.signUp({
                 email: normalizedId,
                 password: password,
-                options: { data: { full_name: name } }
+                options: { data: { full_name: name, display_name: name } }
               });
               if (res.error) {
                 if ((res.error.message || "").toLowerCase().includes("already")) {
@@ -1849,7 +1849,19 @@
                 return showErr(res.error.message);
               }
               if (res.data && res.data.user) {
-                await sb.from("profiles").upsert({ id: res.data.user.id, email: normalizedId, full_name: name });
+                // Only upsert profile if an active session exists (RLS requires auth.uid() = id)
+                if (res.data.session) {
+                  try {
+                    const { error: profErr } = await sb
+                      .from("profiles")
+                      .upsert({ id: res.data.user.id, email: normalizedId, display_name: name, full_name: name }, { onConflict: "id" });
+                    if (profErr) {
+                      console.warn("Profile upsert skipped:", profErr.message);
+                    }
+                  } catch (profEx) {
+                    console.warn("Profile upsert error:", profEx);
+                  }
+                }
                 state.user = { id: res.data.user.id, name: name, identifier: normalizedId };
               } else {
                 state.user = { name: name, identifier: normalizedId };
@@ -2472,8 +2484,12 @@
             await sb.from("profiles").upsert({
               id: state.user.id,
               email: state.user.identifier,
+              display_name: newName,
               full_name: newName
-            });
+            }, { onConflict: "id" });
+            try {
+              await sb.auth.updateUser({ data: { display_name: newName, full_name: newName } });
+            } catch (e) {}
           }
           updateUserUI(state.user);
           const btn = document.getElementById("save-profile-btn");
