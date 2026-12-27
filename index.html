@@ -89,8 +89,8 @@
           <span class="hidden sm:inline">API &amp; Setup</span>
           <span class="sm:hidden">API</span>
         </button>
-        <button id="logout-btn" title="Logout" class="hidden p-2 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 shadow-lg border border-slate-200 transition active:scale-95">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <button id="logout-btn" title="Profile &amp; Settings" class="hidden p-2 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 shadow-lg border border-slate-200 transition active:scale-95">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     </header>
@@ -497,13 +497,26 @@
               <p id="profile-display-id" class="text-xs text-slate-500">guest</p>
             </div>
           </div>
-          <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
             <div>
               <label class="text-[10px] font-semibold text-slate-500 uppercase">Display Name</label>
               <input id="setting-name-input" type="text" class="mt-0.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
             </div>
-            <button id="save-profile-btn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-              Save Profile
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Phone Number</label>
+              <input id="setting-phone-input" type="tel" placeholder="e.g. 012 345 678" class="mt-0.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">Email (Gmail)</label>
+              <input id="setting-email-input" type="email" placeholder="you@gmail.com" class="mt-0.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+              <p class="text-[9.5px] text-slate-400 mt-0.5">Changing email sends a confirmation link to the new Gmail.</p>
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500 uppercase">New Password (leave blank to keep)</label>
+              <input id="setting-password-input" type="password" placeholder="••••••••" class="mt-0.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <button id="save-profile-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-[0.99]">
+              Save Profile Changes
             </button>
           </div>
         </div>
@@ -531,6 +544,39 @@
             <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
             <span>Telegram Bot &amp; .env Setup</span>
           </button>
+        </div>
+
+        <!-- ADMIN PANEL (Only visible to Admin Gmail) -->
+        <div id="admin-panel" class="hidden bg-white rounded-2xl p-4 border-2 border-emerald-500/40 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot"></span>
+              <p class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Admin Panel</p>
+            </div>
+            <span class="text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Admin Only</span>
+          </div>
+
+          <!-- Registered Users (Gmail) -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800">Registered Users (Gmail)</h3>
+              <button type="button" onclick="loadAdminUsers()" class="text-[10.5px] font-bold text-emerald-600 hover:text-emerald-700">Refresh</button>
+            </div>
+            <div id="admin-users-list" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+              <p class="text-slate-400 text-[11px]">Loading users...</p>
+            </div>
+          </div>
+
+          <!-- Drivers Availability -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800">Drivers Availability</h3>
+              <button type="button" onclick="loadAdminDrivers()" class="text-[10.5px] font-bold text-emerald-600 hover:text-emerald-700">Refresh</button>
+            </div>
+            <div id="admin-drivers-list" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+              <p class="text-slate-400 text-[11px]">Loading drivers...</p>
+            </div>
+          </div>
         </div>
 
         <button id="profile-logout-btn" class="w-full py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
@@ -2162,6 +2208,18 @@
       document.getElementById("profile-display-id").textContent = user && user.identifier ? user.identifier : "guest";
       document.getElementById("profile-avatar").textContent = name[0].toUpperCase();
       document.getElementById("setting-name-input").value = name;
+      const phoneEl = document.getElementById("setting-phone-input");
+      if (phoneEl) phoneEl.value = (user && user.phone) ? user.phone : "";
+      const emailEl = document.getElementById("setting-email-input");
+      if (emailEl) emailEl.value = (user && user.identifier) ? user.identifier : "";
+      const pwEl = document.getElementById("setting-password-input");
+      if (pwEl) pwEl.value = "";
+      const adminPanel = document.getElementById("admin-panel");
+      if (adminPanel) {
+        const showAdmin = isAdminUser(user);
+        adminPanel.classList.toggle("hidden", !showAdmin);
+        if (showAdmin) { loadAdminUsers(); loadAdminDrivers(); }
+      }
     }
 
     function openMapBooking() {
@@ -2211,6 +2269,7 @@
     }
 
     async function doLogout() {
+      if (!confirm("Are you sure you want to log out?")) return;
       if (sb) {
         try { await sb.auth.signOut(); } catch (e) {}
       }
@@ -2519,7 +2578,10 @@
         showScreen("screen-home");
       });
 
-      document.getElementById("logout-btn").addEventListener("click", doLogout);
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        showScreen("screen-profile");
+        if (isAdminUser(state.user)) { loadAdminUsers(); loadAdminDrivers(); }
+      });
 
       const gpsBtn = document.getElementById("gps-btn");
       if (gpsBtn) gpsBtn.addEventListener("click", () => detectCurrentLocation(false));
@@ -3051,26 +3113,54 @@
       document.getElementById("profile-logout-btn").addEventListener("click", doLogout);
 
       document.getElementById("save-profile-btn").addEventListener("click", async () => {
+        if (!state.user) return;
         const newName = document.getElementById("setting-name-input").value.trim();
-        if (newName && state.user) {
-          state.user.name = newName;
+        const newPhone = (document.getElementById("setting-phone-input")?.value || "").trim();
+        const newEmail = (document.getElementById("setting-email-input")?.value || "").trim().toLowerCase();
+        const newPassword = document.getElementById("setting-password-input")?.value || "";
+        const btn = document.getElementById("save-profile-btn");
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        try {
+          if (newName) state.user.name = newName;
+          state.user.phone = newPhone;
           localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+
           if (sb && state.user.id) {
             await sb.from("profiles").upsert({
               id: state.user.id,
-              email: state.user.identifier,
-              display_name: newName,
-              full_name: newName
+              email: newEmail || state.user.identifier,
+              display_name: state.user.name,
+              full_name: state.user.name,
+              phone: newPhone
             }, { onConflict: "id" });
-            try {
-              await sb.auth.updateUser({ data: { display_name: newName, full_name: newName } });
-            } catch (e) {}
+
+            const authUpdates = { data: { display_name: state.user.name, full_name: state.user.name, phone: newPhone } };
+            if (newEmail && newEmail !== (state.user.identifier || "").toLowerCase()) authUpdates.email = newEmail;
+            if (newPassword && newPassword.length >= 6) authUpdates.password = newPassword;
+
+            const { error: authErr } = await sb.auth.updateUser(authUpdates);
+            if (authErr) {
+              showToast("Auth error: " + authErr.message);
+            } else if (authUpdates.email) {
+              showToast("Saved! Check new Gmail to confirm.");
+            } else {
+              showToast("Profile updated!");
+            }
+          } else {
+            showToast("Profile updated!");
           }
+
           updateUserUI(state.user);
-          const btn = document.getElementById("save-profile-btn");
-          const orig = btn.textContent;
           btn.textContent = "Saved!";
-          setTimeout(() => { btn.textContent = orig; }, 1200);
+        } catch (e) {
+          showToast("Error saving profile");
+          btn.textContent = orig;
+        } finally {
+          btn.disabled = false;
+          setTimeout(() => { btn.textContent = orig; }, 1400);
         }
       });
 
@@ -3206,6 +3296,148 @@
         }
       } catch (e) {}
     });
+
+    // ============================================================
+    // ADMIN PANEL HELPERS (Only for Admin Gmail account)
+    // ============================================================
+    const ADMIN_EMAILS = ["tyheangl65@gmail.com"];
+
+    function isAdminUser(user) {
+      if (!user || !user.identifier) return false;
+      return ADMIN_EMAILS.includes(String(user.identifier).trim().toLowerCase());
+    }
+
+    async function loadAdminUsers() {
+      const container = document.getElementById("admin-users-list");
+      if (!container) return;
+      if (!sb) {
+        container.innerHTML = '<p class="text-slate-400 text-[11px]">Supabase not connected.</p>';
+        return;
+      }
+      container.innerHTML = '<p class="text-slate-400 text-[11px]">Loading registered users...</p>';
+      try {
+        const { data: users, error } = await sb
+          .from("profiles")
+          .select("id, email, full_name, display_name, phone, role")
+          .order("created_at", { ascending: false });
+        if (error) {
+          container.innerHTML = '<p class="text-red-500 text-[11px]">Error: ' + error.message + '</p>';
+          return;
+        }
+        if (!users || !users.length) {
+          container.innerHTML = '<p class="text-slate-400 text-[11px]">No registered users found.</p>';
+          return;
+        }
+        container.innerHTML = users.map((u) => {
+          const uname = (u.full_name || u.display_name || "No Name").replace(/'/g, "");
+          const role = (u.role || "user").toLowerCase();
+          const isAdmin = role === "admin" || ADMIN_EMAILS.includes(String(u.email || "").toLowerCase());
+          const actionBtn = isAdmin
+            ? '<span class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0">Admin</span>'
+            : (role === "driver"
+                ? '<button type="button" onclick="setUserRole(\'' + u.id + '\', \'user\')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">Remove Driver</button>'
+                : '<button type="button" onclick="assignUserAsDriver(\'' + u.id + '\', \'' + uname + '\', \'' + (u.phone || "") + '\')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shrink-0">Make Driver</button>');
+          return '<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<p class="font-bold text-slate-800 truncate">' + uname + '</p>' +
+              '<p class="text-[10.5px] text-slate-500 truncate">' + (u.email || "No email") + '</p>' +
+              '<p class="text-[10px] text-slate-400">' + (u.phone || "No phone") + ' • <span class="uppercase font-bold text-emerald-600">' + role + '</span></p>' +
+            '</div>' +
+            actionBtn +
+          '</div>';
+        }).join("");
+      } catch (e) {
+        container.innerHTML = '<p class="text-red-500 text-[11px]">Could not load users.</p>';
+      }
+    }
+
+    async function assignUserAsDriver(userId, name, phone) {
+      if (!sb) return;
+      const vehicle = prompt("Vehicle model (e.g. Toyota Camry 2020):", "Toyota Camry 2020");
+      if (!vehicle) return;
+      const plate = prompt("Plate number (e.g. PP 2AB-4821):", "PP 2AB-0001") || "PP 2AB-0001";
+      try {
+        const { error: roleErr } = await sb.from("profiles").update({ role: "driver" }).eq("id", userId);
+        if (roleErr) return showToast("Role error: " + roleErr.message);
+        await sb.from("drivers").upsert({
+          id: userId,
+          name: name,
+          phone: phone,
+          vehicle_model: vehicle,
+          plate_number: plate,
+          is_available: true
+        }, { onConflict: "id" });
+        showToast(name + " assigned as Driver!");
+        loadAdminUsers();
+        loadAdminDrivers();
+      } catch (e) {
+        showToast("Failed to assign driver");
+      }
+    }
+
+    async function setUserRole(userId, newRole) {
+      if (!sb) return;
+      try {
+        const { error } = await sb.from("profiles").update({ role: newRole }).eq("id", userId);
+        if (error) return showToast("Error: " + error.message);
+        if (newRole === "user") {
+          await sb.from("drivers").update({ is_available: false }).eq("id", userId);
+        }
+        showToast("Updated role to " + newRole);
+        loadAdminUsers();
+        loadAdminDrivers();
+      } catch (e) {
+        showToast("Failed to update role");
+      }
+    }
+
+    async function loadAdminDrivers() {
+      const container = document.getElementById("admin-drivers-list");
+      if (!container) return;
+      if (!sb) {
+        container.innerHTML = '<p class="text-slate-400 text-[11px]">Supabase not connected.</p>';
+        return;
+      }
+      container.innerHTML = '<p class="text-slate-400 text-[11px]">Loading drivers...</p>';
+      try {
+        const { data: drivers, error } = await sb.from("drivers").select("*").order("name", { ascending: true });
+        if (error) {
+          container.innerHTML = '<p class="text-red-500 text-[11px]">Error: ' + error.message + '</p>';
+          return;
+        }
+        if (!drivers || !drivers.length) {
+          container.innerHTML = '<p class="text-slate-400 text-[11px]">No drivers registered yet.</p>';
+          return;
+        }
+        container.innerHTML = drivers.map((d) => {
+          const avail = Boolean(d.is_available);
+          return '<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<p class="font-bold text-slate-800 truncate">' + (d.name || "Driver") + '</p>' +
+              '<p class="text-[10px] text-slate-500 truncate">' + (d.vehicle_model || "") + ' • ' + (d.plate_number || "") + '</p>' +
+              '<p class="text-[10px] text-slate-400">' + (d.phone || "") + '</p>' +
+            '</div>' +
+            '<button type="button" onclick="toggleDriverAvailability(\'' + d.id + '\', ' + (!avail) + ')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 ' +
+              (avail ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700') + '">' +
+              (avail ? 'Available' : 'Offline') +
+            '</button>' +
+          '</div>';
+        }).join("");
+      } catch (e) {
+        container.innerHTML = '<p class="text-red-500 text-[11px]">Could not load drivers.</p>';
+      }
+    }
+
+    async function toggleDriverAvailability(driverId, nextState) {
+      if (!sb) return;
+      try {
+        const { error } = await sb.from("drivers").update({ is_available: nextState }).eq("id", driverId);
+        if (error) return showToast("Error: " + error.message);
+        loadAdminDrivers();
+      } catch (e) {
+        showToast("Failed to toggle availability");
+      }
+    }
   </script>
 </body>
 </html>
