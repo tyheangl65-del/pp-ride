@@ -332,6 +332,59 @@
             </button>
           </div>
         </div>
+
+        <!-- Tay Taxi Contact Service Card (replaces blank space in Home Menu) -->
+        <div class="bg-white/[0.06] border border-emerald-400/25 rounded-2xl p-3.5 space-y-2.5 backdrop-blur-md">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <i data-lucide="headset" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-white truncate">Tay Taxi | Open 24/7</p>
+                <p class="text-[10px] text-emerald-300 font-semibold truncate">Safe • Fast • Reliable</p>
+              </div>
+            </div>
+            <span class="text-[9.5px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">24/7</span>
+          </div>
+          <p class="text-[10.5px] text-slate-300 leading-snug">Book your ride anytime! Tap below to contact dispatch.</p>
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <a href="tel:+855963327333" class="flex items-center justify-center gap-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 py-2 px-1.5 text-[10px] font-bold text-white transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span class="truncate">WeChat</span>
+            </a>
+            <a href="https://wa.me/855888590858" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 py-2 px-1.5 text-[10px] font-bold text-emerald-200 transition">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+              <span class="truncate">WhatsApp</span>
+            </a>
+            <a href="https://zalo.me/855888590858" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 py-2 px-1.5 text-[10px] font-bold text-sky-200 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-sky-300 shrink-0"></i>
+              <span class="truncate">Zalo</span>
+            </a>
+          </div>
+          <div class="text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-white/10 font-mono">
+            <span>WeChat: +855963327333</span>
+            <span>Zalo/WA: +855888590858</span>
+          </div>
+        </div>
+
+        <!-- Recommended Dispatch Extras: Fare Lock, SOS & Airport Helper -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="menu-share-gps-btn" type="button" class="bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-xl px-3 py-2.5 text-left flex items-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="share-2" class="w-4 h-4 text-sky-400 shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-white truncate">Share GPS Pin</p>
+              <p class="text-[9.5px] text-slate-400 truncate">Copy live coords</p>
+            </div>
+          </button>
+          <a href="tel:+855888590858" class="bg-red-500/10 hover:bg-red-500/20 border border-red-400/30 rounded-xl px-3 py-2.5 text-left flex items-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-red-400 shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-red-200 truncate">24/7 SOS Line</p>
+              <p class="text-[9.5px] text-red-300/80 truncate">Emergency call</p>
+            </div>
+          </a>
+        </div>
       </div>
 
       <nav class="relative bg-slate-950/90 backdrop-blur-xl border-t border-white/10 px-3 py-2 flex items-center justify-around shrink-0">
@@ -838,6 +891,24 @@
           <div class="text-right">
             <p class="text-[10px] text-slate-400 font-semibold uppercase">Estimated Arrival</p>
             <p id="confirm-eta" class="text-xs font-bold text-emerald-600">4–6 mins away</p>
+          </div>
+        </div>
+
+        <!-- Driver Arrival Loading & ETA Card (Customer view) -->
+        <div id="driver-arrival-card" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="arrival-spinner" class="w-4 h-4 border-2 border-emerald-500/30 border-t-emerald-600 rounded-full animate-spin"></span>
+              <span id="arrival-badge-text" class="text-xs font-extrabold text-emerald-700">Driver on the way...</span>
+            </div>
+            <span id="arrival-countdown" class="text-xs font-mono font-extrabold bg-slate-900 text-emerald-300 px-2.5 py-0.5 rounded-full">15:00</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="arrival-progress-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 5%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10.5px] text-slate-500">
+            <span id="arrival-subtext">Estimated arrival: ~15 min to pickup</span>
+            <button id="simulate-arrive-btn" type="button" class="text-[10px] font-bold text-emerald-700 underline">Mark Arrived</button>
           </div>
         </div>
 
@@ -1588,23 +1659,115 @@
       return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
     }
 
-    function animateDriverToPickup(routeCoords, durationMs = 25000) {
-      if (!map || !Array.isArray(routeCoords) || routeCoords.length < 2) return;
-      if (carAnimFrame) cancelAnimationFrame(carAnimFrame);
+    let pickupApproachLine = null;
+    let arrivalTimerInterval = null;
 
+    function startCustomerArrivalCountdown(totalSeconds = 900) {
+      const card = document.getElementById("driver-arrival-card");
+      const badge = document.getElementById("arrival-badge-text");
+      const spinner = document.getElementById("arrival-spinner");
+      const countdownEl = document.getElementById("arrival-countdown");
+      const barEl = document.getElementById("arrival-progress-bar");
+      const subEl = document.getElementById("arrival-subtext");
+      if (!card) return;
+
+      card.classList.remove("hidden");
+      if (arrivalTimerInterval) clearInterval(arrivalTimerInterval);
+
+      let remaining = totalSeconds;
+      const renderTick = () => {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        if (countdownEl) countdownEl.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        const pct = Math.min(100, Math.max(5, Math.round(((totalSeconds - remaining) / totalSeconds) * 100)));
+        if (barEl) barEl.style.width = pct + "%";
+
+        if (remaining <= 0) {
+          clearInterval(arrivalTimerInterval);
+          if (spinner) spinner.classList.add("hidden");
+          if (badge) badge.textContent = "Driver Arrived!";
+          if (subEl) subEl.textContent = "Your driver is waiting at pickup.";
+          const stEl = document.getElementById("confirm-live-status");
+          if (stEl) stEl.textContent = "Driver Arrived";
+          const etaEl = document.getElementById("confirm-eta");
+          if (etaEl) etaEl.textContent = "Arrived";
+          showToast("Driver has arrived at pickup!");
+        } else {
+          if (spinner) spinner.classList.remove("hidden");
+          if (badge) badge.textContent = "Driver arriving (~15 min)...";
+          if (subEl) subEl.textContent = "Loading live route to pickup • " + Math.max(1, Math.ceil(remaining / 60)) + " min left";
+        }
+      };
+
+      renderTick();
+      arrivalTimerInterval = setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        renderTick();
+      }, 1000);
+    }
+
+    async function fetchRoadRouteToPickup(driverLat, driverLng, pickupLat, pickupLng) {
+      try {
+        const url = "https://router.project-osrm.org/route/v1/driving/" + driverLng + "," + driverLat + ";" + pickupLng + "," + pickupLat + "?overview=full&geometries=geojson";
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.routes && data.routes.length > 0) {
+            return data.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+          }
+        }
+      } catch (e) {}
+      return [[driverLat, driverLng], [pickupLat, pickupLng]];
+    }
+
+    async function animateDriverToPickup(routeCoords, durationMs = 25000) {
+      if (!map) return;
+      // Do NOT render the customer's moving car icon on the driver's own screen
+      if (driverProfile && (!state.activeBookingId || pendingDriverBooking?.driver_id === driverProfile.id)) return;
+
+      const pickupLat = state.pickup?.lat ?? 11.5036;
+      const pickupLng = state.pickup?.lng ?? 104.8180;
+      const startLat = pickupLat + 0.032;
+      const startLng = pickupLng + 0.028;
+
+      const approachCoords = await fetchRoadRouteToPickup(startLat, startLng, pickupLat, pickupLng);
+      if (!Array.isArray(approachCoords) || approachCoords.length < 2) return;
+
+      if (pickupApproachLine) map.removeLayer(pickupApproachLine);
+      pickupApproachLine = L.polyline(approachCoords, {
+        color: "#0ea5e9",
+        weight: 4,
+        dashArray: "8, 8",
+        opacity: 0.95
+      }).addTo(map);
+
+      if (carAnimFrame) cancelAnimationFrame(carAnimFrame);
       const start = performance.now();
+
       if (!driverLiveMarker && typeof makeCarIcon === "function") {
-        driverLiveMarker = L.marker(routeCoords[0], { icon: makeCarIcon(0) }).addTo(map);
+        driverLiveMarker = L.marker(approachCoords[0], { icon: makeCarIcon(0), zIndexOffset: 800 }).addTo(map);
       }
+
+      const selectedCar = getSelectedCar();
+      const infoCard = document.getElementById("driver-info-card");
+      if (infoCard && selectedCar) {
+        infoCard.classList.remove("hidden");
+        document.getElementById("driver-name").textContent = selectedCar.driver + " • ★ " + selectedCar.rating;
+        document.getElementById("driver-vehicle").textContent = selectedCar.model + " • " + selectedCar.plate;
+        const phoneLink = document.getElementById("driver-phone-link");
+        if (phoneLink) phoneLink.href = "tel:" + selectedCar.phone.replace(/\s+/g, "");
+      }
+
+      startCustomerArrivalCountdown(900);
 
       function step(now) {
         const t = Math.min(1, (now - start) / durationMs);
-        const scaled = t * (routeCoords.length - 1);
-        const idx = Math.min(routeCoords.length - 2, Math.floor(scaled));
+        const scaled = t * (approachCoords.length - 1);
+        const idx = Math.min(approachCoords.length - 2, Math.floor(scaled));
         const frac = scaled - idx;
 
-        const p1 = { lat: routeCoords[idx][0], lng: routeCoords[idx][1] };
-        const p2 = { lat: routeCoords[idx + 1][0], lng: routeCoords[idx + 1][1] };
+        const p1 = { lat: approachCoords[idx][0], lng: approachCoords[idx][1] };
+        const p2 = { lat: approachCoords[idx + 1][0], lng: approachCoords[idx + 1][1] };
         const lat = p1.lat + (p2.lat - p1.lat) * frac;
         const lng = p1.lng + (p2.lng - p1.lng) * frac;
 
@@ -1614,7 +1777,11 @@
             driverLiveMarker.setIcon(makeCarIcon(bearingDeg(p1, p2)));
           }
         }
-        if (t < 1) carAnimFrame = requestAnimationFrame(step);
+        if (t < 1) {
+          carAnimFrame = requestAnimationFrame(step);
+        } else {
+          startCustomerArrivalCountdown(0);
+        }
       }
       carAnimFrame = requestAnimationFrame(step);
     }
@@ -2717,6 +2884,21 @@
         const cancelBtn = document.getElementById("cancel-ride-btn");
         if (cancelBtn) { cancelBtn.classList.remove("hidden"); cancelBtn.disabled = false; cancelBtn.textContent = "Cancel Ride"; }
         showScreen("screen-confirm");
+        if (!driverProfile) {
+          openMapBooking();
+          showScreen("screen-confirm");
+          animateDriverToPickup(window.currentRouteCoords, 25000);
+        }
+      });
+
+      document.getElementById("simulate-arrive-btn")?.addEventListener("click", () => {
+        startCustomerArrivalCountdown(0);
+      });
+
+      document.getElementById("menu-share-gps-btn")?.addEventListener("click", async () => {
+        const pinText = "Tay Taxi GPS: " + state.pickup.name + " (" + state.pickup.lat.toFixed(5) + ", " + state.pickup.lng.toFixed(5) + ")";
+        try { await navigator.clipboard.writeText(pinText); } catch (e) {}
+        showToast("GPS pin copied!");
       });
 
       document.getElementById("book-another-btn").addEventListener("click", () => {
