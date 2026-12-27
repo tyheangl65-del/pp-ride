@@ -459,17 +459,17 @@
       </div>
     </section>
 
-    <!-- DRIVER MODE BANNER (Only visible to registered drivers in public.drivers) -->
-    <div id="driver-mode-bar" class="hidden absolute top-14 left-3 right-3 z-[520] bg-slate-900/95 text-white rounded-2xl p-3 shadow-xl border border-emerald-500/40 backdrop-blur-md space-y-2">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
-          <span class="text-xs font-extrabold text-emerald-300">DRIVER MODE</span>
-          <span id="driver-plate-badge" class="text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded">--</span>
+    <!-- DRIVER MODE BANNER (Slim single-row bar, only visible to registered drivers in public.drivers) -->
+    <div id="driver-mode-bar" class="hidden absolute top-14 left-3 right-3 z-[520] space-y-2">
+      <div class="flex items-center justify-between rounded-xl bg-slate-900/90 px-3 py-1.5 text-xs text-white backdrop-blur border border-white/10 shadow-lg">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
+          <span class="font-bold tracking-wide text-emerald-300 truncate">DRIVER</span>
+          <span id="driver-plate-badge" class="text-[10px] font-mono text-slate-300 truncate">--</span>
         </div>
-        <button id="driver-online-toggle" type="button" class="text-[10px] font-bold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-full transition">ONLINE</button>
+        <button id="driver-online-toggle" type="button" class="rounded-lg bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 transition">ONLINE</button>
       </div>
-      <div id="driver-incoming-card" class="hidden bg-white text-slate-900 rounded-xl p-2.5 space-y-1.5">
+      <div id="driver-incoming-card" class="hidden bg-white text-slate-900 rounded-xl p-2.5 shadow-xl border border-emerald-500/30 space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-extrabold text-emerald-700">NEW RIDE REQUEST</span>
           <span id="incoming-fare" class="text-xs font-extrabold text-slate-900">$0.00</span>
@@ -571,6 +571,17 @@
             </div>
           </button>
         </div>
+
+        <!-- Date, Time & Round-Trip Options -->
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <select id="trip-type" class="rounded-xl border border-slate-200 px-2 py-1.5 bg-white font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+            <option value="one_way">One-way</option>
+            <option value="round_trip">Round trip (-10%)</option>
+          </select>
+          <input id="trip-date" type="date" class="rounded-xl border border-slate-200 px-2 py-1.5 bg-white font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
+          <input id="trip-time" type="time" class="rounded-xl border border-slate-200 px-2 py-1.5 bg-white font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <input id="return-datetime" type="datetime-local" class="hidden w-full rounded-xl border border-emerald-200 px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-emerald-50/70 focus:outline-none focus:border-emerald-500" />
 
         <div id="schedule-inputs-wrap" class="hidden grid grid-cols-2 gap-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2">
           <div>
@@ -1369,20 +1380,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function updateSelectedCarUI() {
-      const car = getSelectedCar();
-      if (!car) return;
-      state.vehicle = car.vehicleClass;
-      const fare = state.fares[car.vehicleClass] || 0;
-      const modelEl = document.getElementById("selected-car-model");
-      const badgeEl = document.getElementById("selected-car-badge");
-      const metaEl = document.getElementById("selected-car-meta");
-      const priceEl = document.getElementById("selected-car-price");
-      if (modelEl) modelEl.textContent = car.model;
-      if (badgeEl) badgeEl.textContent = PRICING[car.vehicleClass]?.label || car.vehicleClass;
-      if (metaEl) metaEl.textContent = car.distanceAway + " away • ★ " + car.rating + " • " + car.phone;
-      if (priceEl) priceEl.textContent = "$" + fare.toFixed(2);
-    }
+
 
     function renderNearbyCars() {
       const list = document.getElementById("nearby-cars-list");
@@ -1580,6 +1578,47 @@
       }
     }
 
+    let carAnimFrame = null;
+
+    function bearingDeg(a, b) {
+      const toRad = d => d * Math.PI / 180;
+      const y = Math.sin(toRad(b.lng - a.lng)) * Math.cos(toRad(b.lat));
+      const x = Math.cos(toRad(a.lat)) * Math.sin(toRad(b.lat)) -
+                Math.sin(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.cos(toRad(b.lng - a.lng));
+      return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+    }
+
+    function animateDriverToPickup(routeCoords, durationMs = 25000) {
+      if (!map || !Array.isArray(routeCoords) || routeCoords.length < 2) return;
+      if (carAnimFrame) cancelAnimationFrame(carAnimFrame);
+
+      const start = performance.now();
+      if (!driverLiveMarker && typeof makeCarIcon === "function") {
+        driverLiveMarker = L.marker(routeCoords[0], { icon: makeCarIcon(0) }).addTo(map);
+      }
+
+      function step(now) {
+        const t = Math.min(1, (now - start) / durationMs);
+        const scaled = t * (routeCoords.length - 1);
+        const idx = Math.min(routeCoords.length - 2, Math.floor(scaled));
+        const frac = scaled - idx;
+
+        const p1 = { lat: routeCoords[idx][0], lng: routeCoords[idx][1] };
+        const p2 = { lat: routeCoords[idx + 1][0], lng: routeCoords[idx + 1][1] };
+        const lat = p1.lat + (p2.lat - p1.lat) * frac;
+        const lng = p1.lng + (p2.lng - p1.lng) * frac;
+
+        if (driverLiveMarker) {
+          driverLiveMarker.setLatLng([lat, lng]);
+          if (typeof makeCarIcon === "function") {
+            driverLiveMarker.setIcon(makeCarIcon(bearingDeg(p1, p2)));
+          }
+        }
+        if (t < 1) carAnimFrame = requestAnimationFrame(step);
+      }
+      carAnimFrame = requestAnimationFrame(step);
+    }
+
     function watchBookingAndDriver(bookingId) {
       if (!sb || !bookingId) return;
       if (activeBookingChannel) sb.removeChannel(activeBookingChannel);
@@ -1591,6 +1630,9 @@
             if (stEl) stEl.textContent = "Driver accepted! On the way...";
             showToast("Driver accepted your ride!");
             subscribeToDriverLocation(b.driver_id);
+            if (window.currentRouteCoords && window.currentRouteCoords.length > 1) {
+              animateDriverToPickup(window.currentRouteCoords, 25000);
+            }
           }
         })
         .subscribe();
@@ -1605,8 +1647,12 @@
           if (!driverLiveMarker) {
             driverLiveMarker = L.marker([loc.lat, loc.lng], { icon: makeCarIcon(loc.heading || 0) }).addTo(map);
           } else {
+            const prev = driverLiveMarker.getLatLng();
+            const heading = loc.heading ?? bearingDeg({ lat: prev.lat, lng: prev.lng }, { lat: loc.lat, lng: loc.lng });
             driverLiveMarker.setLatLng([loc.lat, loc.lng]);
-            driverLiveMarker.setIcon(makeCarIcon(loc.heading || 0));
+            if (typeof makeCarIcon === "function") {
+              driverLiveMarker.setIcon(makeCarIcon(heading));
+            }
           }
         })
         .subscribe();
@@ -1761,6 +1807,7 @@
 
       state.distanceKm = d;
       state.durationMin = durationMin;
+      window.currentRouteCoords = roadCoords;
 
       updateFaresUI();
 
@@ -2209,6 +2256,25 @@
         });
       });
 
+      const tripTypeSel = document.getElementById("trip-type");
+      const returnDtEl = document.getElementById("return-datetime");
+      if (tripTypeSel) {
+        tripTypeSel.addEventListener("change", () => {
+          state.isRoundTrip = tripTypeSel.value === "round_trip";
+          if (returnDtEl) returnDtEl.classList.toggle("hidden", !state.isRoundTrip);
+          updateTripTypeUI();
+          updateFaresUI();
+        });
+      }
+      document.getElementById("trip-date")?.addEventListener("change", (e) => {
+        state.isScheduled = Boolean(e.target.value || document.getElementById("trip-time")?.value);
+        state.scheduledDate = e.target.value;
+      });
+      document.getElementById("trip-time")?.addEventListener("change", (e) => {
+        state.isScheduled = Boolean(e.target.value || document.getElementById("trip-date")?.value);
+        state.scheduledTime = e.target.value;
+      });
+
       document.getElementById("trip-type-toggle")?.addEventListener("click", () => {
         state.isRoundTrip = !state.isRoundTrip;
         updateTripTypeUI();
@@ -2593,9 +2659,17 @@
         renderHistory();
 
 
-                if (sb && state.user && state.user.id) {
+        if (sb) {
+          const tripTypeVal = document.getElementById("trip-type")?.value || (state.isRoundTrip ? "round_trip" : "one_way");
+          const tripDateVal = document.getElementById("trip-date")?.value || state.scheduledDate || "";
+          const tripTimeVal = document.getElementById("trip-time")?.value || state.scheduledTime || "";
+          const scheduledAtIso = tripDateVal ? new Date(tripDateVal + "T" + (tripTimeVal || "00:00") + ":00").toISOString() : null;
+          const returnAtVal = document.getElementById("return-datetime")?.value || "";
+          const returnAtIso = (tripTypeVal === "round_trip" && returnAtVal) ? new Date(returnAtVal).toISOString() : null;
+
           sb.from("bookings").insert({
-            customer_id: state.user.id,
+            customer_id: (state.user && state.user.id) ? state.user.id : null,
+            is_guest: !(state.user && state.user.id),
             pickup_name: state.pickup.name,
             pickup_lat: state.pickup.lat,
             pickup_lng: state.pickup.lng,
@@ -2605,6 +2679,9 @@
             vehicle_class: PRICING[state.vehicle].label,
             fare: finalFare,
             customer_phone: phone,
+            trip_type: tripTypeVal,
+            scheduled_at: scheduledAtIso,
+            return_at: returnAtIso,
             status: "pending"
           }).select().maybeSingle().then(({ data: bk, error }) => {
             if (error) console.error("BOOKING INSERT ERROR:", error);
@@ -2797,7 +2874,6 @@
             updateUserUI(state.user);
             await loadCloudHistory();
             await checkDriverRoleAndStart();
-          await checkDriverRoleAndStart();
             hideScreen("screen-auth");
             showScreen("screen-home");
             return;
