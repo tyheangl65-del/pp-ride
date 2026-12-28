@@ -2133,7 +2133,7 @@
     let arrivalTimerInterval = null;
 
     function startCustomerArrivalCountdown(totalSeconds = 900) {
-      const card = null;
+      const card = document.getElementById("driver-arrival-card");
       const badge = document.getElementById("arrival-badge-text");
       const spinner = document.getElementById("arrival-spinner");
       const countdownEl = document.getElementById("arrival-countdown");
