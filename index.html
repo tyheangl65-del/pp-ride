@@ -1700,6 +1700,8 @@
               await sb.from("bookings").update({ status: "accepted", driver_id: driverProfile.id }).eq("id", b.id);
             } catch (e) {}
             pendingDriverBooking = b;
+            saveActiveBookingSnapshot({ ...b, status: "accepted", driver_id: driverProfile.id });
+            startThrottledDriverGps(driverProfile.id);
             hideScreen("screen-driver-pending");
             state.pickup = { name: b.pickup_name, lat: Number(b.pickup_lat), lng: Number(b.pickup_lng) };
             state.dest = { name: b.dest_name, lat: Number(b.dest_lat), lng: Number(b.dest_lng) };
@@ -1805,31 +1807,8 @@
             openMapBooking();
             showToast("Accepted! Navigating to customer pickup.");
 
-            if (driverWatchId !== null) navigator.geolocation.clearWatch(driverWatchId);
-            if (navigator.geolocation) {
-              driverWatchId = navigator.geolocation.watchPosition(async (pos) => {
-                const lat = pos.coords.latitude;
-                const lng = pos.coords.longitude;
-                const heading = pos.coords.heading || 0;
-                if (map) {
-                  if (!driverLiveMarker) {
-                    driverLiveMarker = L.marker([lat, lng], { icon: makeCarIcon(heading), zIndexOffset: 900 }).addTo(map);
-                  } else {
-                    driverLiveMarker.setLatLng([lat, lng]);
-                    if (typeof makeCarIcon === "function") driverLiveMarker.setIcon(makeCarIcon(heading));
-                  }
-                }
-                try {
-                  await sb.from("driver_locations").upsert({
-                    driver_id: driverProfile.id,
-                    lat: lat,
-                    lng: lng,
-                    heading: heading,
-                    updated_at: new Date().toISOString()
-                  }, { onConflict: "driver_id" });
-                } catch (e) {}
-              }, () => {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
-            }
+            saveActiveBookingSnapshot({ ...b, status: "accepted", driver_id: driverProfile.id });
+            startThrottledDriverGps(driverProfile.id);
           });
         }
       } catch (e) {
@@ -2290,6 +2269,7 @@
       }
       state.user = null;
       localStorage.removeItem("eavhy_user");
+      if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
       document.getElementById("header-user-badge").classList.add("hidden");
       document.getElementById("logout-btn").classList.add("hidden");
       hideScreen("screen-home");
@@ -3057,6 +3037,20 @@
             status: "pending"
           }).select().maybeSingle().then(({ data: bk, error }) => {
             if (error) console.error("BOOKING INSERT ERROR:", error);
+            saveActiveBookingSnapshot(bk || {
+              id: bookingId,
+              status: "pending",
+              customer_id: (state.user && state.user.id) ? state.user.id : null,
+              pickup_name: state.pickup.name,
+              pickup_lat: state.pickup.lat,
+              pickup_lng: state.pickup.lng,
+              dest_name: state.dest.name,
+              dest_lat: state.dest.lat,
+              dest_lng: state.dest.lng,
+              vehicle_class: PRICING[state.vehicle].label,
+              fare: finalFare,
+              customer_phone: phone
+            });
             if (bk && bk.id) watchBookingAndDriver(bk.id);
           }).catch((err) => console.error("BOOKING CATCH:", err));
         }
@@ -3525,6 +3519,192 @@
         listEl.innerHTML = '<p class="text-red-500">Could not load earnings.</p>';
       }
     }
+  </script>
+  <script>
+    // ============================================================
+    // ADD-ON: Session Persistence + Active Ride Restore + Throttled GPS
+    // ============================================================
+    const ACTIVE_BOOKING_STORAGE_KEY = "eavhy_active_booking_v1";
+    const GPS_INTERVAL_MS = 5000;
+    const GPS_MIN_MOVE_METERS = 15;
+
+    let lastGpsSentAt = 0;
+    let lastGpsLat = null;
+    let lastGpsLng = null;
+
+    function saveActiveBookingSnapshot(booking) {
+      if (!booking) return;
+      try {
+        localStorage.setItem(ACTIVE_BOOKING_STORAGE_KEY, JSON.stringify({
+          id: booking.id,
+          status: booking.status || "pending",
+          customer_id: booking.customer_id || null,
+          driver_id: booking.driver_id || null,
+          pickup_name: booking.pickup_name || state.pickup.name,
+          pickup_lat: Number(booking.pickup_lat ?? state.pickup.lat),
+          pickup_lng: Number(booking.pickup_lng ?? state.pickup.lng),
+          dest_name: booking.dest_name || state.dest.name,
+          dest_lat: Number(booking.dest_lat ?? state.dest.lat),
+          dest_lng: Number(booking.dest_lng ?? state.dest.lng),
+          vehicle_class: booking.vehicle_class || PRICING[state.vehicle].label,
+          fare: Number(booking.fare ?? getFinalFare()),
+          customer_phone: booking.customer_phone || ""
+        }));
+      } catch (e) {}
+    }
+
+    function clearActiveBookingSnapshot() {
+      try { localStorage.removeItem(ACTIVE_BOOKING_STORAGE_KEY); } catch (e) {}
+    }
+
+    function applyBookingToMapAndState(b) {
+      if (!b) return;
+      state.activeBookingId = b.id;
+      if (b.pickup_lat != null && b.pickup_lng != null) {
+        state.pickup = {
+          name: b.pickup_name || state.pickup.name,
+          lat: Number(b.pickup_lat),
+          lng: Number(b.pickup_lng)
+        };
+      }
+      if (b.dest_lat != null && b.dest_lng != null) {
+        state.dest = {
+          name: b.dest_name || state.dest.name,
+          lat: Number(b.dest_lat),
+          lng: Number(b.dest_lng)
+        };
+      }
+      syncInputs();
+      recalculateAndRender();
+      saveActiveBookingSnapshot(b);
+    }
+
+    async function restoreSessionAndActiveBookings() {
+      // 1. Keep auth session alive across reloads
+      if (sb && sb.auth && typeof sb.auth.onAuthStateChange === "function" && !window.__eavhyAuthSubBound) {
+        window.__eavhyAuthSubBound = true;
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          if (session && session.user) {
+            const email = session.user.email || "";
+            const displayName = await resolveCloudProfileName(session.user, email);
+            state.user = { id: session.user.id, name: displayName, identifier: email };
+            localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+            updateUserUI(state.user);
+          }
+        });
+      }
+
+      // 2. Restore snapshot first so pickup/dest/booking never flash empty
+      let snap = null;
+      try {
+        snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null");
+      } catch (e) {}
+      if (snap && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+        applyBookingToMapAndState(snap);
+      }
+
+      if (!sb || !state.user || !state.user.id) return;
+
+      // 3. Restore Driver's active accepted/assigned booking + road to pickup
+      if (driverProfile && driverProfile.id) {
+        try {
+          const { data: dBooking } = await sb
+            .from("bookings")
+            .select("*")
+            .eq("driver_id", driverProfile.id)
+            .in("status", ["accepted", "assigned", "arrived", "in_progress", "paid"])
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (dBooking) {
+            pendingDriverBooking = dBooking;
+            applyBookingToMapAndState(dBooking);
+            openMapBooking();
+            await drawNavigateRoad(Number(dBooking.pickup_lat), Number(dBooking.pickup_lng));
+            startThrottledDriverGps(driverProfile.id);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // 4. Restore Customer's active booking + receipt + live driver subscription
+      try {
+        const { data: cBooking } = await sb
+          .from("bookings")
+          .select("*")
+          .eq("customer_id", state.user.id)
+          .in("status", ["pending", "paid", "accepted", "assigned", "arrived", "in_progress"])
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (cBooking) {
+          applyBookingToMapAndState(cBooking);
+          const idEl = document.getElementById("confirm-booking-id");
+          const tgId = document.getElementById("tg-id");
+          const tgP = document.getElementById("tg-pickup");
+          const tgD = document.getElementById("tg-dest");
+          const tgV = document.getElementById("tg-vehicle");
+          const tgT = document.getElementById("tg-total");
+          if (idEl) idEl.textContent = cBooking.id;
+          if (tgId) tgId.textContent = cBooking.id;
+          if (tgP) tgP.textContent = cBooking.pickup_name || state.pickup.name;
+          if (tgD) tgD.textContent = cBooking.dest_name || state.dest.name;
+          if (tgV) tgV.textContent = cBooking.vehicle_class || PRICING[state.vehicle].label;
+          if (tgT) tgT.textContent = "$" + Number(cBooking.fare || 0).toFixed(2);
+          watchBookingAndDriver(cBooking.id);
+          if (cBooking.driver_id) subscribeToDriverLocation(cBooking.driver_id);
+        } else if (snap && snap.id) {
+          clearActiveBookingSnapshot();
+        }
+      } catch (e) {}
+    }
+
+    function startThrottledDriverGps(driverId) {
+      if (!sb || !driverId || !navigator.geolocation) return;
+      if (driverWatchId !== null) navigator.geolocation.clearWatch(driverWatchId);
+
+      driverWatchId = navigator.geolocation.watchPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const heading = pos.coords.heading || 0;
+
+        if (map) {
+          if (!driverLiveMarker) {
+            driverLiveMarker = L.marker([lat, lng], { icon: makeCarIcon(heading), zIndexOffset: 900 }).addTo(map);
+          } else {
+            driverLiveMarker.setLatLng([lat, lng]);
+            driverLiveMarker.setIcon(makeCarIcon(heading));
+          }
+        }
+
+        const now = Date.now();
+        if (now - lastGpsSentAt < GPS_INTERVAL_MS) return;
+        if (lastGpsLat !== null && lastGpsLng !== null) {
+          const movedMeters = haversineKm(lastGpsLat, lastGpsLng, lat, lng) * 1000;
+          if (movedMeters < GPS_MIN_MOVE_METERS) return;
+        }
+
+        lastGpsSentAt = now;
+        lastGpsLat = lat;
+        lastGpsLng = lng;
+
+        try {
+          await sb.from("driver_locations").upsert({
+            driver_id: driverId,
+            lat,
+            lng,
+            heading,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "driver_id" });
+        } catch (e) {}
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => { restoreSessionAndActiveBookings(); }, 450);
+    });
   </script>
 </body>
 </html>
