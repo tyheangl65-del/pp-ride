@@ -686,15 +686,24 @@
       </div>
     </section>
 
-    <!-- DRIVER MODE BANNER (Slim single-row bar, only visible to registered drivers in public.drivers) -->
+    <!-- DRIVER MODE BANNER (Clean Customer Info + Navigate bar for accepted rides, no extra option clutter) -->
     <div id="driver-mode-bar" class="hidden absolute top-14 left-3 right-3 z-[520] space-y-2">
-      <div class="flex items-center justify-between rounded-xl bg-slate-900/90 px-3 py-1.5 text-xs text-white backdrop-blur border border-white/10 shadow-lg">
-        <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center justify-between rounded-xl bg-slate-900/90 px-3 py-1.5 text-xs text-white backdrop-blur border border-white/10 shadow-lg gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
           <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
-          <span class="font-bold tracking-wide text-emerald-300 truncate">DRIVER</span>
-          <span id="driver-plate-badge" class="text-[10px] font-mono text-slate-300 truncate">--</span>
+          <div class="min-w-0 flex-1 leading-tight">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-bold tracking-wide text-emerald-300 shrink-0">DRIVER</span>
+              <span id="driver-plate-badge" class="text-[10px] font-mono text-slate-300 truncate">--</span>
+            </div>
+            <p id="driver-customer-info-pill" class="text-[10px] text-slate-300 truncate hidden">Customer: --</p>
+          </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="driver-customer-info-btn" type="button" class="hidden rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 px-2.5 py-1 text-[10px] font-bold text-white transition flex items-center gap-1">
+            <i data-lucide="user" class="w-3 h-3"></i>
+            <span>Info</span>
+          </button>
           <button id="driver-navigate-btn" type="button" class="rounded-lg bg-sky-500 hover:bg-sky-400 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 transition flex items-center gap-1">
             <i data-lucide="navigation" class="w-3 h-3"></i>
             <span>Navigate</span>
@@ -844,6 +853,21 @@
         <div id="flight-number-wrap" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-2">
           <label class="text-[9.5px] font-bold text-sky-800 uppercase block mb-0.5">Flight Number (Optional)</label>
           <input id="flight-number-input" type="text" placeholder="e.g. K6 102, SQ 158" class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+
+      <!-- Active Ride Lock Banner (shown to customers with an active ride so they cannot order again until cancel/finish) -->
+      <div id="active-ride-lock-bar" class="hidden mt-3 bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-amber-900 truncate">Active Ride in Progress</p>
+            <p class="text-[10.5px] text-amber-700 truncate">Cancel or finish your current ride before ordering again.</p>
+          </div>
+          <span class="text-[9.5px] font-extrabold bg-amber-500 text-white px-2 py-0.5 rounded-full shrink-0">LOCKED</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="inspect-active-ride-btn" type="button" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Inspect Driver</button>
+          <button id="lock-cancel-ride-btn" type="button" class="py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">Cancel Ride</button>
         </div>
       </div>
 
@@ -1134,8 +1158,9 @@
           <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-600"></i>
           <span>Telegram API Setup</span>
         </button>
-        <button id="book-another-btn" data-i18n="bookAnother" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.99]">
-          Book Another Ride
+        <button id="book-another-btn" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
+          <span>Back to Inspect Driver</span>
         </button>
       </div>
     </section>
@@ -2850,6 +2875,11 @@
       });
 
       document.getElementById("to-checkout-btn").addEventListener("click", () => {
+        if (!driverProfile && hasActiveCustomerBooking()) {
+          showToast("Finish or cancel your active ride before ordering again.");
+          syncCustomerActiveRideLock();
+          return;
+        }
         const finalFare = getFinalFare();
         const totalStr = "$" + finalFare.toFixed(2);
         document.getElementById("checkout-vehicle-badge").textContent = PRICING[state.vehicle].label;
@@ -2999,7 +3029,11 @@
           });
         } catch (e) {}
         document.getElementById("confirm-live-status").textContent = "Cancelled";
-        showToast("Ride " + id + " cancelled");
+        if (typeof markBookingCompletedLocally === "function") markBookingCompletedLocally(id);
+        if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
+        state.activeBookingId = null;
+        if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
+        showToast("Ride " + id + " cancelled — you can order again.");
         cancelBtn.classList.add("hidden");
       });
 
@@ -3287,6 +3321,14 @@
       document.getElementById("book-another-btn").addEventListener("click", () => {
         hideScreen("screen-confirm");
         hideScreen("screen-checkout");
+        openMapBooking();
+        syncCustomerActiveRideLock();
+        if (window.currentRouteCoords && window.currentRouteCoords.length > 1 && !driverProfile) {
+          if (map && pickupMarker) {
+            try { map.setView(pickupMarker.getLatLng(), Math.max(map.getZoom(), 14)); } catch (e) {}
+          }
+        }
+        showToast("Inspecting driver on live map");
       });
 
       document.getElementById("back-to-menu-btn").addEventListener("click", () => showScreen("screen-home"));
@@ -4199,6 +4241,113 @@
         updateCurrentCustomerMenuCard(pendingDriverBooking);
       }
     });
+  </script>
+
+  <script>
+    // ============================================================
+    // ACTIVE RIDE LOCK (Customer) + ACCEPTED CUSTOMER HUD (Driver)
+    // ============================================================
+    function hasActiveCustomerBooking() {
+      if (driverProfile) return false;
+      if (state.activeBookingId && !isBookingCompletedLocally(state.activeBookingId)) {
+        return true;
+      }
+      try {
+        const snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null");
+        if (
+          snap &&
+          snap.id &&
+          !isBookingCompletedLocally(snap.id) &&
+          !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())
+        ) {
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function syncCustomerActiveRideLock() {
+      const locked = hasActiveCustomerBooking();
+      const lockBar = document.getElementById("active-ride-lock-bar");
+      const toCheckoutBtn = document.getElementById("to-checkout-btn");
+      if (lockBar) lockBar.classList.toggle("hidden", !locked);
+      if (toCheckoutBtn) toCheckoutBtn.classList.toggle("hidden", locked);
+    }
+
+    function syncDriverHudForBooking(booking) {
+      const infoPill = document.getElementById("driver-customer-info-pill");
+      const infoBtn = document.getElementById("driver-customer-info-btn");
+      const onlineToggle = document.getElementById("driver-online-toggle");
+      if (!driverProfile) return;
+
+      if (booking && !["completed", "cancelled", "denied"].includes(String(booking.status || "").toLowerCase())) {
+        const label = (booking.customer_phone || "Customer") + " • " + (booking.pickup_name || "Pickup");
+        if (infoPill) {
+          infoPill.textContent = label;
+          infoPill.classList.remove("hidden");
+        }
+        if (infoBtn) {
+          infoBtn.classList.remove("hidden");
+          infoBtn.onclick = () => {
+            renderCurrentCustomerScreen(booking);
+            showScreen("screen-current-customer");
+            if (window.lucide) lucide.createIcons();
+          };
+        }
+        if (onlineToggle) onlineToggle.classList.add("hidden");
+      } else {
+        if (infoPill) infoPill.classList.add("hidden");
+        if (infoBtn) infoBtn.classList.add("hidden");
+        if (onlineToggle) onlineToggle.classList.remove("hidden");
+      }
+    }
+
+    // Patch updateCurrentCustomerMenuCard so driver HUD always stays in sync
+    const __origUpdateCC = typeof updateCurrentCustomerMenuCard === "function" ? updateCurrentCustomerMenuCard : null;
+    if (__origUpdateCC) {
+      updateCurrentCustomerMenuCard = function (booking) {
+        __origUpdateCC(booking);
+        syncDriverHudForBooking(booking);
+      };
+    }
+
+    // Wire Active Ride Lock buttons
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("inspect-active-ride-btn")?.addEventListener("click", () => {
+        if (state.activeBookingId) {
+          openMapBooking();
+          showScreen("screen-confirm");
+        } else {
+          openMapBooking();
+        }
+      });
+
+      document.getElementById("lock-cancel-ride-btn")?.addEventListener("click", async () => {
+        const cancelBtn = document.getElementById("cancel-ride-btn");
+        if (cancelBtn) {
+          cancelBtn.click();
+        } else {
+          if (state.activeBookingId && typeof markBookingCompletedLocally === "function") {
+            markBookingCompletedLocally(state.activeBookingId);
+          }
+          clearActiveBookingSnapshot();
+          state.activeBookingId = null;
+          syncCustomerActiveRideLock();
+          showToast("Ride cancelled — you can order again.");
+        }
+      });
+
+      syncCustomerActiveRideLock();
+    });
+
+    // Ensure lock refreshes whenever customer confirms payment
+    const __origShowScreen = showScreen;
+    showScreen = function (id) {
+      __origShowScreen(id);
+      if (id === "screen-confirm" || id === "screen-home") {
+        syncCustomerActiveRideLock();
+      }
+    };
   </script>
 </body>
 </html>
