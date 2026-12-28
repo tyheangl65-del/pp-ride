@@ -3736,6 +3736,28 @@
       } catch (e) {}
     }
 
+    const COMPLETED_BOOKINGS_KEY = "eavhy_completed_bookings_v1";
+
+    function markBookingCompletedLocally(id) {
+      if (!id) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(COMPLETED_BOOKINGS_KEY) || "[]");
+        const sid = String(id);
+        if (!list.includes(sid)) {
+          list.unshift(sid);
+          localStorage.setItem(COMPLETED_BOOKINGS_KEY, JSON.stringify(list.slice(0, 50)));
+        }
+      } catch (e) {}
+    }
+
+    function isBookingCompletedLocally(id) {
+      if (!id) return false;
+      try {
+        const list = JSON.parse(localStorage.getItem(COMPLETED_BOOKINGS_KEY) || "[]");
+        return list.includes(String(id));
+      } catch (e) { return false; }
+    }
+
     function clearActiveBookingSnapshot() {
       try { localStorage.removeItem(ACTIVE_BOOKING_STORAGE_KEY); } catch (e) {}
     }
@@ -3768,10 +3790,17 @@
         // First restore from local snapshot immediately so UI never flashes empty
         let snap = null;
         try { snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null"); } catch (e) {}
-        if (snap && snap.driver_id === driverProfile.id && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+        if (
+          snap &&
+          snap.driver_id === driverProfile.id &&
+          !isBookingCompletedLocally(snap.id) &&
+          !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())
+        ) {
           pendingDriverBooking = snap;
           if (typeof updateCurrentCustomerMenuCard === "function") updateCurrentCustomerMenuCard(snap);
           if (typeof renderCurrentCustomerScreen === "function") renderCurrentCustomerScreen(snap);
+        } else if (snap && (isBookingCompletedLocally(snap.id) || ["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase()))) {
+          clearActiveBookingSnapshot();
         }
 
         const { data: dBooking } = await sb
@@ -3783,7 +3812,7 @@
           .limit(1)
           .maybeSingle();
 
-        if (dBooking) {
+        if (dBooking && !isBookingCompletedLocally(dBooking.id)) {
           pendingDriverBooking = dBooking;
           saveActiveBookingSnapshot(dBooking);
           applyBookingToMapAndState(dBooking);
@@ -3822,8 +3851,14 @@
       try {
         snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null");
       } catch (e) {}
-      if (snap && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+      if (
+        snap &&
+        !isBookingCompletedLocally(snap.id) &&
+        !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())
+      ) {
         applyBookingToMapAndState(snap);
+      } else if (snap && (isBookingCompletedLocally(snap.id) || ["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase()))) {
+        clearActiveBookingSnapshot();
       }
 
       if (!sb || !state.user || !state.user.id) return;
@@ -3845,7 +3880,7 @@
           .limit(1)
           .maybeSingle();
 
-        if (cBooking) {
+        if (cBooking && !isBookingCompletedLocally(cBooking.id)) {
           applyBookingToMapAndState(cBooking);
           const idEl = document.getElementById("confirm-booking-id");
           const tgId = document.getElementById("tg-id");
@@ -4070,14 +4105,16 @@
               return;
             }
             if (!data || data.length === 0) {
-              showToast("Not updated (check booking ID or RLS policy).");
-              return;
+              showToast("Saved locally — check Supabase bookings UPDATE RLS policy.");
             }
           }
 
-          pendingDriverBooking = null;
-          if (state.activeBookingId === activeId) state.activeBookingId = null;
+          markBookingCompletedLocally(activeId);
           clearActiveBookingSnapshot();
+          pendingDriverBooking = null;
+          state.activeBookingId = null;
+          if (map && driverNavLine) { map.removeLayer(driverNavLine); driverNavLine = null; }
+          if (map && pickupApproachLine) { map.removeLayer(pickupApproachLine); pickupApproachLine = null; }
           updateCurrentCustomerMenuCard(null);
           renderCurrentCustomerScreen(null);
           hideScreen("screen-current-customer");
@@ -4116,7 +4153,7 @@
       bindCurrentCustomerButton();
       loadSavedAvatar();
       setTimeout(() => {
-        if (!driverProfile) {
+        if (!driverProfile || !pendingDriverBooking) {
           restoreSessionAndActiveBookings();
         } else {
           updateCurrentCustomerMenuCard(pendingDriverBooking);
