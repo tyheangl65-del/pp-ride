@@ -1825,8 +1825,12 @@
         document.getElementById("driver-mode-bar")?.classList.remove("hidden");
         document.getElementById("menu-booking-pending-btn")?.classList.remove("hidden");
         document.getElementById("driver-stats-panel")?.classList.remove("hidden");
+        document.getElementById("menu-current-customer-btn")?.classList.remove("hidden");
         loadDriverPendingBookings();
         loadDriverEarnings();
+        if (typeof restoreDriverActiveBooking === "function") {
+          restoreDriverActiveBooking();
+        }
         const badge = document.getElementById("driver-plate-badge");
         if (badge) badge.textContent = data.plate_number || "DRIVER";
 
@@ -3733,6 +3737,42 @@
       saveActiveBookingSnapshot(b);
     }
 
+    async function restoreDriverActiveBooking() {
+      if (!sb || !driverProfile || !driverProfile.id) return false;
+      try {
+        // First restore from local snapshot immediately so UI never flashes empty
+        let snap = null;
+        try { snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null"); } catch (e) {}
+        if (snap && snap.driver_id === driverProfile.id && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+          pendingDriverBooking = snap;
+          if (typeof updateCurrentCustomerMenuCard === "function") updateCurrentCustomerMenuCard(snap);
+          if (typeof renderCurrentCustomerScreen === "function") renderCurrentCustomerScreen(snap);
+        }
+
+        const { data: dBooking } = await sb
+          .from("bookings")
+          .select("*")
+          .eq("driver_id", driverProfile.id)
+          .in("status", ["accepted", "assigned", "arrived", "in_progress", "paid"])
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (dBooking) {
+          pendingDriverBooking = dBooking;
+          saveActiveBookingSnapshot(dBooking);
+          applyBookingToMapAndState(dBooking);
+          if (typeof updateCurrentCustomerMenuCard === "function") updateCurrentCustomerMenuCard(dBooking);
+          if (typeof renderCurrentCustomerScreen === "function") renderCurrentCustomerScreen(dBooking);
+          openMapBooking();
+          await drawNavigateRoad(Number(dBooking.pickup_lat), Number(dBooking.pickup_lng));
+          startThrottledDriverGps(driverProfile.id);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     async function restoreSessionAndActiveBookings() {
       // 1. Keep auth session alive across reloads
       if (sb && sb.auth && typeof sb.auth.onAuthStateChange === "function" && !window.__eavhyAuthSubBound) {
@@ -3759,27 +3799,10 @@
 
       if (!sb || !state.user || !state.user.id) return;
 
-      // 3. Restore Driver's active accepted/assigned booking + road to pickup
+      // 3. Restore Driver's active accepted/assigned booking + road to pickup + Current Customer card
       if (driverProfile && driverProfile.id) {
-        try {
-          const { data: dBooking } = await sb
-            .from("bookings")
-            .select("*")
-            .eq("driver_id", driverProfile.id)
-            .in("status", ["accepted", "assigned", "arrived", "in_progress", "paid"])
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (dBooking) {
-            pendingDriverBooking = dBooking;
-            applyBookingToMapAndState(dBooking);
-            openMapBooking();
-            await drawNavigateRoad(Number(dBooking.pickup_lat), Number(dBooking.pickup_lng));
-            startThrottledDriverGps(driverProfile.id);
-            return;
-          }
-        } catch (e) {}
+        const restored = await restoreDriverActiveBooking();
+        if (restored) return;
       }
 
       // 4. Restore Customer's active booking + receipt + live driver subscription
