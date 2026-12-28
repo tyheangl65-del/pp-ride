@@ -54,6 +54,56 @@
       background: rgba(255,255,255,0.75) !important;
       border-radius: 4px 0 0 0;
     }
+
+    /* Hold workspace until profiles.role resolves from Supabase */
+    body.role-pending #screen-home,
+    body.role-pending #screen-booking,
+    body.role-pending #screen-checkout,
+    body.role-pending #screen-confirm,
+    body.role-pending #driver-mode-bar,
+    body.role-pending #admin-panel {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* Strict Driver Lock: hide every customer & admin surface */
+    body.role-driver #screen-booking,
+    body.role-driver #to-checkout-btn,
+    body.role-driver #open-nearby-cars-btn,
+    body.role-driver #screen-checkout,
+    body.role-driver #pay-panel-khqr,
+    body.role-driver #receipt-file-input,
+    body.role-driver #active-ride-lock-bar,
+    body.role-driver #cancel-ride-btn,
+    body.role-driver #rating-card,
+    body.role-driver #admin-panel,
+    body.role-driver #tracking-only-bar,
+    body.role-driver #customer-driver-eta-pill,
+    body.role-driver .menu-nav-btn[data-goto="map"],
+    body.role-driver .menu-nav-btn[data-goto="places"],
+    body.role-driver #menu-book-now-btn,
+    body.role-driver .quick-dest,
+    body.role-driver #swap-route-btn,
+    body.role-driver #map-pick-pickup-btn,
+    body.role-driver #map-pick-dest-btn {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    body.role-driver #map-wrapper {
+      height: 100% !important;
+    }
+
+    /* Customer Post-Booking Tracking View */
+    #app-shell.customer-tracking-only #screen-booking {
+      display: none !important;
+    }
+    #app-shell.customer-tracking-only #map-wrapper {
+      height: 100% !important;
+    }
+    #app-shell.customer-tracking-only #customer-driver-eta-pill {
+      bottom: 84px !important;
+    }
   </style>
   <script>
     // Synchronous pre-paint session restore so refresh never flashes login screen
@@ -89,6 +139,12 @@
 <body class="flex items-center justify-center bg-slate-950 text-slate-900">
 
   <div id="app-shell" class="relative w-full h-full sm:w-[430px] sm:h-[90vh] sm:max-h-[880px] sm:rounded-[32px] overflow-hidden bg-white shadow-2xl sm:border-[6px] sm:border-slate-800 flex flex-col">
+
+    <!-- Role Resolution Loading Gate -->
+    <div id="role-loading-gate" class="hidden fixed inset-0 z-[900] bg-slate-950 flex flex-col items-center justify-center gap-3 text-white">
+      <div class="w-9 h-9 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin"></div>
+      <p class="text-xs font-bold tracking-wide text-slate-300">Verifying account role...</p>
+    </div>
 
     <!-- Offline Banner -->
     <div id="offline-banner" class="hidden absolute top-0 left-0 right-0 z-[900] bg-red-600 text-white text-[11px] font-bold text-center py-1 px-3 shadow">
@@ -738,6 +794,17 @@
         </div>
         <span id="customer-driver-eta-dist" class="text-xs font-extrabold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-full shrink-0">LIVE</span>
       </div>
+      <!-- Floating Tracking-Only Action Bar -->
+      <div id="tracking-only-bar" class="hidden absolute bottom-3 left-3 right-3 z-[460] bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-2 shadow-xl border border-white/15 grid grid-cols-2 gap-2">
+        <button id="tracking-view-receipt-btn" type="button" class="py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="receipt" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>View Receipt</span>
+        </button>
+        <button id="tracking-cancel-ride-btn" type="button" class="py-2.5 rounded-xl bg-red-600/90 hover:bg-red-600 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+          <span>Cancel Ride</span>
+        </button>
+      </div>
     </div>
 
     <!-- Map Mode Toast Hint -->
@@ -1160,7 +1227,7 @@
         </button>
         <button id="book-another-btn" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
           <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
-          <span>Back to Inspect Driver</span>
+          <span>Return to Map</span>
         </button>
       </div>
     </section>
@@ -1755,6 +1822,121 @@
     let driverWatchId = null;
     let activeBookingChannel = null;
     let driverIncomingChannel = null;
+    let driverLocChannel = null;
+    let currentUserRole = null; // 'driver' | 'admin' | 'customer' | 'guest'
+
+    function clearCustomerOverlaysForDriver() {
+      hideScreen("screen-checkout");
+      hideScreen("screen-confirm");
+      clearActiveBookingSnapshot();
+      const shell = document.getElementById("app-shell");
+      if (shell) shell.classList.remove("customer-tracking-only");
+      document.getElementById("tracking-only-bar")?.classList.add("hidden");
+      document.getElementById("customer-driver-eta-pill")?.classList.add("hidden");
+      if (map && pickupApproachLine) {
+        map.removeLayer(pickupApproachLine);
+        pickupApproachLine = null;
+      }
+    }
+
+    async function resolveRoleAndLockUI(userId) {
+      const gate = document.getElementById("role-loading-gate");
+      document.body.classList.add("role-pending");
+      gate?.classList.remove("hidden");
+
+      let role = "customer";
+      if (sb && userId) {
+        try {
+          const { data: prof, error } = await sb
+            .from("profiles")
+            .select("id, role, full_name, display_name, email, phone, avatar_url")
+            .eq("id", userId)
+            .maybeSingle();
+
+          if (!error && prof) {
+            const rawRole = String(prof.role || "customer").toLowerCase();
+            if (rawRole === "driver") role = "driver";
+            else if (rawRole === "admin" || (typeof ADMIN_EMAILS !== "undefined" && ADMIN_EMAILS.includes(String(prof.email || "").toLowerCase()))) role = "admin";
+            else role = "customer";
+
+            state.user = {
+              id: prof.id,
+              name: prof.full_name || prof.display_name || (prof.email || "").split("@")[0] || "User",
+              identifier: prof.email || (state.user && state.user.identifier) || "",
+              phone: prof.phone || "",
+              avatar_url: prof.avatar_url || null,
+              role: role
+            };
+            localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+          }
+        } catch (e) {
+          console.warn("Role resolution failed:", e);
+        }
+      } else {
+        role = "guest";
+      }
+
+      currentUserRole = role;
+      document.body.classList.remove("role-pending", "role-driver", "role-customer", "role-admin");
+      if (role === "driver") document.body.classList.add("role-driver");
+      else if (role === "admin") document.body.classList.add("role-admin");
+      else document.body.classList.add("role-customer");
+
+      document.getElementById("admin-panel")?.classList.toggle("hidden", role !== "admin");
+      gate?.classList.add("hidden");
+
+      if (role === "driver") {
+        clearCustomerOverlaysForDriver();
+        await checkDriverRoleAndStart();
+      } else {
+        driverProfile = null;
+        document.getElementById("driver-mode-bar")?.classList.add("hidden");
+        document.getElementById("menu-booking-pending-btn")?.classList.add("hidden");
+        document.getElementById("menu-current-customer-btn")?.classList.add("hidden");
+        document.getElementById("driver-stats-panel")?.classList.add("hidden");
+      }
+
+      return role;
+    }
+
+    function enterCustomerTrackingMap() {
+      if (currentUserRole === "driver") return;
+      const shell = document.getElementById("app-shell");
+      if (shell) shell.classList.add("customer-tracking-only");
+      document.getElementById("tracking-only-bar")?.classList.remove("hidden");
+      hideScreen("screen-confirm");
+      hideScreen("screen-checkout");
+      if (map) {
+        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+        if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
+        setTimeout(() => {
+          if (!map) return;
+          map.invalidateSize();
+          if (pickupApproachLine) {
+            try { map.fitBounds(pickupApproachLine.getBounds(), { padding: [55, 90] }); } catch (e) {}
+          } else if (pickupMarker) {
+            try { map.setView(pickupMarker.getLatLng(), Math.max(map.getZoom(), 14)); } catch (e) {}
+          }
+        }, 250);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function exitCustomerTrackingMap() {
+      const shell = document.getElementById("app-shell");
+      if (shell) shell.classList.remove("customer-tracking-only");
+      document.getElementById("tracking-only-bar")?.classList.add("hidden");
+      document.getElementById("customer-driver-eta-pill")?.classList.add("hidden");
+      if (map) {
+        if (pickupApproachLine) { map.removeLayer(pickupApproachLine); pickupApproachLine = null; }
+        if (driverLiveMarker) { map.removeLayer(driverLiveMarker); driverLiveMarker = null; }
+        setTimeout(() => {
+          if (!map) return;
+          map.invalidateSize();
+          recalculateAndRender();
+        }, 200);
+      }
+    }
     let pendingDriverBooking = null;
     let driverIsOnline = true;
     let driverNavLine = null;
@@ -2159,8 +2341,12 @@
         })
         .catch(() => {});
 
-      // 2. Listen for live updates
-      sb.channel("driver-loc-" + driverId)
+      // 2. Listen for live updates (clean up prior channel)
+      if (driverLocChannel) {
+        try { sb.removeChannel(driverLocChannel); } catch (e) {}
+        driverLocChannel = null;
+      }
+      driverLocChannel = sb.channel("driver-loc-" + driverId)
         .on("postgres_changes", { event: "*", schema: "public", table: "driver_locations", filter: "driver_id=eq." + driverId }, (payload) => {
           const loc = payload.new;
           if (!loc) return;
@@ -2641,9 +2827,11 @@
           }
 
           localStorage.setItem("eavhy_user", JSON.stringify(state.user));
+          if (state.user && state.user.id) {
+            await resolveRoleAndLockUI(state.user.id);
+          }
           updateUserUI(state.user);
           await loadCloudHistory();
-          await checkDriverRoleAndStart();
           hideScreen("screen-auth");
           showScreen("screen-home");
         } catch (err) {
@@ -3017,6 +3205,7 @@
         cancelBtn.disabled = true;
         cancelBtn.textContent = "Cancelling...";
         if (sb && state.user && state.user.id) {
+          try { await sb.from("bookings").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
           try { await sb.from("rides").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
         }
         const tgToken = (localStorage.getItem("eavhy_tg_token") || DEFAULT_TG_TOKEN).trim();
@@ -3032,6 +3221,7 @@
         if (typeof markBookingCompletedLocally === "function") markBookingCompletedLocally(id);
         if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
         state.activeBookingId = null;
+        exitCustomerTrackingMap();
         if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
         showToast("Ride " + id + " cancelled — you can order again.");
         cancelBtn.classList.add("hidden");
@@ -3319,16 +3509,28 @@
       });
 
       document.getElementById("book-another-btn").addEventListener("click", () => {
-        hideScreen("screen-confirm");
-        hideScreen("screen-checkout");
         openMapBooking();
         syncCustomerActiveRideLock();
-        if (window.currentRouteCoords && window.currentRouteCoords.length > 1 && !driverProfile) {
-          if (map && pickupMarker) {
-            try { map.setView(pickupMarker.getLatLng(), Math.max(map.getZoom(), 14)); } catch (e) {}
-          }
+        enterCustomerTrackingMap();
+        showToast("Tracking driver live on map");
+      });
+
+      document.getElementById("tracking-view-receipt-btn")?.addEventListener("click", () => {
+        showScreen("screen-confirm");
+      });
+
+      document.getElementById("tracking-cancel-ride-btn")?.addEventListener("click", () => {
+        const cancelBtn = document.getElementById("cancel-ride-btn");
+        if (cancelBtn) {
+          cancelBtn.click();
+        } else {
+          if (state.activeBookingId) markBookingCompletedLocally(state.activeBookingId);
+          clearActiveBookingSnapshot();
+          state.activeBookingId = null;
+          exitCustomerTrackingMap();
+          syncCustomerActiveRideLock();
+          showToast("Ride cancelled.");
         }
-        showToast("Inspecting driver on live map");
       });
 
       document.getElementById("back-to-menu-btn").addEventListener("click", () => showScreen("screen-home"));
@@ -3509,8 +3711,8 @@
             state.user = { id: session.user.id, name: displayName, identifier: email };
             localStorage.setItem("eavhy_user", JSON.stringify(state.user));
             updateUserUI(state.user);
+            await resolveRoleAndLockUI(session.user.id);
             await loadCloudHistory();
-            await checkDriverRoleAndStart();
             hideScreen("screen-auth");
             let __screen = "home";
             try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
@@ -3972,6 +4174,7 @@
           if (tgT) tgT.textContent = "$" + Number(cBooking.fare || 0).toFixed(2);
           watchBookingAndDriver(cBooking.id);
           if (cBooking.driver_id) subscribeToDriverLocation(cBooking.driver_id);
+          if (currentUserRole !== "driver") enterCustomerTrackingMap();
         } else if (snap && snap.id) {
           clearActiveBookingSnapshot();
         }
@@ -4117,6 +4320,20 @@
       }
     }
 
+    function renderDriverStatusControls(booking) {
+      const st = String(booking.status || "assigned").toLowerCase();
+      if (st === "assigned" || st === "paid") {
+        return '<button data-next-status="accepted" class="driver-status-btn w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Accept / En Route</button>';
+      }
+      if (st === "accepted" || st === "en_route") {
+        return '<button data-next-status="arrived" class="driver-status-btn w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">Mark Arrived at Pickup</button>';
+      }
+      if (st === "arrived" || st === "in_progress") {
+        return '<button data-next-status="completed" class="driver-status-btn w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">Complete Ride</button>';
+      }
+      return "";
+    }
+
     function renderCurrentCustomerScreen(booking) {
       const body = document.getElementById("current-customer-body");
       const stBadge = document.getElementById("cc-status-badge");
@@ -4149,7 +4366,11 @@
             '<a href="' + mapsUrl + '" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold text-center transition">Open Maps</a>' +
           '</div>' +
           '<button id="cc-show-map-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Show Route on App Map</button>' +
-          '<button id="cc-complete-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">Complete Ride</button>' +
+          renderDriverStatusControls(booking) +
+          '<a href="https://t.me/Tai_taxi199" target="_blank" rel="noopener" class="w-full py-2 rounded-xl bg-[#2AABEE]/15 hover:bg-[#2AABEE]/25 border border-[#2AABEE]/40 text-[#0284c7] text-[11px] font-bold flex items-center justify-center gap-1.5 transition">' +
+            '<i data-lucide="send" class="w-3.5 h-3.5"></i>' +
+            '<span>Dispatch Support: @Tai_taxi199</span>' +
+          '</a>' +
         '</div>';
 
       document.getElementById("cc-show-map-btn")?.addEventListener("click", async () => {
@@ -4157,6 +4378,54 @@
         applyBookingToMapAndState(booking);
         openMapBooking();
         await drawNavigateRoad(Number(booking.pickup_lat), Number(booking.pickup_lng));
+      });
+
+      body.querySelectorAll(".driver-status-btn").forEach((sBtn) => {
+        sBtn.addEventListener("click", async () => {
+          const nextStatus = sBtn.dataset.nextStatus;
+          const activeId = (pendingDriverBooking && pendingDriverBooking.id) || (booking && booking.id);
+          if (!activeId || !nextStatus) return;
+          if (nextStatus === "completed" && !confirm("Mark this ride as completed?")) return;
+          sBtn.disabled = true;
+          const orig = sBtn.textContent;
+          sBtn.textContent = "Updating...";
+          try {
+            if (sb) {
+              const { error } = await sb.from("bookings").update({ status: nextStatus }).eq("id", activeId).select("id, status");
+              if (error) {
+                showToast("DB error: " + error.message);
+                sBtn.disabled = false;
+                sBtn.textContent = orig;
+                return;
+              }
+            }
+            if (nextStatus === "completed") {
+              markBookingCompletedLocally(activeId);
+              clearActiveBookingSnapshot();
+              pendingDriverBooking = null;
+              state.activeBookingId = null;
+              if (map && driverNavLine) { map.removeLayer(driverNavLine); driverNavLine = null; }
+              updateCurrentCustomerMenuCard(null);
+              renderCurrentCustomerScreen(null);
+              hideScreen("screen-current-customer");
+              showToast("Ride marked completed!");
+            } else {
+              const updated = { ...(pendingDriverBooking || booking), status: nextStatus };
+              pendingDriverBooking = updated;
+              saveActiveBookingSnapshot(updated);
+              updateCurrentCustomerMenuCard(updated);
+              renderCurrentCustomerScreen(updated);
+              showToast("Status updated: " + nextStatus.toUpperCase());
+              if (nextStatus === "arrived" && updated.dest_lat != null && updated.dest_lng != null) {
+                drawNavigateRoad(Number(updated.dest_lat), Number(updated.dest_lng));
+              }
+            }
+          } catch (e) {
+            showToast("Failed to update status.");
+            sBtn.disabled = false;
+            sBtn.textContent = orig;
+          }
+        });
       });
 
       document.getElementById("cc-complete-btn")?.addEventListener("click", async () => {
