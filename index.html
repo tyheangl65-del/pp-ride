@@ -69,9 +69,17 @@
           }
         }
         if (saved || hasSbToken) {
+          var savedScreen = "home";
+          try { savedScreen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
+          var css = "#screen-auth{display:none!important;}";
+          if (savedScreen === "map") {
+            css += "#screen-home{display:none!important;}";
+          } else {
+            css += "#screen-home{transform:none!important;opacity:1!important;pointer-events:auto!important;}";
+          }
           var st = document.createElement("style");
           st.id = "eavhy-no-auth-flash";
-          st.textContent = "#screen-auth{display:none!important;}";
+          st.textContent = css;
           document.head.appendChild(st);
         }
       } catch (e) {}
@@ -2368,6 +2376,7 @@
     }
 
     function openMapBooking() {
+      clearPrePaintStyle();
       try { localStorage.setItem("eavhy_current_screen", "map"); } catch (e) {}
       hideScreen("screen-home");
       hideScreen("screen-history");
@@ -2433,7 +2442,13 @@
       showScreen("screen-auth");
     }
 
+    function clearPrePaintStyle() {
+      const st = document.getElementById("eavhy-no-auth-flash");
+      if (st) st.remove();
+    }
+
     function showScreen(id) {
+      if (id === "screen-home" || id === "screen-auth") clearPrePaintStyle();
       const el = document.getElementById(id);
       if (el) el.classList.remove("translate-y-full", "opacity-0", "pointer-events-none");
       if (id === "screen-home") {
@@ -3451,7 +3466,10 @@
             await loadCloudHistory();
             await checkDriverRoleAndStart();
             hideScreen("screen-auth");
-            showScreen("screen-home");
+            let __screen = "home";
+            try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
+            if (__screen === "map") openMapBooking();
+            else showScreen("screen-home");
             return;
           }
         }
@@ -3460,7 +3478,10 @@
           state.user = JSON.parse(saved);
           updateUserUI(state.user);
           hideScreen("screen-auth");
-          showScreen("screen-home");
+          let __screen = "home";
+          try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
+          if (__screen === "map") openMapBooking();
+          else showScreen("screen-home");
         } else {
           var __noFlash2 = document.getElementById("eavhy-no-auth-flash");
           if (__noFlash2) __noFlash2.remove();
