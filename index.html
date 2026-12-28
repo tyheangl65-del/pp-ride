@@ -2738,7 +2738,11 @@
         showScreen("screen-home");
       });
 
-      document.getElementById("guest-btn").addEventListener("click", () => {
+      document.getElementById("guest-btn").addEventListener("click", async () => {
+        if (sb && sb.auth) {
+          try { await sb.auth.signOut(); } catch (e) {}
+        }
+        try { localStorage.removeItem("eavhy_user"); } catch (e) {}
         state.user = { name: "Guest" };
         updateUserUI(state.user);
         hideScreen("screen-auth");
@@ -3475,14 +3479,22 @@
         }
         const saved = localStorage.getItem("eavhy_user");
         if (saved) {
-          state.user = JSON.parse(saved);
-          updateUserUI(state.user);
-          hideScreen("screen-auth");
-          let __screen = "home";
-          try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
-          if (__screen === "map") openMapBooking();
-          else showScreen("screen-home");
-        } else {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.identifier) {
+              state.user = parsed;
+              updateUserUI(state.user);
+              hideScreen("screen-auth");
+              let __screen = "home";
+              try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
+              if (__screen === "map") openMapBooking();
+              else showScreen("screen-home");
+              return;
+            }
+          } catch (e) {}
+          localStorage.removeItem("eavhy_user");
+        }
+        {
           var __noFlash2 = document.getElementById("eavhy-no-auth-flash");
           if (__noFlash2) __noFlash2.remove();
           showScreen("screen-auth");
@@ -3835,7 +3847,12 @@
       // 1. Keep auth session alive across reloads
       if (sb && sb.auth && typeof sb.auth.onAuthStateChange === "function" && !window.__eavhyAuthSubBound) {
         window.__eavhyAuthSubBound = true;
-        sb.auth.onAuthStateChange(async (_event, session) => {
+        sb.auth.onAuthStateChange(async (event, session) => {
+          if (event === "SIGNED_OUT") {
+            state.user = null;
+            try { localStorage.removeItem("eavhy_user"); } catch (e) {}
+            return;
+          }
           if (session && session.user) {
             const email = session.user.email || "";
             const displayName = await resolveCloudProfileName(session.user, email);
