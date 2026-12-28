@@ -227,7 +227,7 @@
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <div class="relative">
-              <div id="menu-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/25">
+              <div id="menu-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/25 overflow-hidden">
                 G
               </div>
               <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
@@ -343,6 +343,19 @@
               </div>
               <span id="menu-pending-count" class="text-[10px] font-extrabold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">0</span>
             </button>
+
+            <button id="menu-current-customer-btn" type="button" class="hidden col-span-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0">
+                  <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-emerald-200 truncate">Current Customer</p>
+                  <p id="menu-current-customer-sub" class="text-[10px] text-emerald-100/75 truncate">No active ride yet</p>
+                </div>
+              </div>
+              <span id="menu-current-customer-badge" class="text-[10px] font-extrabold bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full shrink-0">IDLE</span>
+            </button>
           </div>
         </div>
 
@@ -449,6 +462,25 @@
       <div id="driver-pending-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </section>
 
+    <!-- SCREEN: CURRENT CUSTOMER (Driver active ride details) -->
+    <section id="screen-current-customer" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[636] bg-slate-50 flex flex-col">
+      <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <button data-back="home" class="sub-back-btn p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 class="font-bold text-base text-slate-900 leading-tight">Current Customer</h2>
+            <p class="text-[11px] text-slate-500">Active accepted ride &amp; passenger details</p>
+          </div>
+        </div>
+        <span id="cc-status-badge" class="text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full uppercase">ACTIVE</span>
+      </div>
+      <div id="current-customer-body" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <p class="text-center text-xs text-slate-400 py-10">No active customer ride. Accept a ride from Booking Pending first.</p>
+      </div>
+    </section>
+
     <!-- SCREEN: SAVED PLACES -->
     <section id="screen-places" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[630] bg-slate-50 flex flex-col">
       <div class="bg-white border-b border-slate-200 px-4 py-3.5 flex items-center gap-3 shrink-0">
@@ -489,9 +521,15 @@
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center gap-3">
-            <div id="profile-avatar" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg">
-              G
-            </div>
+            <label for="profile-photo-input" title="Upload profile picture" class="relative cursor-pointer group shrink-0">
+              <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg overflow-hidden border-2 border-emerald-200">
+                G
+              </div>
+              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md border-2 border-white">
+                <i data-lucide="camera" class="w-3 h-3"></i>
+              </span>
+              <input id="profile-photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
             <div>
               <p id="profile-display-name" class="font-bold text-sm text-slate-900">Guest</p>
               <p id="profile-display-id" class="text-xs text-slate-500">guest</p>
@@ -1088,7 +1126,14 @@
     const SUPABASE_URL = "https://wpzxnnuwmfjhetpumknv.supabase.co";
     const SUPABASE_KEY = "sb_publishable_nzmdSq7VFqhcXSGeQTEQ2g_P_v2rRnr";
     const sb = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: window.localStorage
+          }
+        })
       : null;
 
     const LANDMARKS = [
@@ -1702,6 +1747,8 @@
             pendingDriverBooking = b;
             saveActiveBookingSnapshot({ ...b, status: "accepted", driver_id: driverProfile.id });
             startThrottledDriverGps(driverProfile.id);
+            if (typeof updateCurrentCustomerMenuCard === "function") updateCurrentCustomerMenuCard(pendingDriverBooking || b);
+            if (typeof renderCurrentCustomerScreen === "function") renderCurrentCustomerScreen(pendingDriverBooking || b);
             hideScreen("screen-driver-pending");
             state.pickup = { name: b.pickup_name, lat: Number(b.pickup_lat), lng: Number(b.pickup_lng) };
             state.dest = { name: b.dest_name, lat: Number(b.dest_lat), lng: Number(b.dest_lng) };
@@ -1809,6 +1856,8 @@
 
             saveActiveBookingSnapshot({ ...b, status: "accepted", driver_id: driverProfile.id });
             startThrottledDriverGps(driverProfile.id);
+            if (typeof updateCurrentCustomerMenuCard === "function") updateCurrentCustomerMenuCard(pendingDriverBooking || b);
+            if (typeof renderCurrentCustomerScreen === "function") renderCurrentCustomerScreen(pendingDriverBooking || b);
           });
         }
       } catch (e) {
@@ -2054,7 +2103,14 @@
         recalculateAndRender();
       });
       recalculateAndRender();
-      detectCurrentLocation(true);
+      let __hasSavedRide = false;
+      try {
+        const __s = JSON.parse(localStorage.getItem("eavhy_active_booking_v1") || "null");
+        if (__s && !["completed", "cancelled", "denied"].includes(String(__s.status || "").toLowerCase())) {
+          __hasSavedRide = true;
+        }
+      } catch (e) {}
+      if (!__hasSavedRide) detectCurrentLocation(true);
     }
 
     async function detectCurrentLocation(silent) {
@@ -3189,6 +3245,7 @@
         btn.addEventListener("click", () => {
           hideScreen("screen-history");
           hideScreen("screen-driver-pending");
+          hideScreen("screen-current-customer");
           hideScreen("screen-places");
           hideScreen("screen-profile");
           showScreen("screen-home");
@@ -3702,8 +3759,193 @@
       }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
     }
 
+    // ============================================================
+    // PROFILE PHOTO (Real face / any picture)
+    // ============================================================
+    function getAvatarStorageKey() {
+      const uid = (state.user && (state.user.id || state.user.identifier)) || "guest";
+      return "eavhy_avatar_" + String(uid).toLowerCase();
+    }
+
+    function applyAvatarToUI(dataUrl, fallbackName) {
+      const letter = (fallbackName || (state.user && state.user.name) || "G")[0].toUpperCase();
+      ["profile-avatar", "menu-avatar"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (dataUrl) {
+          el.innerHTML = '<img src="' + dataUrl + '" alt="Profile" class="w-full h-full object-cover" />';
+        } else {
+          el.textContent = letter;
+        }
+      });
+    }
+
+    function loadSavedAvatar() {
+      let saved = null;
+      try { saved = localStorage.getItem(getAvatarStorageKey()); } catch (e) {}
+      if (!saved && state.user && state.user.avatar_url) saved = state.user.avatar_url;
+      applyAvatarToUI(saved, state.user && state.user.name);
+    }
+
+    function bindProfilePhotoUpload() {
+      const input = document.getElementById("profile-photo-input");
+      if (!input || input.dataset.bound) return;
+      input.dataset.bound = "1";
+      input.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target && ev.target.result;
+          if (!dataUrl) return;
+          const img = new Image();
+          img.onload = async () => {
+            try {
+              const canvas = document.createElement("canvas");
+              const maxSide = 256;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL("image/jpeg", 0.82);
+              try { localStorage.setItem(getAvatarStorageKey(), compressed); } catch (err) {}
+              if (state.user) state.user.avatar_url = compressed;
+              applyAvatarToUI(compressed, state.user && state.user.name);
+              if (sb && state.user && state.user.id) {
+                try {
+                  await sb.from("profiles").update({ avatar_url: compressed }).eq("id", state.user.id);
+                } catch (err) {}
+              }
+              showToast("Profile photo updated!");
+            } catch (err) {
+              try { localStorage.setItem(getAvatarStorageKey(), dataUrl); } catch (e2) {}
+              applyAvatarToUI(dataUrl, state.user && state.user.name);
+              showToast("Profile photo updated!");
+            }
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const __origUpdateUserUI = updateUserUI;
+    updateUserUI = function (user) {
+      __origUpdateUserUI(user);
+      loadSavedAvatar();
+    };
+
+    // ============================================================
+    // DRIVER "CURRENT CUSTOMER" FEATURE
+    // ============================================================
+    function updateCurrentCustomerMenuCard(booking) {
+      const btn = document.getElementById("menu-current-customer-btn");
+      const sub = document.getElementById("menu-current-customer-sub");
+      const badge = document.getElementById("menu-current-customer-badge");
+      if (!btn) return;
+      if (driverProfile) {
+        btn.classList.remove("hidden");
+      }
+      if (booking) {
+        if (sub) sub.textContent = (booking.pickup_name || "Pickup") + " → " + (booking.dest_name || "Dest");
+        if (badge) badge.textContent = "$" + Number(booking.fare || 0).toFixed(2);
+      } else {
+        if (sub) sub.textContent = "No active ride yet";
+        if (badge) badge.textContent = "IDLE";
+      }
+    }
+
+    function renderCurrentCustomerScreen(booking) {
+      const body = document.getElementById("current-customer-body");
+      const stBadge = document.getElementById("cc-status-badge");
+      if (!body) return;
+      if (!booking) {
+        if (stBadge) stBadge.textContent = "NONE";
+        body.innerHTML = '<p class="text-center text-xs text-slate-400 py-10">No active customer ride. Accept a ride from Booking Pending first.</p>';
+        return;
+      }
+      if (stBadge) stBadge.textContent = String(booking.status || "accepted").toUpperCase();
+      const phoneClean = String(booking.customer_phone || "").replace(/\s+/g, "");
+      const mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(booking.pickup_lat + "," + booking.pickup_lng);
+      body.innerHTML =
+        '<div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm space-y-3">' +
+          '<div class="flex items-center justify-between">' +
+            '<div>' +
+              '<p class="text-[10px] font-bold text-emerald-700 uppercase">Active Ride</p>' +
+              '<p class="text-sm font-extrabold text-slate-900">' + (booking.vehicle_class || "Ride") + '</p>' +
+            '</div>' +
+            '<span class="text-lg font-extrabold text-emerald-700">$' + Number(booking.fare || 0).toFixed(2) + '</span>' +
+          '</div>' +
+          '<div class="space-y-1.5 text-xs text-slate-700 border-t border-slate-100 pt-3">' +
+            '<p><span class="font-bold text-slate-500">Pickup:</span> ' + (booking.pickup_name || "Pickup") + '</p>' +
+            '<p><span class="font-bold text-slate-500">Destination:</span> ' + (booking.dest_name || "Destination") + '</p>' +
+            '<p><span class="font-bold text-slate-500">Customer Phone:</span> <span class="font-mono font-bold">' + (booking.customer_phone || "N/A") + '</span></p>' +
+            '<p><span class="font-bold text-slate-500">Booking ID:</span> <span class="font-mono">' + (booking.id || "--") + '</span></p>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-2 pt-2">' +
+            (phoneClean ? '<a href="tel:' + phoneClean + '" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold text-center transition">Call Customer</a>' : '<button type="button" disabled class="py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold text-center">No Phone</button>') +
+            '<a href="' + mapsUrl + '" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold text-center transition">Open Maps</a>' +
+          '</div>' +
+          '<button id="cc-show-map-btn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">Show Route on App Map</button>' +
+          '<button id="cc-complete-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">Complete Ride</button>' +
+        '</div>';
+
+      document.getElementById("cc-show-map-btn")?.addEventListener("click", async () => {
+        hideScreen("screen-current-customer");
+        applyBookingToMapAndState(booking);
+        openMapBooking();
+        await drawNavigateRoad(Number(booking.pickup_lat), Number(booking.pickup_lng));
+      });
+
+      document.getElementById("cc-complete-btn")?.addEventListener("click", async () => {
+        if (!confirm("Mark this ride as completed?")) return;
+        try {
+          if (sb && booking.id) {
+            await sb.from("bookings").update({ status: "completed" }).eq("id", booking.id);
+          }
+        } catch (e) {}
+        pendingDriverBooking = null;
+        clearActiveBookingSnapshot();
+        updateCurrentCustomerMenuCard(null);
+        renderCurrentCustomerScreen(null);
+        hideScreen("screen-current-customer");
+        showToast("Ride marked completed!");
+      });
+    }
+
+    function bindCurrentCustomerButton() {
+      const btn = document.getElementById("menu-current-customer-btn");
+      if (!btn || btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        let active = pendingDriverBooking;
+        if (!active) {
+          try {
+            const snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null");
+            if (snap && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+              active = snap;
+            }
+          } catch (e) {}
+        }
+        renderCurrentCustomerScreen(active);
+        showScreen("screen-current-customer");
+        if (window.lucide) lucide.createIcons();
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      setTimeout(() => { restoreSessionAndActiveBookings(); }, 450);
+      bindProfilePhotoUpload();
+      bindCurrentCustomerButton();
+      loadSavedAvatar();
+      setTimeout(() => {
+        restoreSessionAndActiveBookings().then(() => {
+          if (driverProfile) {
+            updateCurrentCustomerMenuCard(pendingDriverBooking);
+          }
+        });
+      }, 450);
     });
   </script>
 </body>
