@@ -55,6 +55,28 @@
       border-radius: 4px 0 0 0;
     }
   </style>
+  <script>
+    // Synchronous pre-paint session restore so refresh never flashes login screen
+    (function () {
+      try {
+        var saved = localStorage.getItem("eavhy_user");
+        var hasSbToken = false;
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i) || "";
+          if (k.indexOf("sb-") === 0 && k.indexOf("-auth-token") !== -1) {
+            hasSbToken = true;
+            break;
+          }
+        }
+        if (saved || hasSbToken) {
+          var st = document.createElement("style");
+          st.id = "eavhy-no-auth-flash";
+          st.textContent = "#screen-auth{display:none!important;}";
+          document.head.appendChild(st);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="flex items-center justify-center bg-slate-950 text-slate-900">
 
@@ -686,6 +708,19 @@
     <!-- Interactive Map Layer -->
     <div id="map-wrapper" class="h-[60%] flex-none min-h-0 relative w-full overflow-hidden">
       <div id="map" class="w-full h-full"></div>
+      <!-- Customer Live Driver ETA Badge -->
+      <div id="customer-driver-eta-pill" class="hidden absolute bottom-3 left-3 right-3 z-[450] bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-3.5 py-2.5 shadow-xl border border-emerald-400/40 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          </div>
+          <div class="min-w-0">
+            <p id="customer-driver-eta-title" class="text-xs font-extrabold text-emerald-300 truncate">Driver heading to you</p>
+            <p id="customer-driver-eta-sub" class="text-[10.5px] text-slate-300 truncate">Live car location updating...</p>
+          </div>
+        </div>
+        <span id="customer-driver-eta-dist" class="text-xs font-extrabold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-full shrink-0">LIVE</span>
+      </div>
     </div>
 
     <!-- Map Mode Toast Hint -->
@@ -2021,22 +2056,78 @@
         .subscribe();
     }
 
+    async function renderLiveDriverToCustomer(lat, lng, heading) {
+      if (!map || lat == null || lng == null) return;
+      const dLat = Number(lat);
+      const dLng = Number(lng);
+      const pLat = Number(state.pickup?.lat ?? 11.5036);
+      const pLng = Number(state.pickup?.lng ?? 104.8180);
+
+      // Compute heading toward pickup if not provided
+      const finalHeading = (heading !== undefined && heading !== null && heading !== 0)
+        ? Number(heading)
+        : bearingDeg({ lat: dLat, lng: dLng }, { lat: pLat, lng: pLng });
+
+      if (!driverLiveMarker) {
+        driverLiveMarker = L.marker([dLat, dLng], { icon: makeCarIcon(finalHeading), zIndexOffset: 900 }).addTo(map);
+      } else {
+        driverLiveMarker.setLatLng([dLat, dLng]);
+        driverLiveMarker.setIcon(makeCarIcon(finalHeading));
+      }
+
+      // Calculate distance from driver to customer pickup
+      const distKm = haversineKm(dLat, dLng, pLat, pLng);
+      const etaMin = Math.max(1, Math.round(distKm * 2.5));
+      const pill = document.getElementById("customer-driver-eta-pill");
+      const titleEl = document.getElementById("customer-driver-eta-title");
+      const subEl = document.getElementById("customer-driver-eta-sub");
+      const distEl = document.getElementById("customer-driver-eta-dist");
+      if (pill) {
+        pill.classList.remove("hidden");
+        if (distKm <= 0.08) {
+          if (titleEl) titleEl.textContent = "Driver has arrived!";
+          if (subEl) subEl.textContent = "Look for your car at pickup point";
+          if (distEl) distEl.textContent = "HERE";
+        } else {
+          if (titleEl) titleEl.textContent = "Driver heading to you";
+          if (subEl) subEl.textContent = "Arriving in ~" + etaMin + " min (" + (distKm < 1 ? Math.round(distKm * 1000) + "m" : distKm.toFixed(1) + " km") + " away)";
+          if (distEl) distEl.textContent = "~" + etaMin + "m";
+        }
+      }
+
+      // Draw dashed approach line from driver to customer pickup
+      try {
+        const approachCoords = await fetchRoadRouteToPickup(dLat, dLng, pLat, pLng);
+        if (pickupApproachLine) map.removeLayer(pickupApproachLine);
+        pickupApproachLine = L.polyline(approachCoords, {
+          color: "#0ea5e9",
+          weight: 4,
+          dashArray: "8, 8",
+          opacity: 0.95
+        }).addTo(map);
+      } catch (e) {}
+    }
+
     function subscribeToDriverLocation(driverId) {
       if (!sb || !driverId) return;
+      // 1. Immediately fetch driver's current position so car icon shows on load/refresh
+      sb.from("driver_locations")
+        .select("lat, lng, heading")
+        .eq("driver_id", driverId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data && data.lat != null && data.lng != null) {
+            renderLiveDriverToCustomer(data.lat, data.lng, data.heading);
+          }
+        })
+        .catch(() => {});
+
+      // 2. Listen for live updates
       sb.channel("driver-loc-" + driverId)
         .on("postgres_changes", { event: "*", schema: "public", table: "driver_locations", filter: "driver_id=eq." + driverId }, (payload) => {
           const loc = payload.new;
-          if (!map || !loc) return;
-          if (!driverLiveMarker) {
-            driverLiveMarker = L.marker([loc.lat, loc.lng], { icon: makeCarIcon(loc.heading || 0) }).addTo(map);
-          } else {
-            const prev = driverLiveMarker.getLatLng();
-            const heading = loc.heading ?? bearingDeg({ lat: prev.lat, lng: prev.lng }, { lat: loc.lat, lng: loc.lng });
-            driverLiveMarker.setLatLng([loc.lat, loc.lng]);
-            if (typeof makeCarIcon === "function") {
-              driverLiveMarker.setIcon(makeCarIcon(heading));
-            }
-          }
+          if (!loc) return;
+          renderLiveDriverToCustomer(loc.lat, loc.lng, loc.heading);
         })
         .subscribe();
     }
@@ -2332,6 +2423,8 @@
       hideScreen("screen-history");
       hideScreen("screen-places");
       hideScreen("screen-profile");
+      var __noFlash = document.getElementById("eavhy-no-auth-flash");
+      if (__noFlash) __noFlash.remove();
       showScreen("screen-auth");
     }
 
@@ -3360,6 +3453,10 @@
           updateUserUI(state.user);
           hideScreen("screen-auth");
           showScreen("screen-home");
+        } else {
+          var __noFlash2 = document.getElementById("eavhy-no-auth-flash");
+          if (__noFlash2) __noFlash2.remove();
+          showScreen("screen-auth");
         }
       } catch (e) {}
     });
