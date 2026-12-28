@@ -3855,15 +3855,38 @@
           }
           if (session && session.user) {
             const email = session.user.email || "";
-            const displayName = await resolveCloudProfileName(session.user, email);
+            const sameUser = state.user && state.user.id === session.user.id;
+            if (event === "TOKEN_REFRESHED" && sameUser) return;
+            const displayName = sameUser && state.user.name && state.user.name !== "Guest"
+              ? state.user.name
+              : await resolveCloudProfileName(session.user, email);
+            const changed = !sameUser || state.user.name !== displayName || state.user.identifier !== email;
             state.user = { id: session.user.id, name: displayName, identifier: email };
             localStorage.setItem("eavhy_user", JSON.stringify(state.user));
-            updateUserUI(state.user);
+            if (changed) updateUserUI(state.user);
           }
         });
       }
 
-      // 2. Restore snapshot first so pickup/dest/booking never flash empty
+      if (!sb || !state.user || !state.user.id) {
+        // Hydrate cached user immediately so UI never flashes Guest -> name
+        try {
+          const cachedUser = JSON.parse(localStorage.getItem("eavhy_user") || "null");
+          if (cachedUser && cachedUser.name) {
+            state.user = cachedUser;
+            updateUserUI(state.user);
+          }
+        } catch (e) {}
+      }
+
+      // 2. Driver isolation: if logged in as a driver, NEVER draw customer booking snapshots or orders on the map
+      if (driverProfile && driverProfile.id) {
+        clearActiveBookingSnapshot();
+        await restoreDriverActiveBooking();
+        return;
+      }
+
+      // 3. Customer-only: restore snapshot first so pickup/dest/booking never flash empty
       let snap = null;
       try {
         snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null");
@@ -3879,12 +3902,6 @@
       }
 
       if (!sb || !state.user || !state.user.id) return;
-
-      // 3. Restore Driver's active accepted/assigned booking + road to pickup + Current Customer card
-      if (driverProfile && driverProfile.id) {
-        const restored = await restoreDriverActiveBooking();
-        if (restored) return;
-      }
 
       // 4. Restore Customer's active booking + receipt + live driver subscription
       try {
@@ -4166,16 +4183,21 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const cachedUser = JSON.parse(localStorage.getItem("eavhy_user") || "null");
+        if (cachedUser && cachedUser.name && (!state.user || state.user.name === "Guest")) {
+          state.user = cachedUser;
+          updateUserUI(state.user);
+        }
+      } catch (e) {}
       bindProfilePhotoUpload();
       bindCurrentCustomerButton();
       loadSavedAvatar();
-      setTimeout(() => {
-        if (!driverProfile || !pendingDriverBooking) {
-          restoreSessionAndActiveBookings();
-        } else {
-          updateCurrentCustomerMenuCard(pendingDriverBooking);
-        }
-      }, 450);
+      if (!driverProfile || !pendingDriverBooking) {
+        restoreSessionAndActiveBookings();
+      } else {
+        updateCurrentCustomerMenuCard(pendingDriverBooking);
+      }
     });
   </script>
 </body>
