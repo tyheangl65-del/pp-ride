@@ -2368,6 +2368,7 @@
     }
 
     function openMapBooking() {
+      try { localStorage.setItem("eavhy_current_screen", "map"); } catch (e) {}
       hideScreen("screen-home");
       hideScreen("screen-history");
       hideScreen("screen-places");
@@ -2435,6 +2436,9 @@
     function showScreen(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove("translate-y-full", "opacity-0", "pointer-events-none");
+      if (id === "screen-home") {
+        try { localStorage.setItem("eavhy_current_screen", "home"); } catch (e) {}
+      }
     }
 
     function hideScreen(id) {
@@ -3764,7 +3768,11 @@
           applyBookingToMapAndState(dBooking);
           if (typeof updateCurrentCustomerMenuCard === "function") updateCurrentCustomerMenuCard(dBooking);
           if (typeof renderCurrentCustomerScreen === "function") renderCurrentCustomerScreen(dBooking);
-          openMapBooking();
+          let __savedScreen = "home";
+          try { __savedScreen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
+          if (__savedScreen === "map") {
+            openMapBooking();
+          }
           await drawNavigateRoad(Number(dBooking.pickup_lat), Number(dBooking.pickup_lng));
           startThrottledDriverGps(driverProfile.id);
           return true;
@@ -4020,18 +4028,45 @@
       });
 
       document.getElementById("cc-complete-btn")?.addEventListener("click", async () => {
+        const activeId = (pendingDriverBooking && pendingDriverBooking.id) || (booking && booking.id);
+        if (!activeId) return showToast("No active booking ID found.");
         if (!confirm("Mark this ride as completed?")) return;
+
+        const btn = document.getElementById("cc-complete-btn");
+        if (btn) { btn.disabled = true; btn.textContent = "Completing..."; }
+
         try {
-          if (sb && booking.id) {
-            await sb.from("bookings").update({ status: "completed" }).eq("id", booking.id);
+          if (sb) {
+            const { data, error } = await sb
+              .from("bookings")
+              .update({ status: "completed" })
+              .eq("id", activeId)
+              .select("id, status");
+
+            if (error) {
+              console.error("COMPLETE BOOKING ERROR:", error);
+              showToast("DB error: " + error.message);
+              return;
+            }
+            if (!data || data.length === 0) {
+              showToast("Not updated (check booking ID or RLS policy).");
+              return;
+            }
           }
-        } catch (e) {}
-        pendingDriverBooking = null;
-        clearActiveBookingSnapshot();
-        updateCurrentCustomerMenuCard(null);
-        renderCurrentCustomerScreen(null);
-        hideScreen("screen-current-customer");
-        showToast("Ride marked completed!");
+
+          pendingDriverBooking = null;
+          if (state.activeBookingId === activeId) state.activeBookingId = null;
+          clearActiveBookingSnapshot();
+          updateCurrentCustomerMenuCard(null);
+          renderCurrentCustomerScreen(null);
+          hideScreen("screen-current-customer");
+          showToast("Ride marked completed!");
+        } catch (e) {
+          console.error("COMPLETE BOOKING CATCH:", e);
+          showToast("Failed to complete ride.");
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "Complete Ride"; }
+        }
       });
     }
 
@@ -4060,11 +4095,11 @@
       bindCurrentCustomerButton();
       loadSavedAvatar();
       setTimeout(() => {
-        restoreSessionAndActiveBookings().then(() => {
-          if (driverProfile) {
-            updateCurrentCustomerMenuCard(pendingDriverBooking);
-          }
-        });
+        if (!driverProfile) {
+          restoreSessionAndActiveBookings();
+        } else {
+          updateCurrentCustomerMenuCard(pendingDriverBooking);
+        }
       }, 450);
     });
   </script>
