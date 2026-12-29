@@ -888,27 +888,40 @@
             </span>
           </div>
 
-          <!-- Single clickable Choose Ride button -->
-          <button id="open-nearby-cars-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-emerald-500 bg-emerald-50/70 hover:bg-emerald-50 text-emerald-800 transition active:scale-[0.98] flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center text-emerald-600 shrink-0">
-                <i data-lucide="car" class="w-4 h-4"></i>
+          <!-- 4 Vehicle Class Cards (Normal, SUV, EV, Alphard VIP) -->
+          <div id="vehicle-class-grid" class="grid grid-cols-2 gap-2">
+            <button type="button" data-vehicle="normal" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900" data-i18n="normalCar">Normal Car</span>
+                <span id="price-normal" class="text-xs font-extrabold text-emerald-700">$2.10</span>
               </div>
-              <div class="min-w-0 text-left">
-                <div class="flex items-center gap-1.5">
-                  <span id="selected-car-model" class="font-extrabold text-sm text-slate-900 truncate">Click to Choose Ride</span>
-                  <span id="selected-car-badge" class="hidden text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full shrink-0"></span>
-                </div>
-                <p id="selected-car-meta" class="text-[11px] text-slate-500 truncate">Tap to view available cars nearby</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">4 seats • Everyday ride</p>
+            </button>
+
+            <button type="button" data-vehicle="suv" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900" data-i18n="suv">SUV</span>
+                <span id="price-suv" class="text-xs font-extrabold text-emerald-700">$3.40</span>
               </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div id="selected-car-price" class="hidden text-sm font-extrabold text-slate-900">$0.00</div>
-              <div id="selected-car-action" class="text-xs font-extrabold text-emerald-700 flex items-center justify-end gap-0.5">
-                Choose <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              <p class="text-[10px] text-slate-500 mt-0.5">6 seats • Extra luggage</p>
+            </button>
+
+            <button type="button" data-vehicle="ev" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900" data-i18n="evCar">EV Car</span>
+                <span id="price-ev" class="text-xs font-extrabold text-emerald-700">$2.35</span>
               </div>
-            </div>
-          </button>
+              <p class="text-[10px] text-slate-500 mt-0.5">4 seats • Quiet &amp; eco</p>
+            </button>
+
+            <button type="button" data-vehicle="alphard" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900" data-i18n="alphard">Alphard VIP</span>
+                <span id="price-alphard" class="text-xs font-extrabold text-emerald-700">$7.50</span>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-0.5">6 seats • Executive</p>
+            </button>
+          </div>
         </div>
 
         <!-- Date, Time & Round-Trip Options -->
@@ -1193,6 +1206,20 @@
         </div>
 
 
+
+        <!-- Waiting / Searching for Driver Box -->
+        <div id="searching-driver-box" class="bg-amber-50 rounded-2xl p-3.5 border border-amber-300 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-4 h-4 rounded-full border-2 border-amber-500 border-t-transparent animate-spin shrink-0"></div>
+              <p id="searching-title" class="text-xs font-extrabold text-amber-950 truncate">Waiting for payment check...</p>
+            </div>
+            <span id="searching-class-badge" class="text-[10px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full shrink-0">NORMAL</span>
+          </div>
+          <p id="searching-subtitle" class="text-[11px] text-amber-900 leading-snug">
+            Once admin taps Paid, we will notify drivers in your selected car group and search for the first available driver.
+          </p>
+        </div>
 
         <!-- Driver Info Card (populated when assigned) -->
         <div id="driver-info-card" class="hidden bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
@@ -2311,15 +2338,25 @@
             return;
           }
 
+          const sBox = document.getElementById("searching-driver-box");
+          const sTitle = document.getElementById("searching-title");
+          const sSub = document.getElementById("searching-subtitle");
+          const sBadge = document.getElementById("searching-class-badge");
+          if (sBadge && b.vehicle_class) sBadge.textContent = String(b.vehicle_class).toUpperCase();
+
           if (b.status === "paid" || b.payment_status === "paid") {
-            if (stEl) stEl.textContent = "Paid ✅ Waiting for a driver to accept...";
-            if (badge) badge.textContent = "PAID ✅";
-            showToast("Payment confirmed! Sent to drivers.");
+            if (stEl) stEl.textContent = "Paid ✅ Searching for a nearby " + (b.vehicle_class || "driver") + "...";
+            if (badge) badge.textContent = "SEARCHING 🔎";
+            if (sBox) sBox.classList.remove("hidden");
+            if (sTitle) sTitle.textContent = "Searching for driver...";
+            if (sSub) sSub.textContent = "Payment confirmed! Notifying " + (b.vehicle_class || "selected car") + " group now.";
+            showToast("Payment confirmed! Searching for a driver...");
           }
 
           if (b.status === "accepted" && b.driver_id) {
             if (stEl) stEl.textContent = "Driver accepted! On the way...";
             if (badge) badge.textContent = "ACCEPTED 🚖";
+            if (sBox) sBox.classList.add("hidden");
             showToast("Driver accepted your ride!");
             await applyAssignedDriverCard(b.driver_id);
             subscribeToDriverLocation(b.driver_id);
@@ -3543,6 +3580,14 @@
         }
 
         document.getElementById("confirm-booking-id").textContent = bookingId;
+        const _sBadge = document.getElementById("searching-class-badge");
+        const _sBox = document.getElementById("searching-driver-box");
+        const _sTitle = document.getElementById("searching-title");
+        const _sSub = document.getElementById("searching-subtitle");
+        if (_sBadge) _sBadge.textContent = String(PRICING[state.vehicle].label).toUpperCase();
+        if (_sBox) _sBox.classList.remove("hidden");
+        if (_sTitle) _sTitle.textContent = "Waiting for payment check...";
+        if (_sSub) _sSub.textContent = "Booking submitted. Once admin taps Paid, we will search for a " + PRICING[state.vehicle].label + " driver.";
         document.getElementById("tg-id").textContent = bookingId;
         document.getElementById("tg-pickup").textContent = state.pickup.name;
         document.getElementById("tg-dest").textContent = state.dest.name;
@@ -3559,7 +3604,6 @@
         if (!driverProfile) {
           openMapBooking();
           showScreen("screen-confirm");
-          animateDriverToPickup(window.currentRouteCoords, 25000);
         }
       });
 
@@ -3770,6 +3814,13 @@
       renderSavedPlaces();
       initMap();
       bindEvents();
+      document.querySelectorAll(".vehicle-card").forEach((c) => {
+        const active = c.dataset.vehicle === state.vehicle;
+        c.classList.toggle("border-emerald-500", active);
+        c.classList.toggle("bg-emerald-50/60", active);
+        c.classList.toggle("border-slate-200", !active);
+        c.classList.toggle("bg-white", !active);
+      });
       const updateOnline = () => document.getElementById("offline-banner")?.classList.toggle("hidden", navigator.onLine);
       window.addEventListener("online", updateOnline);
       window.addEventListener("offline", updateOnline);
