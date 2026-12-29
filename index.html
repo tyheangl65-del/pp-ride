@@ -425,7 +425,7 @@
       </div>
 
       <!-- Cruising Alphard VIP Silhouette Strip Above White Card -->
-      <div class="eavhy-road-strip" aria-hidden="true">
+      <div class="eavhy-road-strip" aria-hidden="true" style="margin: -18px 0 -22px;">
         <div class="eavhy-cruising-car">
           <svg width="68" height="28" viewBox="0 0 68 28" fill="none">
             <path d="M6 21L9 11C10 8.5 12 7 15 7H43C47 7 50 9 53 12L60 15C62.5 16 64 18 64 20.5V22H6V21Z" fill="#0f172a" stroke="#00d27a" stroke-width="1.4"/>
@@ -440,7 +440,7 @@
       </div>
 
       <!-- Main White Card: GUEST FIRST, LOGIN/REGISTER COLLAPSIBLE BENEATH -->
-      <div class="relative z-10 bg-white text-slate-900 rounded-3xl p-4 sm:p-5 shadow-2xl border border-slate-200/60 my-2 space-y-3.5">
+      <div class="relative z-10 bg-white text-slate-900 rounded-3xl p-4 sm:p-5 shadow-2xl border border-slate-200/60 -mt-12 mb-2 space-y-3.5">
         <!-- 1. GUEST-FIRST SECTION -->
         <div id="guest-booking-fields" class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -458,13 +458,22 @@
             <input id="guest-phone-input" type="tel" placeholder="Phone / Telegram (e.g. 012 345 678)" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
           </div>
 
+          <!-- Gender Picker -->
+          <div id="guest-gender-row" class="grid grid-cols-3 gap-2">
+            <button type="button" data-gender="Male" class="guest-gender-btn py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 text-[11px] font-bold transition active:scale-95">♂ Male</button>
+            <button type="button" data-gender="Female" class="guest-gender-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold transition active:scale-95">♀ Female</button>
+            <button type="button" data-gender="Other" class="guest-gender-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold transition active:scale-95">⚧ Other</button>
+          </div>
+          <input type="hidden" id="guest-gender-input" value="Male" />
+
+          <!-- Put your profile (replaces Optional Photo) -->
           <div class="flex items-center justify-between gap-2">
-            <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 text-[11px] font-semibold text-slate-700 transition">
-              <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span id="guest-photo-label">Optional Photo</span>
+            <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 text-[11.5px] font-semibold text-slate-700 transition">
+              <i data-lucide="user-circle" class="w-4 h-4 text-emerald-600"></i>
+              <span id="guest-photo-label">Put your profile</span>
               <input id="guest-photo-input" type="file" accept="image/*" class="hidden" />
             </label>
-            <img id="guest-photo-preview" src="" alt="Guest" class="hidden w-9 h-9 rounded-lg object-cover border border-emerald-300" />
+            <img id="guest-photo-preview" src="" alt="Guest" class="hidden w-9 h-9 rounded-full object-cover border-2 border-emerald-400" />
           </div>
 
           <p id="guest-auth-error" class="hidden text-[11px] font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5"></p>
@@ -3446,14 +3455,17 @@
 
         const gName = (document.getElementById("guest-name-input")?.value || localStorage.getItem("eavhy_guest_name") || "").trim() || "Guest";
         const gPhone = (document.getElementById("guest-phone-input")?.value || localStorage.getItem("eavhy_guest_phone") || "").trim();
+        const gGender = (document.getElementById("guest-gender-input")?.value || localStorage.getItem("eavhy_guest_gender") || "Male").trim();
         const gPhoto = localStorage.getItem("eavhy_guest_photo") || null;
 
         if (gName !== "Guest") localStorage.setItem("eavhy_guest_name", gName);
         if (gPhone) localStorage.setItem("eavhy_guest_phone", gPhone);
+        if (gGender) localStorage.setItem("eavhy_guest_gender", gGender);
 
         state.user = {
           name: gName,
           phone: gPhone,
+          gender: gGender,
           avatar_url: gPhoto,
           isGuest: true
         };
@@ -5221,7 +5233,7 @@
       if (photoPreview && savedGuestPhoto) {
         photoPreview.src = savedGuestPhoto;
         photoPreview.classList.remove("hidden");
-        if (photoLabel) photoLabel.textContent = "Photo ready";
+        if (photoLabel) photoLabel.textContent = "Profile ready";
       }
 
       if (photoInput && !photoInput.dataset.bound) {
@@ -5235,7 +5247,7 @@
             if (!url) return;
             try { localStorage.setItem("eavhy_guest_photo", url); } catch (err) {}
             if (photoPreview) { photoPreview.src = url; photoPreview.classList.remove("hidden"); }
-            if (photoLabel) photoLabel.textContent = "Photo ready";
+            if (photoLabel) photoLabel.textContent = "Profile ready";
           };
           reader.readAsDataURL(f);
         });
@@ -5430,6 +5442,31 @@
           toggle.setAttribute("aria-expanded", String(open));
         });
       }
+    });
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const genderBtns = document.querySelectorAll(".guest-gender-btn");
+      const genderInput = document.getElementById("guest-gender-input");
+      const applyGenderUI = (val) => {
+        if (genderInput) genderInput.value = val;
+        genderBtns.forEach((b) => {
+          const active = b.dataset.gender === val;
+          b.className = active
+            ? "guest-gender-btn py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 text-[11px] font-bold transition active:scale-95"
+            : "guest-gender-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold transition active:scale-95";
+        });
+      };
+      const savedGender = localStorage.getItem("eavhy_guest_gender") || "Male";
+      applyGenderUI(savedGender);
+      genderBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const g = btn.dataset.gender || "Male";
+          try { localStorage.setItem("eavhy_guest_gender", g); } catch (e) {}
+          applyGenderUI(g);
+        });
+      });
     });
   </script>
 </body>
