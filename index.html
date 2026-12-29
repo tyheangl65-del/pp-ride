@@ -1961,7 +1961,7 @@
     async function resolveRoleAndLockUI(userId) {
       const gate = document.getElementById("role-loading-gate");
       document.body.classList.add("role-pending");
-      gate?.classList.remove("hidden");
+      // Single unified loader only — keep #role-loading-gate hidden to avoid double/triple loading flashes
 
       let role = "customer";
       if (sb && userId) {
@@ -2576,10 +2576,29 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function saveLastRoute() {
+      try {
+        if (state.pickup && state.dest) {
+          localStorage.setItem("eavhy_last_route_v1", JSON.stringify({
+            pickup: state.pickup,
+            dest: state.dest
+          }));
+        }
+      } catch (e) {}
+    }
+
     function initMap() {
       const mapEl = document.getElementById("map");
       if (!mapEl || map || !window.L) return;
-      map = L.map("map", { zoomControl: false }).setView([11.5036, 104.8180], 13);
+      try {
+        const lastRoute = JSON.parse(localStorage.getItem("eavhy_last_route_v1") || "null");
+        if (lastRoute && lastRoute.pickup && lastRoute.dest) {
+          state.pickup = lastRoute.pickup;
+          state.dest = lastRoute.dest;
+          syncInputs();
+        }
+      } catch (e) {}
+      map = L.map("map", { zoomControl: false }).setView([state.pickup.lat || 11.5036, state.pickup.lng || 104.8180], 13);
       L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
         maxZoom: 20,
         subdomains: ["mt0", "mt1", "mt2", "mt3"],
@@ -2607,7 +2626,8 @@
       let __hasSavedRide = false;
       try {
         const __s = JSON.parse(localStorage.getItem("eavhy_active_booking_v1") || "null");
-        if (__s && !["completed", "cancelled", "denied"].includes(String(__s.status || "").toLowerCase())) {
+        const __lr = JSON.parse(localStorage.getItem("eavhy_last_route_v1") || "null");
+        if ((__s && !["completed", "cancelled", "denied"].includes(String(__s.status || "").toLowerCase())) || (__lr && __lr.pickup && __lr.dest)) {
           __hasSavedRide = true;
         }
       } catch (e) {}
@@ -2670,12 +2690,16 @@
     }
 
     async function recalculateAndRender() {
+      saveLastRoute();
       if (map) {
         if (pickupMarker) map.removeLayer(pickupMarker);
         if (destMarker) map.removeLayer(destMarker);
         if (routeLine) map.removeLayer(routeLine);
         pickupMarker = L.marker([state.pickup.lat, state.pickup.lng]).addTo(map);
         destMarker = L.marker([state.dest.lat, state.dest.lng]).addTo(map);
+        routeLine = L.polyline([[state.pickup.lat, state.pickup.lng], [state.dest.lat, state.dest.lng]], {
+          color: "#10b981", weight: 5, opacity: 0.7, dashArray: "6, 6", lineJoin: "round", lineCap: "round"
+        }).addTo(map);
       }
 
       let d = Math.max(0.5, haversineKm(state.pickup.lat, state.pickup.lng, state.dest.lat, state.dest.lng));
@@ -3969,6 +3993,7 @@
             try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
             if (__screen === "map") openMapBooking();
             else showScreen("screen-home");
+            if (window.__hideAppLoader) window.__hideAppLoader();
             return;
           }
         }
@@ -3976,7 +4001,7 @@
         if (saved) {
           try {
             const parsed = JSON.parse(saved);
-            if (parsed && parsed.identifier) {
+            if (parsed && (parsed.identifier || parsed.isGuest)) {
               state.user = parsed;
               updateUserUI(state.user);
               hideScreen("screen-auth");
@@ -3984,6 +4009,7 @@
               try { __screen = localStorage.getItem("eavhy_current_screen") || "home"; } catch (e) {}
               if (__screen === "map") openMapBooking();
               else showScreen("screen-home");
+              if (window.__hideAppLoader) window.__hideAppLoader();
               return;
             }
           } catch (e) {}
@@ -3993,6 +4019,7 @@
           var __noFlash2 = document.getElementById("eavhy-no-auth-flash");
           if (__noFlash2) __noFlash2.remove();
           showScreen("screen-auth");
+          if (window.__hideAppLoader) window.__hideAppLoader();
         }
       } catch (e) {}
     });
@@ -4970,15 +4997,17 @@
   <script>
     (function () {
       const loader = document.getElementById("tyheang-refresh-loading-tyheang");
-      const showLoader = () => loader && loader.classList.remove("hidden");
-      const hideLoader = () => loader && loader.classList.add("hidden");
+      let __loaderHidden = false;
+      const hideLoader = () => {
+        if (__loaderHidden || !loader) return;
+        __loaderHidden = true;
+        loader.classList.add("hidden");
+      };
+      window.__hideAppLoader = hideLoader;
 
-      // Show professional refresh loader on unload / reload
-      window.addEventListener("beforeunload", showLoader);
-      window.addEventListener("pageshow", () => setTimeout(hideLoader, 350));
+      // Single clean safety timeout so refresh never flashes 3 times
+      setTimeout(hideLoader, 1200);
       document.addEventListener("DOMContentLoaded", () => {
-        showLoader();
-        setTimeout(hideLoader, 650);
 
         // Sync current location summary & allow cancelling guest/local rides cleanly
         const syncLocSummary = () => {
