@@ -2026,12 +2026,14 @@
       hideScreen("screen-confirm");
       hideScreen("screen-checkout");
       if (map) {
-        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
-        if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
         setTimeout(() => {
           if (!map) return;
           map.invalidateSize();
-          if (pickupApproachLine) {
+          if (routeLine) {
+            try { map.fitBounds(routeLine.getBounds(), { padding: [55, 90] }); } catch (e) {}
+          } else if (typeof recalculateAndRender === "function" && state.pickup && state.dest) {
+            recalculateAndRender();
+          } else if (pickupApproachLine) {
             try { map.fitBounds(pickupApproachLine.getBounds(), { padding: [55, 90] }); } catch (e) {}
           } else if (pickupMarker) {
             try { map.setView(pickupMarker.getLatLng(), Math.max(map.getZoom(), 14)); } catch (e) {}
@@ -2151,7 +2153,26 @@
     }
 
     async function checkDriverRoleAndStart() {
-      if (!sb || !state.user || !state.user.id) return;
+      if (!sb || !state.user || !state.user.id) {
+        if (snap && snapBelongsToUser && !isBookingCompletedLocally(snap.id) && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+          const idEl = document.getElementById("confirm-booking-id");
+          const tgId = document.getElementById("tg-id");
+          const tgP = document.getElementById("tg-pickup");
+          const tgD = document.getElementById("tg-dest");
+          const tgV = document.getElementById("tg-vehicle");
+          const tgT = document.getElementById("tg-total");
+          if (idEl) idEl.textContent = snap.id;
+          if (tgId) tgId.textContent = snap.id;
+          if (tgP) tgP.textContent = snap.pickup_name || state.pickup.name;
+          if (tgD) tgD.textContent = snap.dest_name || state.dest.name;
+          if (tgV) tgV.textContent = snap.vehicle_class || PRICING[state.vehicle].label;
+          if (tgT) tgT.textContent = "$" + Number(snap.fare || 0).toFixed(2);
+          watchBookingAndDriver(snap.id);
+          if (snap.driver_id) subscribeToDriverLocation(snap.driver_id);
+          if (currentUserRole !== "driver") enterCustomerTrackingMap();
+        }
+        return;
+      }
       try {
         const { data } = await sb.from("drivers").select("*").eq("id", state.user.id).maybeSingle();
         if (!data) return;
@@ -3385,34 +3406,50 @@
         showToast("Saved " + label + "!");
       });
 
-      // Cancel Ride Button
+      // Cancel Ride Button (works for both Guest & Gmail, even after refresh)
       document.getElementById("cancel-ride-btn")?.addEventListener("click", async () => {
-        const id = state.activeBookingId;
-        if (!id) return;
-        const cancelBtn = document.getElementById("cancel-ride-btn");
-        cancelBtn.disabled = true;
-        cancelBtn.textContent = "Cancelling...";
-        if (sb && state.user && state.user.id) {
-          try { await sb.from("bookings").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
-          try { await sb.from("rides").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
+        let id = state.activeBookingId;
+        if (!id) {
+          try {
+            const snap = JSON.parse(localStorage.getItem("eavhy_active_booking_v1") || "null");
+            if (snap && snap.id) id = snap.id;
+          } catch (e) {}
         }
-        const tgToken = (localStorage.getItem("eavhy_tg_token") || DEFAULT_TG_TOKEN).trim();
-        const tgChatId = (localStorage.getItem("eavhy_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
-        try {
-          await fetch("https://api.telegram.org/bot" + tgToken + "/sendMessage", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: tgChatId, text: "❌ Ride Cancelled by Passenger\nBooking ID: " + id })
-          });
-        } catch (e) {}
-        document.getElementById("confirm-live-status").textContent = "Cancelled";
-        if (typeof markBookingCompletedLocally === "function") markBookingCompletedLocally(id);
+        const cancelBtn = document.getElementById("cancel-ride-btn");
+        if (cancelBtn) {
+          cancelBtn.disabled = true;
+          cancelBtn.textContent = "Cancelling...";
+        }
+        if (sb && id) {
+          try { await sb.from("bookings").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
+          if (state.user && state.user.id) {
+            try { await sb.from("rides").update({ status: "cancelled" }).eq("id", id); } catch (e) {}
+          }
+        }
+        if (id) {
+          const tgToken = (localStorage.getItem("eavhy_tg_token") || DEFAULT_TG_TOKEN).trim();
+          const tgChatId = (localStorage.getItem("eavhy_tg_chat_id") || DEFAULT_TG_CHAT_ID).trim();
+          try {
+            await fetch("https://api.telegram.org/bot" + tgToken + "/sendMessage", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: tgChatId, text: "❌ Ride Cancelled by Passenger\nBooking ID: " + id })
+            });
+          } catch (e) {}
+        }
+        const stEl = document.getElementById("confirm-live-status");
+        if (stEl) stEl.textContent = "Cancelled";
+        if (id && typeof markBookingCompletedLocally === "function") markBookingCompletedLocally(id);
         if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
         state.activeBookingId = null;
         exitCustomerTrackingMap();
         if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
-        showToast("Ride " + id + " cancelled — you can order again.");
-        cancelBtn.classList.add("hidden");
+        showToast(id ? ("Ride " + id + " cancelled — you can order again.") : "Ride cancelled — you can order again.");
+        if (cancelBtn) {
+          cancelBtn.disabled = false;
+          cancelBtn.textContent = "Cancel Ride";
+          cancelBtn.classList.add("hidden");
+        }
       });
 
       // Driver Rating Stars
@@ -3727,6 +3764,8 @@
       document.getElementById("tracking-cancel-ride-btn")?.addEventListener("click", () => {
         const cancelBtn = document.getElementById("cancel-ride-btn");
         if (cancelBtn) {
+          cancelBtn.classList.remove("hidden");
+          cancelBtn.disabled = false;
           cancelBtn.click();
         } else {
           if (state.activeBookingId) markBookingCompletedLocally(state.activeBookingId);
@@ -5020,12 +5059,25 @@
           applyLang(localStorage.getItem("pp_ride_lang") || "en");
         }
 
-        // Guard against accidental auto-booking on Guest entry: clear stale pending snap if no receipt/payment was submitted
+        // Keep active guest booking alive across refresh and restore receipt/tracking UI
         try {
           const snap = JSON.parse(localStorage.getItem("eavhy_active_booking_v1") || "null");
-          if (snap && snap.status === "pending" && (!state.user || state.user.isGuest) && !document.getElementById("confirm-booking-id")?.textContent?.startsWith("TX-")) {
-            localStorage.removeItem("eavhy_active_booking_v1");
-            state.activeBookingId = null;
+          if (snap && snap.id && (!state.user || state.user.isGuest) && !isBookingCompletedLocally(snap.id) && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
+            applyBookingToMapAndState(snap);
+            const idEl = document.getElementById("confirm-booking-id");
+            const tgId = document.getElementById("tg-id");
+            const tgP = document.getElementById("tg-pickup");
+            const tgD = document.getElementById("tg-dest");
+            const tgV = document.getElementById("tg-vehicle");
+            const tgT = document.getElementById("tg-total");
+            if (idEl) idEl.textContent = snap.id;
+            if (tgId) tgId.textContent = snap.id;
+            if (tgP) tgP.textContent = snap.pickup_name || state.pickup.name;
+            if (tgD) tgD.textContent = snap.dest_name || state.dest.name;
+            if (tgV) tgV.textContent = snap.vehicle_class || PRICING[state.vehicle].label;
+            if (tgT) tgT.textContent = "$" + Number(snap.fare || 0).toFixed(2);
+            if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
+            if (typeof enterCustomerTrackingMap === "function") enterCustomerTrackingMap();
           }
         } catch (e) {}
 
