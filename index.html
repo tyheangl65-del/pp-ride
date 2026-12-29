@@ -104,83 +104,80 @@
     #app-shell.customer-tracking-only #customer-driver-eta-pill {
       bottom: 84px !important;
     }
-  
-    /* Zero-lag GPU-only Welcome & Main Menu Animations */
-    @keyframes ehGlowBreathe {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
-      50% { transform: translate3d(0, 10px, 0) scale(1.08); opacity: 1; }
-    }
-    @keyframes ehGridScroll {
-      0% { transform: rotateX(62deg) translate3d(0, 0, 0); }
-      100% { transform: rotateX(62deg) translate3d(0, 36px, 0); }
-    }
-    @keyframes ehStreakRun {
-      0% { transform: translate3d(-140px, 0, 0); opacity: 0; }
-      15% { opacity: 0.75; }
-      85% { opacity: 0.75; }
-      100% { transform: translate3d(520px, 0, 0); opacity: 0; }
-    }
-    @keyframes ehCarCruise {
-      0% { transform: translate3d(-110px, 0, 0); }
-      100% { transform: translate3d(470px, 0, 0); }
-    }
-    @keyframes ehBeamPulse {
-      0%, 100% { opacity: 0.65; }
-      50% { opacity: 1; }
-    }
-    @keyframes ehCtaShimmer {
-      0%, 58% { transform: skewX(-22deg) translate3d(-160%, 0, 0); }
-      100% { transform: skewX(-22deg) translate3d(380%, 0, 0); }
-    }
-    @keyframes ehMenuEnter {
-      from { opacity: 0; transform: translate3d(0, 14px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    @keyframes ehOrbFloat {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(-10px, 14px, 0) scale(1.08); }
+
+    /* ============================================================
+       GPU-ONLY ZERO-LAG WELCOME & MAIN MENU ANIMATIONS
+       ============================================================ */
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .eh-bg-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-    .eh-ambient-glow {
+    /* Ambient Breathing Emerald Glow */
+    .eavhy-ambient-glow {
       position: absolute;
-      top: -120px;
+      top: -110px;
       left: 50%;
       width: 440px;
       height: 340px;
-      margin-left: -220px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(0, 210, 122, 0.2) 0%, rgba(0, 177, 106, 0.06) 55%, transparent 74%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 210, 122, 0.22) 0%, rgba(0, 177, 106, 0.06) 55%, transparent 72%);
+      transform: translate3d(-50%, 0, 0);
+      pointer-events: none;
+      z-index: 0;
       will-change: transform, opacity;
-      animation: ehGlowBreathe 6s ease-in-out infinite;
+      animation: eavhyGlowBreathe 6s ease-in-out infinite;
     }
-    .eh-grid-wrap {
+
+    @keyframes eavhyGlowBreathe {
+      0%, 100% { opacity: 0.7; transform: translate3d(-50%, 0, 0) scale(1); }
+      50% { opacity: 1; transform: translate3d(-50%, 10px, 0) scale(1.08); }
+    }
+
+    /* Perspective Moving Road Grid */
+    .eavhy-grid-wrap {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 300px;
+      height: 290px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
       perspective: 260px;
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, transparent 100%);
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, transparent 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
     }
-    .eh-grid {
+
+    .eavhy-grid {
       position: absolute;
       inset: -40px -60%;
       background-image:
-        linear-gradient(to right, rgba(0, 210, 122, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 210, 122, 0.12) 1px, transparent 1px);
+        linear-gradient(to right, rgba(0, 210, 122, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 210, 122, 0.14) 1px, transparent 1px);
       background-size: 36px 36px;
+      transform: rotateX(62deg) translate3d(0, 0, 0);
       will-change: transform;
-      animation: ehGridScroll 3.2s linear infinite;
+      animation: eavhyGridMove 3.2s linear infinite;
     }
-    .eh-streak {
+
+    @keyframes eavhyGridMove {
+      0% { transform: rotateX(62deg) translate3d(0, 0, 0); }
+      100% { transform: rotateX(62deg) translate3d(0, 36px, 0); }
+    }
+
+    /* Horizontal Speed Streaks */
+    .eavhy-speed-streaks {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 240px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .eavhy-streak {
       position: absolute;
       height: 1.5px;
       border-radius: 999px;
@@ -188,93 +185,134 @@
       will-change: transform, opacity;
       opacity: 0;
     }
-    .eh-streak.s1 { top: 64px; width: 110px; animation: ehStreakRun 3.8s linear infinite; }
-    .eh-streak.s2 { top: 128px; width: 140px; animation: ehStreakRun 4.6s linear 1.2s infinite; }
-    .eh-streak.s3 { top: 192px; width: 90px; animation: ehStreakRun 3.4s linear 2.1s infinite; }
+    .eavhy-streak.s1 { top: 54px; left: -120px; width: 110px; animation: eavhyStreakRun 3.8s linear infinite; }
+    .eavhy-streak.s2 { top: 116px; left: -160px; width: 140px; animation: eavhyStreakRun 4.6s linear 1.2s infinite; }
+    .eavhy-streak.s3 { top: 178px; left: -100px; width: 90px; animation: eavhyStreakRun 3.4s linear 2.1s infinite; }
 
-    .eh-road-strip {
+    @keyframes eavhyStreakRun {
+      0% { transform: translate3d(-40px, 0, 0); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translate3d(520px, 0, 0); opacity: 0; }
+    }
+
+    /* Cruising Alphard VIP Silhouette Strip */
+    .eavhy-road-strip {
       position: relative;
       width: 100%;
-      height: 38px;
+      height: 40px;
       overflow: hidden;
+      margin: 6px 0 -8px;
       pointer-events: none;
+      z-index: 2;
     }
-    .eh-road-line {
+
+    .eavhy-road-line {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 5px;
+      bottom: 6px;
       height: 2px;
       background: linear-gradient(90deg, transparent, rgba(0, 210, 122, 0.45), rgba(0, 210, 122, 0.9), rgba(0, 210, 122, 0.45), transparent);
     }
-    .eh-cruising-car {
+
+    .eavhy-cruising-car {
       position: absolute;
-      bottom: 5px;
+      bottom: 6px;
       left: 0;
       display: flex;
       align-items: flex-end;
       will-change: transform;
-      animation: ehCarCruise 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-    }
-    .eh-headlight {
-      width: 68px;
-      height: 16px;
-      margin-left: -5px;
-      margin-bottom: 3px;
-      background: linear-gradient(90deg, rgba(0, 210, 122, 0.55) 0%, rgba(255, 255, 255, 0.18) 45%, transparent 100%);
-      clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 65%);
-      will-change: opacity;
-      animation: ehBeamPulse 1.8s ease-in-out infinite;
+      animation: eavhyCarCruise 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
     }
 
-    .eh-shimmer-btn {
+    .eavhy-headlight-beam {
+      width: 72px;
+      height: 18px;
+      margin-left: -6px;
+      margin-bottom: 3px;
+      background: linear-gradient(90deg, rgba(0, 210, 122, 0.55) 0%, rgba(255, 255, 255, 0.16) 45%, transparent 100%);
+      clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 65%);
+      will-change: opacity;
+      animation: eavhyBeamPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes eavhyCarCruise {
+      0% { transform: translate3d(-120px, 0, 0); }
+      100% { transform: translate3d(440px, 0, 0); }
+    }
+
+    @keyframes eavhyBeamPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
+    /* Shimmer Sweep CTA Button */
+    .eavhy-shimmer-btn {
       position: relative;
       overflow: hidden;
     }
-    .eh-shimmer-btn::after {
+    .eavhy-shimmer-btn::after {
       content: "";
       position: absolute;
       top: 0;
-      left: 0;
+      left: -60%;
       width: 45%;
       height: 100%;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
-      transform: skewX(-22deg) translate3d(-160%, 0, 0);
+      transform: skewX(-22deg) translate3d(0, 0, 0);
       will-change: transform;
-      animation: ehCtaShimmer 3.2s ease-in-out infinite;
+      animation: eavhyCtaShimmer 3.2s ease-in-out infinite;
       pointer-events: none;
     }
-
-    #screen-home .eh-orb-1 { will-change: transform; animation: ehOrbFloat 7s ease-in-out infinite; }
-    #screen-home .eh-orb-2 { will-change: transform; animation: ehOrbFloat 9s ease-in-out 1.4s infinite reverse; }
-
-    #screen-home:not(.pointer-events-none) .eh-menu-stagger {
-      animation: ehMenuEnter 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    @keyframes eavhyCtaShimmer {
+      0%, 55% { transform: skewX(-22deg) translate3d(0, 0, 0); }
+      100% { transform: skewX(-22deg) translate3d(420%, 0, 0); }
     }
-    #screen-home:not(.pointer-events-none) .eh-menu-stagger-1 { animation-delay: 0.04s; }
-    #screen-home:not(.pointer-events-none) .eh-menu-stagger-2 { animation-delay: 0.10s; }
-    #screen-home:not(.pointer-events-none) .eh-menu-stagger-3 { animation-delay: 0.16s; }
-    #screen-home:not(.pointer-events-none) .eh-menu-stagger-4 { animation-delay: 0.22s; }
 
-    #screen-home .menu-nav-btn,
-    #screen-home .bottom-nav-btn,
-    #screen-home #menu-book-now-btn {
-      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease;
-      will-change: transform;
+    /* Collapsible Auth Drawer */
+    .eavhy-auth-chevron {
+      transition: transform 0.22s var(--ease-out-expo);
     }
-    #screen-home .menu-nav-btn:hover { transform: translate3d(0, -2px, 0); }
-    #screen-home .menu-nav-btn:active { transform: translate3d(0, 0, 0) scale(0.97); }
+    #auth-drawer-box.open .eavhy-auth-chevron {
+      transform: rotate(180deg);
+    }
+    #auth-drawer-box.open #auth-drawer-panel {
+      display: block;
+      animation: eavhyFadeUp 0.26s var(--ease-out-expo) forwards;
+    }
+
+    /* Staggered Entrance Keyframe */
+    @keyframes eavhyFadeUp {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Main Menu Cooler Zero-Lag Staggered Animations */
+    #screen-home:not(.translate-y-full) .home-anim {
+      animation: eavhyFadeUp 0.48s var(--ease-out-expo) both;
+    }
+    #screen-home:not(.translate-y-full) .home-anim-1 { animation-delay: 0.04s; }
+    #screen-home:not(.translate-y-full) .home-anim-2 { animation-delay: 0.10s; }
+    #screen-home:not(.translate-y-full) .home-anim-3 { animation-delay: 0.16s; }
+    #screen-home:not(.translate-y-full) .home-anim-4 { animation-delay: 0.22s; }
+    #screen-home:not(.translate-y-full) .home-anim-5 { animation-delay: 0.28s; }
+
+    #screen-home:not(.translate-y-full) #menu-book-now-btn {
+      transition: transform 0.18s var(--ease-out-expo), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    #screen-home:not(.translate-y-full) .menu-nav-btn {
+      transition: transform 0.16s var(--ease-out-expo), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    #screen-home:not(.translate-y-full) .menu-nav-btn:hover {
+      transform: translate3d(0, -2px, 0);
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      .eh-ambient-glow, .eh-grid, .eh-streak, .eh-cruising-car, .eh-headlight,
-      .eh-shimmer-btn::after, #screen-home .eh-orb-1, #screen-home .eh-orb-2,
-      #screen-home .eh-menu-stagger {
+      .eavhy-ambient-glow, .eavhy-grid, .eavhy-streak, .eavhy-cruising-car, .eavhy-headlight-beam, .eavhy-shimmer-btn::after, #screen-home .home-anim {
         animation: none !important;
-        transform: none !important;
-        opacity: 1 !important;
       }
     }
-
   </style>
   <script>
     // Synchronous pre-paint session restore so refresh never flashes login screen
@@ -308,14 +346,6 @@
   </script>
 </head>
 <body class="flex items-center justify-center bg-slate-950 text-slate-900">
-    <div class="eh-bg-layer" aria-hidden="true">
-      <div class="eh-ambient-glow"></div>
-      <div class="eh-grid-wrap"><div class="eh-grid"></div></div>
-      <div class="eh-streak s1"></div>
-      <div class="eh-streak s2"></div>
-      <div class="eh-streak s3"></div>
-    </div>
-
 
       <!-- Professional Refresh Loader -->
     <div id="tyheang-refresh-loading-tyheang" class="fixed inset-0 z-[980] bg-slate-950 flex flex-col items-center justify-center gap-3 text-white transition-opacity duration-300 opacity-100">
@@ -366,10 +396,19 @@
       </div>
     </header>
 
-    <!-- SCREEN 0: AUTH SCREEN -->
-    <section id="screen-auth" class="sheet-transition absolute inset-0 z-[650] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-6 text-white overflow-y-auto">
-      <div class="pt-4 text-center space-y-3">
-        <!-- Language Picker on Login/Register -->
+    <!-- SCREEN 0: AUTH SCREEN (Guest-First + Collapsible Login/Register + GPU Animations) -->
+    <section id="screen-auth" class="sheet-transition absolute inset-0 z-[650] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-5 text-white overflow-y-auto overflow-x-hidden">
+      <!-- GPU-Only Animated Background Layers -->
+      <div class="eavhy-ambient-glow" aria-hidden="true"></div>
+      <div class="eavhy-grid-wrap" aria-hidden="true"><div class="eavhy-grid"></div></div>
+      <div class="eavhy-speed-streaks" aria-hidden="true">
+        <div class="eavhy-streak s1"></div>
+        <div class="eavhy-streak s2"></div>
+        <div class="eavhy-streak s3"></div>
+      </div>
+
+      <div class="relative z-10 pt-3 text-center space-y-2.5">
+        <!-- Language Picker -->
         <div class="inline-flex items-center gap-1 bg-white/10 backdrop-blur-md border border-white/15 p-1 rounded-full">
           <button type="button" onclick="applyLang('en')" data-lang-pill="en" class="lang-pill px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition">EN</button>
           <button type="button" onclick="applyLang('km')" data-lang-pill="km" class="lang-pill px-3 py-1 rounded-full text-[11px] font-bold text-slate-200 hover:text-white transition">ខ្មែរ</button>
@@ -381,152 +420,191 @@
             <span class="text-xs font-semibold tracking-wide text-emerald-300">Phnom Penh, Cambodia</span>
           </div>
         </div>
-        <h1 class="text-4xl font-extrabold tracking-tight">Eavhy-Taxi <span class="text-emerald-400">Group</span></h1>
-        <p class="text-sm text-slate-400 max-w-xs mx-auto">Fast, reliable Normal Car, SUV, EV &amp; VIP rides across Phnom Penh with instant payment &amp; Telegram dispatch.</p>
+        <h1 class="text-3xl font-extrabold tracking-tight">Eavhy-Taxi <span class="text-emerald-400">Group</span></h1>
+        <p class="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">Fast, reliable Normal Car, SUV, EV &amp; Alphard VIP rides across Phnom Penh with instant payment &amp; Telegram dispatch.</p>
       </div>
 
-      <!-- Auth Card -->
-      <div class="my-2">
-      <div class="eh-road-strip" aria-hidden="true">
-        <div class="eh-cruising-car">
-          <svg width="64" height="26" viewBox="0 0 68 28" fill="none">
+      <!-- Cruising Alphard VIP Silhouette Strip Above White Card -->
+      <div class="eavhy-road-strip" aria-hidden="true">
+        <div class="eavhy-cruising-car">
+          <svg width="68" height="28" viewBox="0 0 68 28" fill="none">
             <path d="M6 21L9 11C10 8.5 12 7 15 7H43C47 7 50 9 53 12L60 15C62.5 16 64 18 64 20.5V22H6V21Z" fill="#0f172a" stroke="#00d27a" stroke-width="1.4"/>
             <path d="M13 9.5H27V14H11L13 9.5Z" fill="#00d27a" fill-opacity="0.28"/>
             <path d="M30 9.5H43C45.5 9.5 47.5 10.8 49.5 13L50 14H30V9.5Z" fill="#00d27a" fill-opacity="0.28"/>
             <circle cx="17" cy="22.5" r="4.2" fill="#060d18" stroke="#00d27a" stroke-width="1.4"/>
             <circle cx="51" cy="22.5" r="4.2" fill="#060d18" stroke="#00d27a" stroke-width="1.4"/>
           </svg>
-          <div class="eh-headlight"></div>
+          <div class="eavhy-headlight-beam"></div>
         </div>
-        <div class="eh-road-line"></div>
+        <div class="eavhy-road-line"></div>
       </div>
-      </div>
-      <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/60 mb-6 space-y-4">
-        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
-          <button id="tab-login" type="button" data-i18n="loginTab" class="auth-tab py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">Login</button>
-          <button id="tab-register" type="button" data-i18n="registerTab" class="auth-tab py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition">Register</button>
-        </div>
 
-        <!-- Login / Register Form -->
-        <form id="auth-form" class="space-y-3" novalidate>
-          <div id="auth-name-wrap" class="hidden">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Full Name</label>
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
-              <i data-lucide="user" class="w-4 h-4 text-slate-400 shrink-0"></i>
-              <input id="auth-name" type="text" placeholder="e.g. TyHeang" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
-            </div>
+      <!-- Main White Card: GUEST FIRST, LOGIN/REGISTER COLLAPSIBLE BENEATH -->
+      <div class="relative z-10 bg-white text-slate-900 rounded-3xl p-4 sm:p-5 shadow-2xl border border-slate-200/60 my-2 space-y-3.5">
+        <!-- 1. GUEST-FIRST SECTION -->
+        <div id="guest-booking-fields" class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Guest Ride Details</span>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">No login needed</span>
           </div>
 
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Gmail Address</label>
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
-              <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
-              <input id="auth-identifier" type="email" placeholder="you@gmail.com" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
-            </div>
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <input id="guest-name-input" type="text" placeholder="Your Name (e.g. Sokha)" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
           </div>
 
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Password</label>
-              <button id="forgot-pw-link" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Forgot password?</button>
-            </div>
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
-              <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>
-              <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
-            </div>
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
+            <i data-lucide="phone" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <input id="guest-phone-input" type="tel" placeholder="Phone / Telegram (e.g. 012 345 678)" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
           </div>
 
-          <!-- Gmail OTP (Register only) -->
-          <div id="auth-otp-wrap" class="hidden space-y-1.5">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Verification Code (6 digits)</label>
-            <div class="flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
-                <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <input id="auth-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-transparent text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none" />
-              </div>
-              <button id="send-otp-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
-                Send Code
-              </button>
-            </div>
-            <p id="otp-hint" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
-          </div>
-
-          <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
-
-          <button id="auth-submit-btn" type="submit" class="eh-shimmer-btn w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
-            <span id="auth-submit-text" data-i18n="loginBook">Login &amp; Book a Ride</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
-
-        <!-- Forgot Password Reset Form -->
-        <form id="forgot-form" class="hidden space-y-3" novalidate>
-          <div class="text-center">
-            <h3 class="text-sm font-extrabold text-slate-900">Reset Password</h3>
-            <p class="text-[11px] text-slate-500">Get a 6-digit reset code in your Gmail inbox</p>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Registered Gmail</label>
-            <div class="flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition">
-                <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <input id="forgot-identifier" type="email" placeholder="you@gmail.com" class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
-              </div>
-              <button id="forgot-send-code-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
-                Send Code
-              </button>
-            </div>
-            <p id="forgot-code-hint" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Reset Code</label>
-            <input id="forgot-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">New Password</label>
-            <input id="forgot-new-password" type="password" placeholder="At least 6 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <p id="forgot-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
-          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition active:scale-[0.99]">
-            Update Password &amp; Login
-          </button>
-          <button id="forgot-back-btn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-            Back to Login
-          </button>
-        </form>
-
-        <div class="relative flex items-center py-1"></div>
-                <div id="guest-booking-fields" class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Guest Ride Details</span>
-            <span class="text-[9.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Optional • No login needed</span>
-          </div>
-          <input id="guest-name-input" type="text" placeholder="Your Name (e.g. Sokha)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
-          <input id="guest-phone-input" type="tel" placeholder="Phone / Telegram (e.g. 012 345 678)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
-          <div class="flex items-center justify-between gap-2 pt-0.5">
-            <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-[11px] font-semibold text-slate-700 transition">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 text-[11px] font-semibold text-slate-700 transition">
               <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
               <span id="guest-photo-label">Optional Photo</span>
               <input id="guest-photo-input" type="file" accept="image/*" class="hidden" />
             </label>
-            <img id="guest-photo-preview" src="" alt="Guest" class="hidden w-8 h-8 rounded-lg object-cover border border-emerald-300" />
+            <img id="guest-photo-preview" src="" alt="Guest" class="hidden w-9 h-9 rounded-lg object-cover border border-emerald-300" />
           </div>
+
           <p id="guest-auth-error" class="hidden text-[11px] font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5"></p>
+
+          <button id="guest-btn" type="button" data-i18n="continueGuest" class="eavhy-shimmer-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-[0.985] flex items-center justify-center gap-2">
+            <span>Continue as Guest &amp; Book</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
         </div>
-        <button id="guest-btn" type="button" data-i18n="continueGuest" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition active:scale-[0.99]">
-          Continue as Guest
-        </button>
+
+        <!-- 2. DIVIDER -->
+        <div class="flex items-center gap-2.5 py-0.5">
+          <div class="flex-1 h-px bg-slate-200"></div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">OR USE ACCOUNT</span>
+          <div class="flex-1 h-px bg-slate-200"></div>
+        </div>
+
+        <!-- 3. COLLAPSIBLE LOGIN / REGISTER BENEATH GUEST -->
+        <div id="auth-drawer-box" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-2.5">
+          <button id="auth-drawer-toggle" type="button" class="w-full flex items-center justify-between px-1.5 py-1 text-xs font-extrabold text-slate-800" aria-expanded="false">
+            <span class="flex items-center gap-2">
+              <i data-lucide="log-in" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Login / Register</span>
+            </span>
+            <i data-lucide="chevron-down" class="eavhy-auth-chevron w-4 h-4 text-slate-500"></i>
+          </button>
+
+          <div id="auth-drawer-panel" class="hidden pt-2.5 space-y-3">
+            <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
+              <button id="tab-login" type="button" data-i18n="loginTab" class="auth-tab py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Login</button>
+              <button id="tab-register" type="button" data-i18n="registerTab" class="auth-tab py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition">Register</button>
+            </div>
+
+            <!-- Login / Register Form -->
+            <form id="auth-form" class="space-y-2.5" novalidate>
+              <div id="auth-name-wrap" class="hidden">
+                <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Full Name</label>
+                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
+                  <i data-lucide="user" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  <input id="auth-name" type="text" placeholder="e.g. TyHeang" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Gmail Address</label>
+                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
+                  <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  <input id="auth-identifier" type="email" placeholder="you@gmail.com" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Password</label>
+                  <button id="forgot-pw-link" type="button" class="text-[10.5px] font-semibold text-emerald-600 hover:text-emerald-700">Forgot password?</button>
+                </div>
+                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition">
+                  <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Gmail OTP (Register only) -->
+              <div id="auth-otp-wrap" class="hidden space-y-1.5">
+                <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">Verification Code (6 digits)</label>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    <input id="auth-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-transparent text-xs font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none" />
+                  </div>
+                  <button id="send-otp-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                    Send Code
+                  </button>
+                </div>
+                <p id="otp-hint" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
+              </div>
+
+              <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
+
+              <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2">
+                <span id="auth-submit-text" data-i18n="loginBook">Login &amp; Book a Ride</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+
+            <!-- Forgot Password Reset Form -->
+            <form id="forgot-form" class="hidden space-y-2.5" novalidate>
+              <div class="text-center">
+                <h3 class="text-xs font-extrabold text-slate-900">Reset Password</h3>
+                <p class="text-[10.5px] text-slate-500">Get a 6-digit reset code in your Gmail inbox</p>
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Registered Gmail</label>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 focus-within:border-emerald-500 transition">
+                    <i data-lucide="mail" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    <input id="forgot-identifier" type="email" placeholder="you@gmail.com" class="w-full bg-transparent text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none" />
+                  </div>
+                  <button id="forgot-send-code-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition active:scale-95">
+                    Send Code
+                  </button>
+                </div>
+                <p id="forgot-code-hint" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"></p>
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">Reset Code</label>
+                <input id="forgot-otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-widest text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">New Password</label>
+                <input id="forgot-new-password" type="password" placeholder="At least 6 characters" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <p id="forgot-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition active:scale-[0.99]">
+                Update Password &amp; Login
+              </button>
+              <button id="forgot-back-btn" type="button" class="w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+                Back to Login
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 pb-2">Login or Continue as Guest is <strong class="text-slate-300">optional</strong> — you can still enter your name &amp; phone for dispatch.</p>
+      <p class="relative z-10 text-center text-[10.5px] text-slate-400 pb-1">Guest booking is instant — Login is <strong class="text-slate-300">optional</strong> for ride history &amp; cloud sync.</p>
     </section>
 
     <!-- SCREEN 0.5: HOME MENU DASHBOARD -->
     <section id="screen-home" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[620] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col overflow-hidden">
-      <div class="eh-orb-1 pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
-      <div class="eh-orb-2 pointer-events-none absolute top-48 -left-24 w-56 h-56 rounded-full bg-sky-500/10 blur-3xl"></div>
+      <div class="eavhy-ambient-glow" aria-hidden="true"></div>
+      <div class="eavhy-grid-wrap" aria-hidden="true"><div class="eavhy-grid"></div></div>
+      <div class="eavhy-speed-streaks" aria-hidden="true">
+        <div class="eavhy-streak s1"></div>
+        <div class="eavhy-streak s2"></div>
+        <div class="eavhy-streak s3"></div>
+      </div>
+      <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-48 -left-24 w-56 h-56 rounded-full bg-sky-500/10 blur-3xl"></div>
 
-      <div class="relative px-5 pt-16 pb-5 shrink-0 eh-menu-stagger eh-menu-stagger-1">
+      <div class="relative z-10 px-5 pt-16 pb-5 shrink-0 home-anim home-anim-1">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <div class="relative">
@@ -554,7 +632,7 @@
           </div>
         </div>
 
-        <button id="menu-book-now-btn" class="w-full mb-4 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 flex items-center justify-between transition active:scale-[0.99] group">
+        <button id="menu-book-now-btn" class="eavhy-shimmer-btn home-anim home-anim-2 w-full mb-4 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 flex items-center justify-between transition active:scale-[0.99] group">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shadow-md shadow-emerald-500/30">
               <i data-lucide="search" class="w-4 h-4 stroke-[2.5]"></i>
@@ -587,13 +665,13 @@
         </div>
       </div>
 
-      <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4 eh-menu-stagger eh-menu-stagger-2">
+      <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4">
         <div>
           <div class="flex items-center justify-between mb-2 px-1">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Command Center</p>
             <span class="text-[10px] text-emerald-400 font-semibold">Instant Access</span>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-2.5 home-anim home-anim-3">
             <button data-goto="map" class="menu-nav-btn bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-emerald-400/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/20 flex items-center justify-center shrink-0">
                 <i data-lucide="map-pin" class="w-5 h-5"></i>
@@ -652,7 +730,7 @@
         </div>
 
         <!-- Tay Taxi Contact Service Card (replaces blank space in Home Menu) -->
-        <div class="bg-white/[0.06] border border-emerald-400/25 rounded-2xl p-3.5 space-y-2.5 backdrop-blur-md">
+        <div class="home-anim home-anim-4 bg-white/[0.06] border border-emerald-400/25 rounded-2xl p-3.5 space-y-2.5 backdrop-blur-md">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
@@ -1106,7 +1184,13 @@
           </div>
 
           <!-- 4 Vehicle Class Cards (Normal, SUV, EV, Alphard VIP) -->
-          <p class="text-[10px] text-slate-500 mt-0.5">4 seats • Everyday ride</p>
+          <div id="vehicle-class-grid" class="grid grid-cols-2 gap-2">
+            <button type="button" data-vehicle="normal" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900" data-i18n="normalCar">Normal Car</span>
+                <span id="price-normal" class="text-xs font-extrabold text-emerald-700">$2.10</span>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-0.5">4 seats • Everyday ride</p>
             </button>
 
             <button type="button" data-vehicle="suv" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white transition active:scale-[0.98]">
@@ -5334,6 +5418,19 @@
         setInterval(syncLocSummary, 1500);
       });
     })();
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const box = document.getElementById("auth-drawer-box");
+      const toggle = document.getElementById("auth-drawer-toggle");
+      if (box && toggle && !toggle.dataset.bound) {
+        toggle.dataset.bound = "1";
+        toggle.addEventListener("click", () => {
+          const open = box.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+      }
+    });
   </script>
 </body>
 </html>
