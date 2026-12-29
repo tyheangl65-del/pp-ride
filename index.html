@@ -299,7 +299,7 @@
                 <div id="guest-booking-fields" class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Guest Ride Details</span>
-            <span class="text-[9.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">No login needed</span>
+            <span class="text-[9.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Optional • No login needed</span>
           </div>
           <input id="guest-name-input" type="text" placeholder="Your Name (e.g. Sokha)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
           <input id="guest-phone-input" type="tel" placeholder="Phone / Telegram (e.g. 012 345 678)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
@@ -318,7 +318,7 @@
         </button>
       </div>
 
-      <p class="text-center text-[11px] text-slate-500 pb-2">Powered by Google Maps &amp; OSRM Real-Time Routing</p>
+      <p class="text-center text-[11px] text-slate-400 pb-2">Login or Continue as Guest is <strong class="text-slate-300">optional</strong> — you can still enter your name &amp; phone for dispatch.</p>
     </section>
 
     <!-- SCREEN 0.5: HOME MENU DASHBOARD -->
@@ -434,18 +434,7 @@
               </div>
             </button>
 
-            <button id="menu-booking-pending-btn" type="button" class="hidden col-span-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-                  <i data-lucide="bell-ring" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <p class="text-xs font-extrabold text-amber-200">Booking Pending</p>
-                  <p class="text-[10px] text-amber-100/70">View &amp; accept waiting rides</p>
-                </div>
-              </div>
-              <span id="menu-pending-count" class="text-[10px] font-extrabold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">0</span>
-            </button>
+
 
             <button id="menu-current-customer-btn" type="button" class="hidden col-span-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 rounded-2xl p-3.5 text-left transition active:scale-[0.98] flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -784,15 +773,7 @@
           <button id="driver-online-toggle" type="button" class="rounded-lg bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 transition">ONLINE</button>
         </div>
       </div>
-      <div id="driver-incoming-card" class="hidden bg-white text-slate-900 rounded-xl p-2.5 shadow-xl border border-emerald-500/30 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold text-emerald-700">NEW RIDE REQUEST</span>
-          <span id="incoming-fare" class="text-xs font-extrabold text-slate-900">$0.00</span>
-        </div>
-        <p id="incoming-route" class="text-[11px] text-slate-700 font-medium">--</p>
-        <p id="incoming-meta" class="text-[10px] text-slate-500">--</p>
-        <button id="driver-accept-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Accept Ride</button>
-      </div>
+
     </div>
 
     <!-- Interactive Map Layer -->
@@ -2082,10 +2063,8 @@
         if (!data) return;
         driverProfile = data;
         document.getElementById("driver-mode-bar")?.classList.remove("hidden");
-        document.getElementById("menu-booking-pending-btn")?.classList.remove("hidden");
         document.getElementById("driver-stats-panel")?.classList.remove("hidden");
         document.getElementById("menu-current-customer-btn")?.classList.remove("hidden");
-        loadDriverPendingBookings();
         loadDriverEarnings();
         if (typeof restoreDriverActiveBooking === "function") {
           restoreDriverActiveBooking();
@@ -2108,19 +2087,7 @@
           });
         }
 
-        if (driverIncomingChannel) sb.removeChannel(driverIncomingChannel);
-        driverIncomingChannel = sb.channel("driver-pending-bookings")
-          .on("postgres_changes", { event: "INSERT", schema: "public", table: "bookings", filter: "status=eq.pending" }, (payload) => {
-            if (!driverIsOnline) return;
-            const b = payload.new;
-            pendingDriverBooking = b;
-            document.getElementById("incoming-fare").textContent = "$" + Number(b.fare || 0).toFixed(2);
-            document.getElementById("incoming-route").textContent = (b.pickup_name || "Pickup") + " → " + (b.dest_name || "Destination");
-            document.getElementById("incoming-meta").textContent = (b.vehicle_class || "Ride") + " • " + (b.customer_phone || "Customer");
-            document.getElementById("driver-incoming-card")?.classList.remove("hidden");
-            showToast("New ride request!");
-          })
-          .subscribe();
+
 
         const navBtn = document.getElementById("driver-navigate-btn");
         if (navBtn && !navBtn.dataset.bound) {
@@ -3016,10 +2983,27 @@
         if (sb && sb.auth) {
           try { await sb.auth.signOut(); } catch (e) {}
         }
-        try { localStorage.removeItem("eavhy_user"); } catch (e) {}
         if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
         state.activeBookingId = null;
-        state.user = { name: "Guest" };
+
+        const gName = (document.getElementById("guest-name-input")?.value || localStorage.getItem("eavhy_guest_name") || "").trim() || "Guest";
+        const gPhone = (document.getElementById("guest-phone-input")?.value || localStorage.getItem("eavhy_guest_phone") || "").trim();
+        const gPhoto = localStorage.getItem("eavhy_guest_photo") || null;
+
+        if (gName !== "Guest") localStorage.setItem("eavhy_guest_name", gName);
+        if (gPhone) localStorage.setItem("eavhy_guest_phone", gPhone);
+
+        state.user = {
+          name: gName,
+          phone: gPhone,
+          avatar_url: gPhoto,
+          isGuest: true
+        };
+        try { localStorage.setItem("eavhy_user", JSON.stringify(state.user)); } catch (e) {}
+
+        const phoneField = document.getElementById("passenger-phone-input");
+        if (phoneField && gPhone) phoneField.value = gPhone;
+
         updateUserUI(state.user);
         hideScreen("screen-auth");
         showScreen("screen-home");
@@ -3400,6 +3384,8 @@
           "Note: " + note,
           "Amount: " + total + " (" + formatKhr(finalFare) + ")",
           "Payment: " + payNames[state.paymentMethod],
+          "Pickup GPS: " + Number(state.pickup.lat).toFixed(6) + ", " + Number(state.pickup.lng).toFixed(6),
+          "Map Link: https://www.google.com/maps?q=" + Number(state.pickup.lat).toFixed(6) + "," + Number(state.pickup.lng).toFixed(6),
           "Timestamp: " + timestamp
         ].filter(Boolean).join("\n");
         state.lastBookingSummary = message;
@@ -3504,8 +3490,8 @@
             customer_phone: riderPhone,
             customer_avatar_url: riderAvatar,
             pickup_name: state.pickup.name,
-            pickup_lat: state.pickup.lat,
-            pickup_lng: state.pickup.lng,
+            pickup_lat: Number(state.pickup.lat),
+            pickup_lng: Number(state.pickup.lng),
             dest_name: state.dest.name,
             dest_lat: state.dest.lat,
             dest_lng: state.dest.lng,
@@ -4768,21 +4754,13 @@
       if (guestBtn && !guestBtn.dataset.v155Bound) {
         guestBtn.dataset.v155Bound = "1";
         guestBtn.addEventListener("click", (e) => {
-          const gName = (nameInput?.value || "").trim();
+          const gName = (nameInput?.value || "").trim() || "Guest";
           const gPhone = (phoneInput?.value || "").trim();
-          if (gName.length < 2 || gPhone.length < 6) {
-            e.stopImmediatePropagation();
-            if (guestErr) {
-              guestErr.textContent = "Enter your name and phone/Telegram number for guest booking.";
-              guestErr.classList.remove("hidden");
-            }
-            return;
-          }
           if (guestErr) guestErr.classList.add("hidden");
-          localStorage.setItem("eavhy_guest_name", gName);
-          localStorage.setItem("eavhy_guest_phone", gPhone);
+          if (gName !== "Guest") localStorage.setItem("eavhy_guest_name", gName);
+          if (gPhone) localStorage.setItem("eavhy_guest_phone", gPhone);
           const phoneField = document.getElementById("passenger-phone-input");
-          if (phoneField && !phoneField.value) phoneField.value = gPhone;
+          if (phoneField && gPhone) phoneField.value = gPhone;
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(() => detectCurrentLocation(true), () => {}, { enableHighAccuracy: true });
           }
