@@ -104,6 +104,177 @@
     #app-shell.customer-tracking-only #customer-driver-eta-pill {
       bottom: 84px !important;
     }
+  
+    /* Zero-lag GPU-only Welcome & Main Menu Animations */
+    @keyframes ehGlowBreathe {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+      50% { transform: translate3d(0, 10px, 0) scale(1.08); opacity: 1; }
+    }
+    @keyframes ehGridScroll {
+      0% { transform: rotateX(62deg) translate3d(0, 0, 0); }
+      100% { transform: rotateX(62deg) translate3d(0, 36px, 0); }
+    }
+    @keyframes ehStreakRun {
+      0% { transform: translate3d(-140px, 0, 0); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translate3d(520px, 0, 0); opacity: 0; }
+    }
+    @keyframes ehCarCruise {
+      0% { transform: translate3d(-110px, 0, 0); }
+      100% { transform: translate3d(470px, 0, 0); }
+    }
+    @keyframes ehBeamPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    @keyframes ehCtaShimmer {
+      0%, 58% { transform: skewX(-22deg) translate3d(-160%, 0, 0); }
+      100% { transform: skewX(-22deg) translate3d(380%, 0, 0); }
+    }
+    @keyframes ehMenuEnter {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes ehOrbFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-10px, 14px, 0) scale(1.08); }
+    }
+
+    .eh-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .eh-ambient-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      width: 440px;
+      height: 340px;
+      margin-left: -220px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 210, 122, 0.2) 0%, rgba(0, 177, 106, 0.06) 55%, transparent 74%);
+      will-change: transform, opacity;
+      animation: ehGlowBreathe 6s ease-in-out infinite;
+    }
+    .eh-grid-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 300px;
+      perspective: 260px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, transparent 100%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, transparent 100%);
+    }
+    .eh-grid {
+      position: absolute;
+      inset: -40px -60%;
+      background-image:
+        linear-gradient(to right, rgba(0, 210, 122, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 210, 122, 0.12) 1px, transparent 1px);
+      background-size: 36px 36px;
+      will-change: transform;
+      animation: ehGridScroll 3.2s linear infinite;
+    }
+    .eh-streak {
+      position: absolute;
+      height: 1.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(0, 210, 122, 0.72), transparent);
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+    .eh-streak.s1 { top: 64px; width: 110px; animation: ehStreakRun 3.8s linear infinite; }
+    .eh-streak.s2 { top: 128px; width: 140px; animation: ehStreakRun 4.6s linear 1.2s infinite; }
+    .eh-streak.s3 { top: 192px; width: 90px; animation: ehStreakRun 3.4s linear 2.1s infinite; }
+
+    .eh-road-strip {
+      position: relative;
+      width: 100%;
+      height: 38px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .eh-road-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 5px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0, 210, 122, 0.45), rgba(0, 210, 122, 0.9), rgba(0, 210, 122, 0.45), transparent);
+    }
+    .eh-cruising-car {
+      position: absolute;
+      bottom: 5px;
+      left: 0;
+      display: flex;
+      align-items: flex-end;
+      will-change: transform;
+      animation: ehCarCruise 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    }
+    .eh-headlight {
+      width: 68px;
+      height: 16px;
+      margin-left: -5px;
+      margin-bottom: 3px;
+      background: linear-gradient(90deg, rgba(0, 210, 122, 0.55) 0%, rgba(255, 255, 255, 0.18) 45%, transparent 100%);
+      clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 65%);
+      will-change: opacity;
+      animation: ehBeamPulse 1.8s ease-in-out infinite;
+    }
+
+    .eh-shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .eh-shimmer-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-22deg) translate3d(-160%, 0, 0);
+      will-change: transform;
+      animation: ehCtaShimmer 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    #screen-home .eh-orb-1 { will-change: transform; animation: ehOrbFloat 7s ease-in-out infinite; }
+    #screen-home .eh-orb-2 { will-change: transform; animation: ehOrbFloat 9s ease-in-out 1.4s infinite reverse; }
+
+    #screen-home:not(.pointer-events-none) .eh-menu-stagger {
+      animation: ehMenuEnter 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #screen-home:not(.pointer-events-none) .eh-menu-stagger-1 { animation-delay: 0.04s; }
+    #screen-home:not(.pointer-events-none) .eh-menu-stagger-2 { animation-delay: 0.10s; }
+    #screen-home:not(.pointer-events-none) .eh-menu-stagger-3 { animation-delay: 0.16s; }
+    #screen-home:not(.pointer-events-none) .eh-menu-stagger-4 { animation-delay: 0.22s; }
+
+    #screen-home .menu-nav-btn,
+    #screen-home .bottom-nav-btn,
+    #screen-home #menu-book-now-btn {
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease;
+      will-change: transform;
+    }
+    #screen-home .menu-nav-btn:hover { transform: translate3d(0, -2px, 0); }
+    #screen-home .menu-nav-btn:active { transform: translate3d(0, 0, 0) scale(0.97); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eh-ambient-glow, .eh-grid, .eh-streak, .eh-cruising-car, .eh-headlight,
+      .eh-shimmer-btn::after, #screen-home .eh-orb-1, #screen-home .eh-orb-2,
+      #screen-home .eh-menu-stagger {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+
   </style>
   <script>
     // Synchronous pre-paint session restore so refresh never flashes login screen
@@ -137,6 +308,14 @@
   </script>
 </head>
 <body class="flex items-center justify-center bg-slate-950 text-slate-900">
+    <div class="eh-bg-layer" aria-hidden="true">
+      <div class="eh-ambient-glow"></div>
+      <div class="eh-grid-wrap"><div class="eh-grid"></div></div>
+      <div class="eh-streak s1"></div>
+      <div class="eh-streak s2"></div>
+      <div class="eh-streak s3"></div>
+    </div>
+
 
       <!-- Professional Refresh Loader -->
     <div id="tyheang-refresh-loading-tyheang" class="fixed inset-0 z-[980] bg-slate-950 flex flex-col items-center justify-center gap-3 text-white transition-opacity duration-300 opacity-100">
@@ -207,7 +386,22 @@
       </div>
 
       <!-- Auth Card -->
-      <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/60 my-6 space-y-4">
+      <div class="my-2">
+      <div class="eh-road-strip" aria-hidden="true">
+        <div class="eh-cruising-car">
+          <svg width="64" height="26" viewBox="0 0 68 28" fill="none">
+            <path d="M6 21L9 11C10 8.5 12 7 15 7H43C47 7 50 9 53 12L60 15C62.5 16 64 18 64 20.5V22H6V21Z" fill="#0f172a" stroke="#00d27a" stroke-width="1.4"/>
+            <path d="M13 9.5H27V14H11L13 9.5Z" fill="#00d27a" fill-opacity="0.28"/>
+            <path d="M30 9.5H43C45.5 9.5 47.5 10.8 49.5 13L50 14H30V9.5Z" fill="#00d27a" fill-opacity="0.28"/>
+            <circle cx="17" cy="22.5" r="4.2" fill="#060d18" stroke="#00d27a" stroke-width="1.4"/>
+            <circle cx="51" cy="22.5" r="4.2" fill="#060d18" stroke="#00d27a" stroke-width="1.4"/>
+          </svg>
+          <div class="eh-headlight"></div>
+        </div>
+        <div class="eh-road-line"></div>
+      </div>
+      </div>
+      <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/60 mb-6 space-y-4">
         <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">
           <button id="tab-login" type="button" data-i18n="loginTab" class="auth-tab py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">Login</button>
           <button id="tab-register" type="button" data-i18n="registerTab" class="auth-tab py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition">Register</button>
@@ -259,7 +453,7 @@
 
           <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
 
-          <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <button id="auth-submit-btn" type="submit" class="eh-shimmer-btn w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
             <span id="auth-submit-text" data-i18n="loginBook">Login &amp; Book a Ride</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
@@ -329,10 +523,10 @@
 
     <!-- SCREEN 0.5: HOME MENU DASHBOARD -->
     <section id="screen-home" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-[620] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col overflow-hidden">
-      <div class="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
-      <div class="pointer-events-none absolute top-48 -left-24 w-56 h-56 rounded-full bg-sky-500/10 blur-3xl"></div>
+      <div class="eh-orb-1 pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
+      <div class="eh-orb-2 pointer-events-none absolute top-48 -left-24 w-56 h-56 rounded-full bg-sky-500/10 blur-3xl"></div>
 
-      <div class="relative px-5 pt-16 pb-5 shrink-0">
+      <div class="relative px-5 pt-16 pb-5 shrink-0 eh-menu-stagger eh-menu-stagger-1">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <div class="relative">
@@ -393,7 +587,7 @@
         </div>
       </div>
 
-      <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4">
+      <div class="relative flex-1 overflow-y-auto px-4 pb-4 space-y-4 eh-menu-stagger eh-menu-stagger-2">
         <div>
           <div class="flex items-center justify-between mb-2 px-1">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Command Center</p>
@@ -912,13 +1106,7 @@
           </div>
 
           <!-- 4 Vehicle Class Cards (Normal, SUV, EV, Alphard VIP) -->
-          <div id="vehicle-class-grid" class="grid grid-cols-2 gap-2">
-            <button type="button" data-vehicle="normal" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 transition active:scale-[0.98]">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-900" data-i18n="normalCar">Normal Car</span>
-                <span id="price-normal" class="text-xs font-extrabold text-emerald-700">$2.10</span>
-              </div>
-              <p class="text-[10px] text-slate-500 mt-0.5">4 seats • Everyday ride</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">4 seats • Everyday ride</p>
             </button>
 
             <button type="button" data-vehicle="suv" class="vehicle-card text-left p-2.5 rounded-2xl border-2 border-slate-200 bg-white transition active:scale-[0.98]">
