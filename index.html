@@ -2176,48 +2176,8 @@
     let pickupApproachLine = null;
     let arrivalTimerInterval = null;
 
-    function startCustomerArrivalCountdown(totalSeconds = 900) {
-      const card = null;
-      const badge = document.getElementById("arrival-badge-text");
-      const spinner = document.getElementById("arrival-spinner");
-      const countdownEl = document.getElementById("arrival-countdown");
-      const barEl = document.getElementById("arrival-progress-bar");
-      const subEl = document.getElementById("arrival-subtext");
-      if (!card) return;
-
-      card.classList.remove("hidden");
-      if (arrivalTimerInterval) clearInterval(arrivalTimerInterval);
-
-      let remaining = totalSeconds;
-      const renderTick = () => {
-        const mins = Math.floor(remaining / 60);
-        const secs = remaining % 60;
-        if (countdownEl) countdownEl.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
-        const pct = Math.min(100, Math.max(5, Math.round(((totalSeconds - remaining) / totalSeconds) * 100)));
-        if (barEl) barEl.style.width = pct + "%";
-
-        if (remaining <= 0) {
-          clearInterval(arrivalTimerInterval);
-          if (spinner) spinner.classList.add("hidden");
-          if (badge) badge.textContent = "Driver Arrived!";
-          if (subEl) subEl.textContent = "Your driver is waiting at pickup.";
-          const stEl = document.getElementById("confirm-live-status");
-          if (stEl) stEl.textContent = "Driver Arrived";
-          const etaEl = document.getElementById("confirm-eta");
-          if (etaEl) etaEl.textContent = "Arrived";
-          showToast("Driver has arrived at pickup!");
-        } else {
-          if (spinner) spinner.classList.remove("hidden");
-          if (badge) badge.textContent = "Driver arriving (~15 min)...";
-          if (subEl) subEl.textContent = "Loading live route to pickup • " + Math.max(1, Math.ceil(remaining / 60)) + " min left";
-        }
-      };
-
-      renderTick();
-      arrivalTimerInterval = setInterval(() => {
-        remaining = Math.max(0, remaining - 1);
-        renderTick();
-      }, 1000);
+    function startCustomerArrivalCountdown() {
+      // Removed from receipt UI
     }
 
     async function fetchRoadRouteToPickup(driverLat, driverLng, pickupLat, pickupLng) {
@@ -2303,17 +2263,22 @@
     async function applyAssignedDriverCard(driverId) {
       if (!sb || !driverId) return;
       try {
-        const { data: drv } = await sb.from("drivers").select("*").eq("id", driverId).maybeSingle();
+        const [{ data: drv }, { data: prof }] = await Promise.all([
+          sb.from("drivers").select("id, vehicle_model, plate_number, rating").eq("id", driverId).maybeSingle(),
+          sb.from("profiles").select("full_name, display_name, email, phone").eq("id", driverId).maybeSingle()
+        ]);
         if (!drv) return;
+        const driverName = (prof && (prof.full_name || prof.display_name || prof.email)) || "Assigned Driver";
+        const driverPhone = (prof && prof.phone) || "";
         const infoCard = document.getElementById("driver-info-card");
         if (infoCard) {
           infoCard.classList.remove("hidden");
           const nameEl = document.getElementById("driver-name");
           const vehEl = document.getElementById("driver-vehicle");
           const phoneLink = document.getElementById("driver-phone-link");
-          if (nameEl) nameEl.textContent = (drv.name || "Assigned Driver") + " • ★ " + (drv.rating || "5.0");
+          if (nameEl) nameEl.textContent = driverName + " • ★ " + (drv.rating || "5.0");
           if (vehEl) vehEl.textContent = (drv.vehicle_model || "Taxi") + " • " + (drv.plate_number || "");
-          if (phoneLink && drv.phone) phoneLink.href = "tel:" + String(drv.phone).replace(/\s+/g, "");
+          if (phoneLink && driverPhone) phoneLink.href = "tel:" + String(driverPhone).replace(/\s+/g, "");
         }
       } catch (e) {}
     }
@@ -2919,6 +2884,9 @@
             }
           }
 
+          // Clear any stale active booking from a previous session before loading this user's data
+          if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
+          state.activeBookingId = null;
           localStorage.setItem("eavhy_user", JSON.stringify(state.user));
           if (state.user && state.user.id) {
             await resolveRoleAndLockUI(state.user.id);
@@ -3049,6 +3017,8 @@
           try { await sb.auth.signOut(); } catch (e) {}
         }
         try { localStorage.removeItem("eavhy_user"); } catch (e) {}
+        if (typeof clearActiveBookingSnapshot === "function") clearActiveBookingSnapshot();
+        state.activeBookingId = null;
         state.user = { name: "Guest" };
         updateUserUI(state.user);
         hideScreen("screen-auth");
@@ -4254,19 +4224,25 @@
         return;
       }
 
-      // 3. Customer-only: restore snapshot first so pickup/dest/booking never flash empty
+      // 3. Customer-only: restore snapshot ONLY if it belongs to the current user
       let snap = null;
       try {
         snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null");
       } catch (e) {}
+      const snapBelongsToUser = snap && (
+        (state.user && state.user.id && snap.customer_id === state.user.id) ||
+        ((!state.user || !state.user.id) && !snap.customer_id)
+      );
       if (
         snap &&
+        snapBelongsToUser &&
         !isBookingCompletedLocally(snap.id) &&
         !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())
       ) {
         applyBookingToMapAndState(snap);
-      } else if (snap && (isBookingCompletedLocally(snap.id) || ["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase()))) {
+      } else if (snap && (!snapBelongsToUser || isBookingCompletedLocally(snap.id) || ["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase()))) {
         clearActiveBookingSnapshot();
+        state.activeBookingId = null;
       }
 
       if (!sb || !state.user || !state.user.id) return;
@@ -4299,8 +4275,11 @@
           watchBookingAndDriver(cBooking.id);
           if (cBooking.driver_id) subscribeToDriverLocation(cBooking.driver_id);
           if (currentUserRole !== "driver") enterCustomerTrackingMap();
-        } else if (snap && snap.id) {
-          clearActiveBookingSnapshot();
+        } else {
+          if (snap && snap.id) clearActiveBookingSnapshot();
+          state.activeBookingId = null;
+          if (typeof exitCustomerTrackingMap === "function") exitCustomerTrackingMap();
+          if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
         }
       } catch (e) {}
     }
