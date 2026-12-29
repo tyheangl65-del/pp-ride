@@ -296,6 +296,23 @@
         </form>
 
         <div class="relative flex items-center py-1"></div>
+                <div id="guest-booking-fields" class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Guest Ride Details</span>
+            <span class="text-[9.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">No login needed</span>
+          </div>
+          <input id="guest-name-input" type="text" placeholder="Your Name (e.g. Sokha)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+          <input id="guest-phone-input" type="tel" placeholder="Phone / Telegram (e.g. 012 345 678)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-[11px] font-semibold text-slate-700 transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span id="guest-photo-label">Optional Photo</span>
+              <input id="guest-photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
+            <img id="guest-photo-preview" src="" alt="Guest" class="hidden w-8 h-8 rounded-lg object-cover border border-emerald-300" />
+          </div>
+          <p id="guest-auth-error" class="hidden text-[11px] font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5"></p>
+        </div>
         <button id="guest-btn" type="button" data-i18n="continueGuest" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition active:scale-[0.99]">
           Continue as Guest
         </button>
@@ -2133,7 +2150,7 @@
     let arrivalTimerInterval = null;
 
     function startCustomerArrivalCountdown(totalSeconds = 900) {
-      const card = document.getElementById("driver-arrival-card");
+      const card = null;
       const badge = document.getElementById("arrival-badge-text");
       const spinner = document.getElementById("arrival-spinner");
       const countdownEl = document.getElementById("arrival-countdown");
@@ -2256,19 +2273,58 @@
       carAnimFrame = requestAnimationFrame(step);
     }
 
+    async function applyAssignedDriverCard(driverId) {
+      if (!sb || !driverId) return;
+      try {
+        const { data: drv } = await sb.from("drivers").select("*").eq("id", driverId).maybeSingle();
+        if (!drv) return;
+        const infoCard = document.getElementById("driver-info-card");
+        if (infoCard) {
+          infoCard.classList.remove("hidden");
+          const nameEl = document.getElementById("driver-name");
+          const vehEl = document.getElementById("driver-vehicle");
+          const phoneLink = document.getElementById("driver-phone-link");
+          if (nameEl) nameEl.textContent = (drv.name || "Assigned Driver") + " • ★ " + (drv.rating || "5.0");
+          if (vehEl) vehEl.textContent = (drv.vehicle_model || "Taxi") + " • " + (drv.plate_number || "");
+          if (phoneLink && drv.phone) phoneLink.href = "tel:" + String(drv.phone).replace(/\s+/g, "");
+        }
+      } catch (e) {}
+    }
+
     function watchBookingAndDriver(bookingId) {
       if (!sb || !bookingId) return;
       if (activeBookingChannel) sb.removeChannel(activeBookingChannel);
       activeBookingChannel = sb.channel("booking-" + bookingId)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "bookings", filter: "id=eq." + bookingId }, (payload) => {
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "bookings", filter: "id=eq." + bookingId }, async (payload) => {
           const b = payload.new;
-          if (b && b.status === "accepted" && b.driver_id) {
-            const stEl = document.getElementById("confirm-live-status");
+          if (!b) return;
+          saveActiveBookingSnapshot(b);
+          const stEl = document.getElementById("confirm-live-status");
+          const badge = document.getElementById("tg-delivery-badge");
+          const sub = document.getElementById("tg-delivery-subtitle");
+
+          if (b.status === "denied" || b.payment_status === "denied") {
+            if (stEl) stEl.textContent = "Payment denied by admin";
+            if (badge) badge.textContent = "DENIED ❌";
+            if (sub) { sub.textContent = "Please contact dispatch or retry"; sub.classList.remove("hidden"); }
+            showToast("Booking payment was denied.");
+            return;
+          }
+
+          if (b.status === "paid" || b.payment_status === "paid") {
+            if (stEl) stEl.textContent = "Paid ✅ Waiting for a driver to accept...";
+            if (badge) badge.textContent = "PAID ✅";
+            showToast("Payment confirmed! Sent to drivers.");
+          }
+
+          if (b.status === "accepted" && b.driver_id) {
             if (stEl) stEl.textContent = "Driver accepted! On the way...";
+            if (badge) badge.textContent = "ACCEPTED 🚖";
             showToast("Driver accepted your ride!");
+            await applyAssignedDriverCard(b.driver_id);
             subscribeToDriverLocation(b.driver_id);
-            if (window.currentRouteCoords && window.currentRouteCoords.length > 1) {
-              animateDriverToPickup(window.currentRouteCoords, 25000);
+            if (!driverProfile) {
+              enterCustomerTrackingMap();
             }
           }
         })
@@ -3419,9 +3475,25 @@
           const returnAtVal = document.getElementById("return-datetime")?.value || "";
           const returnAtIso = (tripTypeVal === "round_trip" && returnAtVal) ? new Date(returnAtVal).toISOString() : null;
 
+          const isGuestRider = !(state.user && state.user.id);
+          const riderName = (state.user && state.user.name && state.user.name !== "Guest")
+            ? state.user.name
+            : (localStorage.getItem("eavhy_guest_name") || "Guest");
+          const riderPhone = (phone && phone !== "N/A")
+            ? phone
+            : ((state.user && state.user.phone) || localStorage.getItem("eavhy_guest_phone") || "N/A");
+          const riderAvatar = (state.user && state.user.avatar_url)
+            || localStorage.getItem(getAvatarStorageKey())
+            || localStorage.getItem("eavhy_guest_photo")
+            || null;
+
           sb.from("bookings").insert({
-            customer_id: (state.user && state.user.id) ? state.user.id : null,
-            is_guest: !(state.user && state.user.id),
+            id: bookingId,
+            customer_id: isGuestRider ? null : state.user.id,
+            is_guest: isGuestRider,
+            customer_name: riderName,
+            customer_phone: riderPhone,
+            customer_avatar_url: riderAvatar,
             pickup_name: state.pickup.name,
             pickup_lat: state.pickup.lat,
             pickup_lng: state.pickup.lng,
@@ -3430,17 +3502,18 @@
             dest_lng: state.dest.lng,
             vehicle_class: PRICING[state.vehicle].label,
             fare: finalFare,
-            customer_phone: phone,
-            trip_type: tripTypeVal,
-            scheduled_at: scheduledAtIso,
-            return_at: returnAtIso,
+            payment_method: state.paymentMethod,
+            payment_status: "pending",
             status: "pending"
           }).select().maybeSingle().then(({ data: bk, error }) => {
             if (error) console.error("BOOKING INSERT ERROR:", error);
-            saveActiveBookingSnapshot(bk || {
+            const activeSnap = bk || {
               id: bookingId,
               status: "pending",
-              customer_id: (state.user && state.user.id) ? state.user.id : null,
+              customer_id: isGuestRider ? null : state.user.id,
+              is_guest: isGuestRider,
+              customer_name: riderName,
+              customer_phone: riderPhone,
               pickup_name: state.pickup.name,
               pickup_lat: state.pickup.lat,
               pickup_lng: state.pickup.lng,
@@ -3448,10 +3521,10 @@
               dest_lat: state.dest.lat,
               dest_lng: state.dest.lng,
               vehicle_class: PRICING[state.vehicle].label,
-              fare: finalFare,
-              customer_phone: phone
-            });
-            if (bk && bk.id) watchBookingAndDriver(bk.id);
+              fare: finalFare
+            };
+            saveActiveBookingSnapshot(activeSnap);
+            watchBookingAndDriver(activeSnap.id);
           }).catch((err) => console.error("BOOKING CATCH:", err));
         }
 
@@ -4617,6 +4690,102 @@
         syncCustomerActiveRideLock();
       }
     };
+  </script>
+
+  <script>
+    // ============================================================
+    // ADD-ON v15.5: Guest Booking Validation + Driver Deep-Link GPS
+    // ============================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      const photoInput = document.getElementById("guest-photo-input");
+      const photoPreview = document.getElementById("guest-photo-preview");
+      const photoLabel = document.getElementById("guest-photo-label");
+      const guestBtn = document.getElementById("guest-btn");
+      const guestErr = document.getElementById("guest-auth-error");
+
+      const savedGuestName = localStorage.getItem("eavhy_guest_name") || "";
+      const savedGuestPhone = localStorage.getItem("eavhy_guest_phone") || "";
+      const savedGuestPhoto = localStorage.getItem("eavhy_guest_photo") || "";
+      const nameInput = document.getElementById("guest-name-input");
+      const phoneInput = document.getElementById("guest-phone-input");
+      if (nameInput && savedGuestName) nameInput.value = savedGuestName;
+      if (phoneInput && savedGuestPhone) phoneInput.value = savedGuestPhone;
+      if (photoPreview && savedGuestPhoto) {
+        photoPreview.src = savedGuestPhoto;
+        photoPreview.classList.remove("hidden");
+        if (photoLabel) photoLabel.textContent = "Photo ready";
+      }
+
+      if (photoInput && !photoInput.dataset.bound) {
+        photoInput.dataset.bound = "1";
+        photoInput.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const url = ev.target && ev.target.result;
+            if (!url) return;
+            try { localStorage.setItem("eavhy_guest_photo", url); } catch (err) {}
+            if (photoPreview) { photoPreview.src = url; photoPreview.classList.remove("hidden"); }
+            if (photoLabel) photoLabel.textContent = "Photo ready";
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (guestBtn && !guestBtn.dataset.v155Bound) {
+        guestBtn.dataset.v155Bound = "1";
+        guestBtn.addEventListener("click", (e) => {
+          const gName = (nameInput?.value || "").trim();
+          const gPhone = (phoneInput?.value || "").trim();
+          if (gName.length < 2 || gPhone.length < 6) {
+            e.stopImmediatePropagation();
+            if (guestErr) {
+              guestErr.textContent = "Enter your name and phone/Telegram number for guest booking.";
+              guestErr.classList.remove("hidden");
+            }
+            return;
+          }
+          if (guestErr) guestErr.classList.add("hidden");
+          localStorage.setItem("eavhy_guest_name", gName);
+          localStorage.setItem("eavhy_guest_phone", gPhone);
+          const phoneField = document.getElementById("passenger-phone-input");
+          if (phoneField && !phoneField.value) phoneField.value = gPhone;
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(() => detectCurrentLocation(true), () => {}, { enableHighAccuracy: true });
+          }
+        }, true);
+      }
+
+      // Handle ?role=driver&booking=<id> direct dispatch link
+      (async function handleDriverDeepLink() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("role") !== "driver") return;
+        const bookingId = params.get("booking");
+        document.body.classList.add("role-driver");
+        document.getElementById("driver-mode-bar")?.classList.remove("hidden");
+        document.getElementById("menu-booking-pending-btn")?.classList.remove("hidden");
+        document.getElementById("menu-current-customer-btn")?.classList.remove("hidden");
+        hideScreen("screen-auth");
+        openMapBooking();
+
+        if (sb && bookingId) {
+          try {
+            const { data: bk } = await sb.from("bookings").select("*").eq("id", bookingId).maybeSingle();
+            if (bk) {
+              pendingDriverBooking = bk;
+              saveActiveBookingSnapshot(bk);
+              applyBookingToMapAndState(bk);
+              updateCurrentCustomerMenuCard(bk);
+              renderCurrentCustomerScreen(bk);
+              await drawNavigateRoad(Number(bk.pickup_lat), Number(bk.pickup_lng));
+              if (bk.driver_id) startThrottledDriverGps(bk.driver_id);
+              showToast("Driver dispatch loaded: " + bk.id);
+            }
+          } catch (err) {}
+        }
+      })();
+    });
   </script>
 </body>
 </html>
