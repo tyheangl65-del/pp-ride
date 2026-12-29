@@ -4417,13 +4417,41 @@
         (state.user && state.user.id && snap.customer_id === state.user.id) ||
         ((!state.user || !state.user.id) && !snap.customer_id)
       );
-      if (
+      function populateReceiptUI(bk) {
+        if (!bk) return;
+        const idEl = document.getElementById("confirm-booking-id");
+        const tgId = document.getElementById("tg-id");
+        const tgP = document.getElementById("tg-pickup");
+        const tgD = document.getElementById("tg-dest");
+        const tgV = document.getElementById("tg-vehicle");
+        const tgT = document.getElementById("tg-total");
+        if (idEl) idEl.textContent = bk.id;
+        if (tgId) tgId.textContent = bk.id;
+        if (tgP) tgP.textContent = bk.pickup_name || state.pickup.name;
+        if (tgD) tgD.textContent = bk.dest_name || state.dest.name;
+        if (tgV) tgV.textContent = bk.vehicle_class || PRICING[state.vehicle].label;
+        if (tgT) tgT.textContent = "$" + Number(bk.fare || 0).toFixed(2);
+        const cancelBtn = document.getElementById("cancel-ride-btn");
+        if (cancelBtn) {
+          cancelBtn.classList.remove("hidden");
+          cancelBtn.disabled = false;
+          cancelBtn.textContent = "Cancel Ride";
+        }
+      }
+
+      const hasValidLocalSnap = Boolean(
         snap &&
+        snap.id &&
         snapBelongsToUser &&
         !isBookingCompletedLocally(snap.id) &&
         !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())
-      ) {
+      );
+
+      if (hasValidLocalSnap) {
         applyBookingToMapAndState(snap);
+        populateReceiptUI(snap);
+        if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
+        if (currentUserRole !== "driver") enterCustomerTrackingMap();
       } else if (snap && (!snapBelongsToUser || isBookingCompletedLocally(snap.id) || ["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase()))) {
         clearActiveBookingSnapshot();
         state.activeBookingId = null;
@@ -4433,7 +4461,7 @@
 
       // 4. Restore Customer's active booking + receipt + live driver subscription
       try {
-        const { data: cBooking } = await sb
+        const { data: cBooking, error: cErr } = await sb
           .from("bookings")
           .select("*")
           .eq("customer_id", state.user.id)
@@ -4444,26 +4472,20 @@
 
         if (cBooking && !isBookingCompletedLocally(cBooking.id)) {
           applyBookingToMapAndState(cBooking);
-          const idEl = document.getElementById("confirm-booking-id");
-          const tgId = document.getElementById("tg-id");
-          const tgP = document.getElementById("tg-pickup");
-          const tgD = document.getElementById("tg-dest");
-          const tgV = document.getElementById("tg-vehicle");
-          const tgT = document.getElementById("tg-total");
-          if (idEl) idEl.textContent = cBooking.id;
-          if (tgId) tgId.textContent = cBooking.id;
-          if (tgP) tgP.textContent = cBooking.pickup_name || state.pickup.name;
-          if (tgD) tgD.textContent = cBooking.dest_name || state.dest.name;
-          if (tgV) tgV.textContent = cBooking.vehicle_class || PRICING[state.vehicle].label;
-          if (tgT) tgT.textContent = "$" + Number(cBooking.fare || 0).toFixed(2);
+          populateReceiptUI(cBooking);
           watchBookingAndDriver(cBooking.id);
           if (cBooking.driver_id) subscribeToDriverLocation(cBooking.driver_id);
+          if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
           if (currentUserRole !== "driver") enterCustomerTrackingMap();
-        } else {
+        } else if (!cErr && !hasValidLocalSnap) {
           if (snap && snap.id) clearActiveBookingSnapshot();
           state.activeBookingId = null;
           if (typeof exitCustomerTrackingMap === "function") exitCustomerTrackingMap();
           if (typeof syncCustomerActiveRideLock === "function") syncCustomerActiveRideLock();
+        } else if (hasValidLocalSnap) {
+          // Keep local snapshot active if DB query errored or RLS hid the row
+          watchBookingAndDriver(snap.id);
+          if (snap.driver_id) subscribeToDriverLocation(snap.driver_id);
         }
       } catch (e) {}
     }
