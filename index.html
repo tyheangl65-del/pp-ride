@@ -3314,6 +3314,8 @@
       document.querySelectorAll(".vehicle-card").forEach((card) => {
         card.addEventListener("click", () => {
           state.vehicle = card.dataset.vehicle;
+          state.selectedCarId = null;
+          localStorage.removeItem("eavhy_pref_car_id");
           localStorage.setItem("eavhy_pref_vehicle", state.vehicle);
           document.querySelectorAll(".vehicle-card").forEach((c) => {
             c.classList.remove("border-emerald-500", "bg-emerald-50/60");
