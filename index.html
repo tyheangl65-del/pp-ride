@@ -139,9 +139,9 @@
 <body class="flex items-center justify-center bg-slate-950 text-slate-900">
 
       <!-- Professional Refresh Loader -->
-    <div id="tyheang-refresh-loading-tyheang" class="hidden fixed inset-0 z-[980] bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center gap-3 text-white">
+    <div id="tyheang-refresh-loading-tyheang" class="fixed inset-0 z-[980] bg-slate-950 flex flex-col items-center justify-center gap-3 text-white transition-opacity duration-300 opacity-100">
       <div class="w-11 h-11 rounded-full border-[3px] border-emerald-400 border-t-transparent animate-spin"></div>
-      <p class="text-xs font-extrabold tracking-wider uppercase text-emerald-300">Refreshing Eavhy-Taxi...</p>
+      <p class="text-xs font-extrabold tracking-wider uppercase text-emerald-300">Loading Eavhy-Taxi...</p>
       <p class="text-[11px] text-slate-400">Syncing map, session &amp; bookings</p>
     </div>
   <div id="app-shell" class="relative w-full h-full sm:w-[430px] sm:h-[90vh] sm:max-h-[880px] sm:rounded-[32px] overflow-hidden bg-white shadow-2xl sm:border-[6px] sm:border-slate-800 flex flex-col">
@@ -5019,16 +5019,26 @@
   <script>
     (function () {
       const loader = document.getElementById("tyheang-refresh-loading-tyheang");
+      const __loaderStart = Date.now();
+      const MIN_LOADER_MS = 1000;
+      let __loaderScheduled = false;
       let __loaderHidden = false;
       const hideLoader = () => {
-        if (__loaderHidden || !loader) return;
-        __loaderHidden = true;
-        loader.classList.add("hidden");
+        if (__loaderHidden || __loaderScheduled || !loader) return;
+        __loaderScheduled = true;
+        const elapsed = Date.now() - __loaderStart;
+        const wait = Math.max(0, MIN_LOADER_MS - elapsed);
+        setTimeout(() => {
+          if (__loaderHidden) return;
+          __loaderHidden = true;
+          loader.classList.add("opacity-0", "pointer-events-none");
+          setTimeout(() => loader.classList.add("hidden"), 320);
+        }, wait);
       };
       window.__hideAppLoader = hideLoader;
 
-      // Single clean safety timeout so refresh never flashes 3 times
-      setTimeout(hideLoader, 1200);
+      // Single safety timeout so the loader never gets stuck
+      setTimeout(hideLoader, 2500);
       document.addEventListener("DOMContentLoaded", () => {
 
         // Sync current location summary & allow cancelling guest/local rides cleanly
