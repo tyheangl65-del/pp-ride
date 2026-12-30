@@ -1662,6 +1662,15 @@
   </div>
 
   <script>
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     const EMAILJS_PUBLIC_KEY = "ov4y5y6kVV3z3x7_2";
     const EMAILJS_SERVICE_ID = "service_10wl2cl";
     const EMAILJS_TEMPLATE_ID = "template_83ii8ws";
@@ -2467,6 +2476,9 @@
 
     async function checkDriverRoleAndStart() {
       if (!sb || !state.user || !state.user.id) {
+        let snap = null;
+        try { snap = JSON.parse(localStorage.getItem(ACTIVE_BOOKING_STORAGE_KEY) || "null"); } catch (e) {}
+        const snapBelongsToUser = snap && (!state.user || !state.user.id) && !snap.customer_id;
         if (snap && snapBelongsToUser && !isBookingCompletedLocally(snap.id) && !["completed", "cancelled", "denied"].includes(String(snap.status || "").toLowerCase())) {
           const idEl = document.getElementById("confirm-booking-id");
           const tgId = document.getElementById("tg-id");
@@ -3024,8 +3036,8 @@
         if (pickupMarker) map.removeLayer(pickupMarker);
         if (destMarker) map.removeLayer(destMarker);
         if (routeLine) map.removeLayer(routeLine);
-        pickupMarker = L.marker([state.pickup.lat, state.pickup.lng], { icon: makePinIcon("#10b981", "rgba(16,185,129,0.45)") }).addTo(map);
-        destMarker = L.marker([state.dest.lat, state.dest.lng], { icon: makePinIcon("#0f172a", "rgba(14,165,233,0.45)") }).addTo(map);
+        pickupMarker = L.marker([state.pickup.lat, state.pickup.lng], { icon: makePinIcon("#10b981") }).addTo(map);
+        destMarker = L.marker([state.dest.lat, state.dest.lng], { icon: makePinIcon("#0f172a") }).addTo(map);
         routeLine = L.polyline([[state.pickup.lat, state.pickup.lng], [state.dest.lat, state.dest.lng]], {
           color: "#10b981", weight: 5, opacity: 0.85, lineJoin: "round", lineCap: "round"
         }).addTo(map);
@@ -3114,9 +3126,9 @@
 
     function updateUserUI(user) {
       const name = user && user.name ? user.name : "Guest";
-      document.getElementById("header-user-badge").textContent = name;
-      document.getElementById("header-user-badge").classList.remove("hidden");
-      document.getElementById("logout-btn").classList.remove("hidden");
+      const hBadge = document.getElementById("header-user-badge");
+      if (hBadge) { hBadge.textContent = name; hBadge.classList.remove("hidden"); }
+      document.getElementById("logout-btn")?.classList.remove("hidden");
       document.getElementById("menu-user-name").textContent = name;
       document.getElementById("menu-avatar").textContent = name[0].toUpperCase();
       document.getElementById("profile-display-name").textContent = name;
@@ -5314,7 +5326,7 @@
           reader.onload = (ev) => {
             const url = ev.target && ev.target.result;
             if (!url) return;
-            try { localStorage.setItem("eavhy_guest_photo", url); } catch (err) {}
+            try { localStorage.setItem("eavhy_guest_photo", url); localStorage.setItem("eavhy_avatar_guest", url); } catch (err) {}
             if (photoPreview) { photoPreview.src = url; photoPreview.classList.remove("hidden"); }
             if (photoLabel) photoLabel.textContent = "Profile ready";
           };
@@ -5403,13 +5415,7 @@
         };
         syncLocSummary();
 
-        // Bind exact pickup & exact destination map pin buttons
-        document.getElementById("fix-location-btn")?.addEventListener("click", () => {
-          document.getElementById("map-pick-pickup-btn")?.click();
-        });
-        document.getElementById("exact-dest-pin-btn")?.addEventListener("click", () => {
-          document.getElementById("map-pick-dest-btn")?.click();
-        });
+        // Map pin buttons already bound in bindEvents()
 
         // Bind 25-province destination selector
         const provSel = document.getElementById("province-dest-select");
