@@ -2383,9 +2383,123 @@
     let pendingDriverBooking = null;
     let driverIsOnline = true;
     let driverNavLine = null;
+    let approachRouteLayer = null;
+    let tripRouteLayer = null;
+    let driverHasPickedUpCustomer = false;
+
+    function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function clearDriverTwoLegRoutes() {
+      if (map) {
+        if (approachRouteLayer) { map.removeLayer(approachRouteLayer); approachRouteLayer = null; }
+        if (tripRouteLayer) { map.removeLayer(tripRouteLayer); tripRouteLayer = null; }
+        if (driverNavLine) { map.removeLayer(driverNavLine); driverNavLine = null; }
+      }
+      driverHasPickedUpCustomer = false;
+    }
+
+    async function drawTwoLegDriverRoute(booking) {
+      if (!map || !booking) return;
+      const pLat = Number(booking.pickup_lat);
+      const pLng = Number(booking.pickup_lng);
+      const dLat = booking.dest_lat != null ? Number(booking.dest_lat) : null;
+      const dLng = booking.dest_lng != null ? Number(booking.dest_lng) : null;
+      if (!Number.isFinite(pLat) || !Number.isFinite(pLng)) return;
+
+      const startLat = driverLiveMarker ? driverLiveMarker.getLatLng().lat : (state.pickup?.lat ?? 11.5036);
+      const startLng = driverLiveMarker ? driverLiveMarker.getLatLng().lng : (state.pickup?.lng ?? 104.8180);
+
+      // Remove old single-line nav layer
+      if (driverNavLine) { map.removeLayer(driverNavLine); driverNavLine = null; }
+
+      const isPickedUp = driverHasPickedUpCustomer || ["picked_up", "arrived", "in_progress"].includes(String(booking.status || "").toLowerCase());
+
+      try {
+        // Leg 1: Approach (Driver GPS -> Customer Pickup, dashed)
+        if (!isPickedUp) {
+          const distToPickup = calcDistanceMeters(startLat, startLng, pLat, pLng);
+          if (distToPickup <= 75) {
+            // Auto-transition if driver is already within ~75m of pickup
+            driverHasPickedUpCustomer = true;
+            if (approachRouteLayer) { map.removeLayer(approachRouteLayer); approachRouteLayer = null; }
+          } else {
+            const approachCoords = await fetchRoadRouteToPickup(startLat, startLng, pLat, pLng);
+            if (approachRouteLayer) map.removeLayer(approachRouteLayer);
+            approachRouteLayer = L.polyline(approachCoords, {
+              color: "#0ea5e9",
+              weight: 5,
+              opacity: 0.9,
+              dashArray: "10, 10",
+              lineJoin: "round",
+              lineCap: "round"
+            }).addTo(map);
+          }
+        } else if (approachRouteLayer) {
+          map.removeLayer(approachRouteLayer);
+          approachRouteLayer = null;
+        }
+
+        // Leg 2: Trip (Customer Pickup -> Destination, solid emerald)
+        if (Number.isFinite(dLat) && Number.isFinite(dLng)) {
+          const tripCoords = await fetchRoadRouteToPickup(pLat, pLng, dLat, dLng);
+          if (tripRouteLayer) map.removeLayer(tripRouteLayer);
+          tripRouteLayer = L.polyline(tripCoords, {
+            color: "#10b981",
+            weight: 6,
+            opacity: 0.95,
+            lineJoin: "round",
+            lineCap: "round"
+          }).addTo(map);
+        }
+
+        // Fit map bounds
+        if (!driverHasPickedUpCustomer && !isPickedUp && Number.isFinite(dLat) && Number.isFinite(dLng)) {
+          const bounds = L.latLngBounds([
+            [startLat, startLng],
+            [pLat, pLng],
+            [dLat, dLng]
+          ]);
+          if (approachRouteLayer) bounds.extend(approachRouteLayer.getBounds());
+          if (tripRouteLayer) bounds.extend(tripRouteLayer.getBounds());
+          map.fitBounds(bounds, { padding: [55, 55] });
+        } else if (tripRouteLayer) {
+          map.fitBounds(tripRouteLayer.getBounds(), { padding: [55, 55] });
+        } else if (approachRouteLayer) {
+          map.fitBounds(approachRouteLayer.getBounds(), { padding: [55, 55] });
+        }
+      } catch (e) {}
+    }
+
+    async function transitionToTripOnly(booking) {
+      driverHasPickedUpCustomer = true;
+      if (map && approachRouteLayer) {
+        map.removeLayer(approachRouteLayer);
+        approachRouteLayer = null;
+      }
+      if (!map) return;
+      if (tripRouteLayer) {
+        map.fitBounds(tripRouteLayer.getBounds(), { padding: [55, 55] });
+      } else if (booking && booking.pickup_lat != null && booking.dest_lat != null) {
+        await drawTwoLegDriverRoute({ ...booking, status: "picked_up" });
+      }
+    }
 
     async function drawNavigateRoad(targetLat, targetLng) {
       if (!map) return;
+      // If we have an active driver booking with a destination, draw the two-leg OSRM route
+      const bk = (typeof pendingDriverBooking !== "undefined" && pendingDriverBooking) ? pendingDriverBooking : null;
+      if (bk && bk.pickup_lat != null && bk.pickup_lng != null && bk.dest_lat != null && bk.dest_lng != null) {
+        await drawTwoLegDriverRoute(bk);
+        return;
+      }
       let startLat = driverLiveMarker ? driverLiveMarker.getLatLng().lat : (state.pickup?.lat ?? 11.5036);
       let startLng = driverLiveMarker ? driverLiveMarker.getLatLng().lng : (state.pickup?.lng ?? 104.8180);
       try {
@@ -2395,6 +2509,7 @@
           color: "#0ea5e9",
           weight: 5,
           opacity: 0.95,
+          dashArray: "10, 10",
           lineJoin: "round",
           lineCap: "round"
         }).addTo(map);
@@ -5051,7 +5166,7 @@
         hideScreen("screen-current-customer");
         applyBookingToMapAndState(booking);
         openMapBooking();
-        await drawNavigateRoad(Number(booking.pickup_lat), Number(booking.pickup_lng));
+        await drawTwoLegDriverRoute(booking);
       });
 
       body.querySelectorAll(".driver-status-btn").forEach((sBtn) => {
@@ -5078,7 +5193,7 @@
               clearActiveBookingSnapshot();
               pendingDriverBooking = null;
               state.activeBookingId = null;
-              if (map && driverNavLine) { map.removeLayer(driverNavLine); driverNavLine = null; }
+              clearDriverTwoLegRoutes();
               updateCurrentCustomerMenuCard(null);
               renderCurrentCustomerScreen(null);
               hideScreen("screen-current-customer");
@@ -5090,8 +5205,8 @@
               updateCurrentCustomerMenuCard(updated);
               renderCurrentCustomerScreen(updated);
               showToast("Status updated: " + nextStatus.toUpperCase());
-              if (nextStatus === "arrived" && updated.dest_lat != null && updated.dest_lng != null) {
-                drawNavigateRoad(Number(updated.dest_lat), Number(updated.dest_lng));
+              if (nextStatus === "picked_up" || nextStatus === "arrived" || nextStatus === "in_progress") {
+                await transitionToTripOnly(updated);
               }
             }
           } catch (e) {
