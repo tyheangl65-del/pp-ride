@@ -314,33 +314,13 @@
       }
     }
   
-    @keyframes routeDashFlow {
-      to { stroke-dashoffset: -28; }
-    }
-    .eavhy-route-flow {
-      stroke-dasharray: 10 8;
-      animation: routeDashFlow 1.1s linear infinite;
-    }
-    @keyframes pinRipple {
-      0% { transform: scale(0.75); opacity: 0.85; }
-      100% { transform: scale(2.15); opacity: 0; }
-    }
     .eavhy-pin-wrap {
       position: relative;
-      width: 28px;
-      height: 28px;
+      width: 20px;
+      height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transform: translate3d(0,0,0);
-    }
-    .eavhy-pin-ring {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-radius: 9999px;
-      animation: pinRipple 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-      will-change: transform, opacity;
     }
     .eavhy-pin-core {
       position: relative;
@@ -348,7 +328,7 @@
       height: 14px;
       border-radius: 9999px;
       border: 2.5px solid #ffffff;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
     }
     .eavhy-fromto-pill {
       backdrop-filter: blur(10px);
@@ -1110,15 +1090,21 @@
     <!-- Interactive Map Layer -->
     <div id="map-wrapper" class="h-[60%] flex-none min-h-0 relative w-full overflow-hidden">
       <div id="map" class="w-full h-full"></div>
-      <div id="map-from-to-pill" class="eavhy-fromto-pill hidden absolute top-14 left-3 right-3 z-[460] bg-slate-900/90 text-white rounded-2xl px-3.5 py-2 shadow-xl border border-white/15 flex items-center justify-between gap-2 pointer-events-none">
-        <div class="flex items-center gap-2 min-w-0 text-[11px] font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="pill-from-text" class="truncate max-w-[115px] text-slate-100">Pickup</span>
-          <span class="text-emerald-400 font-extrabold shrink-0">→</span>
-          <span class="w-2 h-2 rounded-sm bg-sky-400 shrink-0"></span>
-          <span id="pill-to-text" class="truncate max-w-[125px] text-white font-bold">Destination</span>
+      <div id="map-from-to-pill" class="hidden absolute top-[62px] left-3 right-3 z-[460] bg-white/95 backdrop-blur-md text-slate-900 rounded-2xl px-3.5 py-2 shadow-lg border border-slate-200/90 flex items-center justify-between gap-2.5 pointer-events-none">
+        <div class="flex items-center gap-2 min-w-0 flex-1 text-[11px]">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-100 shrink-0"></span>
+            <span class="text-[9.5px] font-bold uppercase tracking-wide text-slate-400 shrink-0">From</span>
+            <span id="pill-from-text" class="truncate font-semibold text-slate-800">Pickup</span>
+          </div>
+          <span class="text-slate-300 font-bold shrink-0">→</span>
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-900 ring-2 ring-slate-200 shrink-0"></span>
+            <span class="text-[9.5px] font-bold uppercase tracking-wide text-slate-400 shrink-0">To</span>
+            <span id="pill-to-text" class="truncate font-bold text-slate-900">Destination</span>
+          </div>
         </div>
-        <span id="pill-route-meta" class="text-[10px] font-extrabold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">--</span>
+        <span id="pill-route-meta" class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">--</span>
       </div>
 
       <!-- Customer Live Driver ETA Badge -->
@@ -3027,11 +3013,11 @@
 
     async function recalculateAndRender() {
       saveLastRoute();
-      const makePinIcon = (color, ringRgba) => L.divIcon({
+      const makePinIcon = (color) => L.divIcon({
         className: "",
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
-        html: `<div class="eavhy-pin-wrap"><span class="eavhy-pin-ring" style="background:${ringRgba}"></span><span class="eavhy-pin-core" style="background:${color}"></span></div>`
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+        html: `<div class="eavhy-pin-wrap"><span class="eavhy-pin-core" style="background:${color}"></span></div>`
       });
 
       if (map) {
@@ -3041,7 +3027,7 @@
         pickupMarker = L.marker([state.pickup.lat, state.pickup.lng], { icon: makePinIcon("#10b981", "rgba(16,185,129,0.45)") }).addTo(map);
         destMarker = L.marker([state.dest.lat, state.dest.lng], { icon: makePinIcon("#0f172a", "rgba(14,165,233,0.45)") }).addTo(map);
         routeLine = L.polyline([[state.pickup.lat, state.pickup.lng], [state.dest.lat, state.dest.lng]], {
-          color: "#10b981", weight: 5, opacity: 0.85, className: "eavhy-route-flow", lineJoin: "round", lineCap: "round"
+          color: "#10b981", weight: 5, opacity: 0.85, lineJoin: "round", lineCap: "round"
         }).addTo(map);
       }
 
@@ -3087,9 +3073,9 @@
 
       if (map) {
         if (routeLine) map.removeLayer(routeLine);
-        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.92, className: "eavhy-route-flow", lineJoin: "round", lineCap: "round" }).addTo(map);
+        routeLine = L.polyline(roadCoords, { color: "#10b981", weight: 5, opacity: 0.92, lineJoin: "round", lineCap: "round" }).addTo(map);
         map.invalidateSize();
-        map.fitBounds(routeLine.getBounds(), { padding: [58, 58] });
+        map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 110], paddingBottomRight: [40, 36] });
       }
     }
 
@@ -3561,12 +3547,22 @@
       const gpsBtn = document.getElementById("gps-btn");
       if (gpsBtn) gpsBtn.addEventListener("click", () => detectCurrentLocation(false));
 
-      document.getElementById("map-pick-pickup-btn").addEventListener("click", () => {
+      document.getElementById("map-pick-pickup-btn")?.addEventListener("click", () => {
         mapPickMode = "pickup";
         document.getElementById("map-hint-text").textContent = "Tap map to set pickup";
         document.getElementById("map-hint").classList.remove("hidden");
       });
-      document.getElementById("map-pick-dest-btn").addEventListener("click", () => {
+      document.getElementById("map-pick-dest-btn")?.addEventListener("click", () => {
+        mapPickMode = "dest";
+        document.getElementById("map-hint-text").textContent = "Tap map to set destination";
+        document.getElementById("map-hint").classList.remove("hidden");
+      });
+      document.getElementById("fix-location-btn")?.addEventListener("click", () => {
+        mapPickMode = "pickup";
+        document.getElementById("map-hint-text").textContent = "Tap map to set pickup";
+        document.getElementById("map-hint").classList.remove("hidden");
+      });
+      document.getElementById("exact-dest-pin-btn")?.addEventListener("click", () => {
         mapPickMode = "dest";
         document.getElementById("map-hint-text").textContent = "Tap map to set destination";
         document.getElementById("map-hint").classList.remove("hidden");
